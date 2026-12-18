@@ -1,0 +1,29 @@
+NAME
+Faster Crouching
+
+SHORT DESCRIPTION
+Move twice as fast while crouched in Clear Sky Enhanced Edition. One setting changed, nothing else.
+
+CATEGORY
+Gameplay
+
+FILE
+Faster-Crouching-1.0.0.zip (version 1.0.0)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Faster Crouching[/b][/size]
+
+Sneaking in Clear Sky is very slow. This raises the crouch movement factor from 0.30 to 0.60 (the 2008 game used 0.45).
+
+[size=4][b]Installation[/b][/size]
+With Vortex: install the zip, enable and deploy.
+By hand: extract the zip into the game folder, so that you get <game>\gamedata\configs\creatures\actor.ltx. Your fsgame_cs.ltx must load the gamedata folder.
+
+[size=4][b]Compatibility[/b][/size]
+This replaces actor.ltx. Other mods that ship actor.ltx (carry weight, stamina...) will overwrite it, or be overwritten. The Clear Sky Vortex extension can merge them: turn on .ltx merging on its Mod conflicts page.
+
+[size=4][b]Removing it[/b][/size]
+Disable it in Vortex, or delete the file.
+
+Source and build script: (repository link)
+Game files and imagery belong to GSC Game World.
