@@ -13,17 +13,21 @@ No-Exclusive-Upgrades-1.0.0.zip (version 1.0.0)
 LONG DESCRIPTION (BBCode)
 [size=5][b]No Exclusive Upgrades[/b][/size]
 
-In Clear Sky, buying one upgrade often locks out the one next to it. With this mod you can buy both, on weapons and armour. Prices, effects and the order you unlock tiers in are unchanged.
+Buy both options of every either/or weapon and armour upgrade, at the normal price.
 
-[size=4][b]Installation[/b][/size]
-With Vortex: install the zip, enable and deploy.
-By hand: extract the zip into the game folder, so that you get <game>\gamedata\configs. Your fsgame_cs.ltx must load the gamedata folder.
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: extract the zip into the game folder (you get gamedata\configs).
+[/list]
 
-[size=4][b]Compatibility[/b][/size]
-This replaces 56 .ltx files in configs\weapons and configs\misc. Mods that edit weapon or armour files will overwrite it, or be overwritten. The Clear Sky Vortex extension can merge them: turn on .ltx merging on its Mod conflicts page.
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete the files the zip added under gamedata\configs.
+[/list]
+Keep a save from before installing: items with both upgrades may not load without the mod.
 
-[size=4][b]Before you remove it[/b][/size]
-Items on which you bought both options may not load correctly without the mod (not tested). Keep a save from before installing it.
-
-Source and build script: https://github.com/Doezer-modding/clear-sky-ee-mods
-Game files and imagery belong to GSC Game World.
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World for the game and its artwork. Mod and banner made with AI assistance (Claude).
+Source: https://github.com/Doezer-modding/clear-sky-ee-mods

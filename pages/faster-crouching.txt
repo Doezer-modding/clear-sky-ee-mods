@@ -13,17 +13,20 @@ Faster-Crouching-1.0.0.zip (version 1.0.0)
 LONG DESCRIPTION (BBCode)
 [size=5][b]Faster Crouching[/b][/size]
 
-Sneaking in Clear Sky is very slow. This raises the crouch movement factor from 0.30 to 0.60 (the 2008 game used 0.45).
+Move twice as fast while crouched.
 
-[size=4][b]Installation[/b][/size]
-With Vortex: install the zip, enable and deploy.
-By hand: extract the zip into the game folder, so that you get <game>\gamedata\configs\creatures\actor.ltx. Your fsgame_cs.ltx must load the gamedata folder.
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: extract the zip into the game folder (you get gamedata\configs\creatures\actor.ltx).
+[/list]
 
-[size=4][b]Compatibility[/b][/size]
-This replaces actor.ltx. Other mods that ship actor.ltx (carry weight, stamina...) will overwrite it, or be overwritten. The Clear Sky Vortex extension can merge them: turn on .ltx merging on its Mod conflicts page.
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete gamedata\configs\creatures\actor.ltx.
+[/list]
 
-[size=4][b]Removing it[/b][/size]
-Disable it in Vortex, or delete the file.
-
-Source and build script: https://github.com/Doezer-modding/clear-sky-ee-mods
-Game files and imagery belong to GSC Game World.
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World for the game and its artwork. Mod and banner made with AI assistance (Claude).
+Source: https://github.com/Doezer-modding/clear-sky-ee-mods
