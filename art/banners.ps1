@@ -24,6 +24,6 @@ function New-Banner($file, $title, $line) {
     $g.Dispose(); $bmp.Dispose()
 }
 
-New-Banner 'faster-crouching-banner.jpg' 'Faster Crouching' 'Sneak without crawling'
+New-Banner 'faster-crouching-banner.jpg' 'Faster Crouching' 'Move twice as fast while crouched'
 New-Banner 'no-exclusive-upgrades-banner.jpg' 'No Exclusive Upgrades' 'Both branches, at the normal price'
 $art.Dispose()

@@ -9,7 +9,7 @@ Needs Node.js, Windows and your own copy of the game.
 
     node build.js ["path to the game folder"]
 
-The zips land in `dist/`. Built files contain game data, so they are not committed. Rerun after a game update.
+The zips land in `dist/`. The released ones are committed (`git add -f`) so the publish workflow can upload them.
 
 `lib/xrdb.js` (reads `configs.db`) comes from the
 [Clear Sky Vortex extension](https://github.com/Doezer-modding/CSEE-Vortex-Extension).
@@ -17,6 +17,7 @@ The zips land in `dist/`. Built files contain game data, so they are not committ
 ## Publishing
 
 One Nexus page per mod, under the Enhanced Edition. Texts are in `pages/`, banners in `art/`
-(redraw with `art\banners.ps1`). Test each mod in game before uploading.
+(redraw with `art\banners.ps1`). Test each mod in game before uploading. New versions go up through
+the "Publish to Nexus Mods" workflow in the Actions tab.
 
 Game files and artwork belong to GSC Game World.

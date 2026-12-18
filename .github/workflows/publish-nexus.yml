@@ -1,0 +1,51 @@
+name: Publish to Nexus Mods
+
+# Run by hand from the Actions tab, after committing the new zip
+# (bump VERSION in build.js, node build.js, git add -f dist/*.zip).
+#   secret    NEXUSMODS_API_KEY              organization secret
+#   variables NEXUS_FILE_ID_FASTER_CROUCHING, NEXUS_FILE_ID_NO_EXCLUSIVE_UPGRADES
+#             the File ID under "Advanced" on each mod's Files tab
+
+on:
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: Mod to publish
+        type: choice
+        options: [Faster-Crouching, No-Exclusive-Upgrades]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pick the ZIP
+        id: mod
+        env:
+          MOD: ${{ inputs.mod }}
+        run: |
+          version=$(sed -n "s/^const VERSION = '\(.*\)'.*/\1/p" build.js)
+          zip="dist/$MOD-$version.zip"
+          test -f "$zip" || { echo "::error::$zip is not committed"; exit 1; }
+          var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')"
+          { echo "zip=$zip"; echo "version=$version"; echo "var=$var"; } >> "$GITHUB_OUTPUT"
+
+      - name: Check the file ID is set
+        env:
+          FILE_ID: ${{ vars[steps.mod.outputs.var] }}
+          VAR: ${{ steps.mod.outputs.var }}
+        run: test -n "$FILE_ID" || { echo "::error::Set the repository variable $VAR"; exit 1; }
+
+      - uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars[steps.mod.outputs.var] }}
+          filename: ${{ steps.mod.outputs.zip }}
+          version: ${{ steps.mod.outputs.version }}
+          update_mod_version: true
