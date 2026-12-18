@@ -25,5 +25,5 @@ This replaces 56 .ltx files in configs\weapons and configs\misc. Mods that edit 
 [size=4][b]Before you remove it[/b][/size]
 Items on which you bought both options may not load correctly without the mod (not tested). Keep a save from before installing it.
 
-Source and build script: (repository link)
+Source and build script: https://github.com/Doezer-modding/clear-sky-ee-mods
 Game files and imagery belong to GSC Game World.

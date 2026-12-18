@@ -25,5 +25,5 @@ This replaces actor.ltx. Other mods that ship actor.ltx (carry weight, stamina..
 [size=4][b]Removing it[/b][/size]
 Disable it in Vortex, or delete the file.
 
-Source and build script: (repository link)
+Source and build script: https://github.com/Doezer-modding/clear-sky-ee-mods
 Game files and imagery belong to GSC Game World.
