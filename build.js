@@ -15,12 +15,14 @@ const read = name => archive.read(name).toString('latin1')
 const names = archive.names().filter(n => n.endsWith('.ltx'))
 
 const dist = path.join(__dirname, 'dist')
-const built = (mod, name = '') => path.join(dist, 'build', mod, name)
+const mods = path.join(__dirname, 'mods') // committed: the publish workflow zips it
+const built = (mod, name = '') => path.join(mods, mod, name)
 function write (mod, name, text) {
   fs.mkdirSync(path.dirname(built(mod, name)), { recursive: true })
   fs.writeFileSync(built(mod, name), text, 'latin1')
 }
-fs.rmSync(dist, { recursive: true, force: true })
+for (const dir of [dist, mods]) fs.rmSync(dir, { recursive: true, force: true })
+fs.mkdirSync(dist)
 
 const actor = 'gamedata/configs/creatures/actor.ltx'
 const coef = /^(crouch_coef\s*=\s*)[\d.]+/m
@@ -68,7 +70,7 @@ for (const [group, parts] of split) {
 console.log(`split ${split.size} groups, changed ${files} files`)
 
 // Nexus wants gamedata/ at the root of each zip; Windows' tar.exe writes zips
-for (const mod of fs.readdirSync(path.join(dist, 'build'))) {
+for (const mod of fs.readdirSync(mods)) {
   const zip = path.join(dist, `${mod}-${VERSION}.zip`)
   execFileSync('C:/Windows/System32/tar.exe', ['-a', '-c', '-f', zip, 'gamedata'], { cwd: built(mod) })
   console.log(zip)

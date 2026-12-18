@@ -9,7 +9,7 @@ Needs Node.js, Windows and your own copy of the game.
 
     node build.js ["path to the game folder"]
 
-The zips land in `dist/`. The released ones are committed (`git add -f`) so the publish workflow can upload them.
+The mod files land in `mods/`, which is committed so the publish workflow can zip it; local zips land in `dist/`.
 
 `lib/xrdb.js` (reads `configs.db`) comes from the
 [Clear Sky Vortex extension](https://github.com/Doezer-modding/CSEE-Vortex-Extension).

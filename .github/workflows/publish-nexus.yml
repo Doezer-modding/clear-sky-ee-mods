@@ -1,7 +1,7 @@
 name: Publish to Nexus Mods
 
-# Run by hand from the Actions tab, after committing the new zip
-# (bump VERSION in build.js, node build.js, git add -f dist/*.zip).
+# Run by hand from the Actions tab. For a new version: bump VERSION in build.js,
+# run "node build.js", commit mods/.
 #   secret    NEXUSMODS_API_KEY              organization secret
 #   variables NEXUS_FILE_ID_FASTER_CROUCHING, NEXUS_FILE_ID_NO_EXCLUSIVE_UPGRADES
 #             the File ID under "Advanced" on each mod's Files tab
@@ -25,14 +25,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Pick the ZIP
+      - name: Zip the mod
         id: mod
         env:
           MOD: ${{ inputs.mod }}
         run: |
           version=$(sed -n "s/^const VERSION = '\(.*\)'.*/\1/p" build.js)
-          zip="dist/$MOD-$version.zip"
-          test -f "$zip" || { echo "::error::$zip is not committed"; exit 1; }
+          test -n "$version" || { echo "::error::No VERSION in build.js"; exit 1; }
+          zip="$MOD-$version.zip"
+          (cd "mods/$MOD" && zip -qr "$GITHUB_WORKSPACE/$zip" gamedata)
           var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')"
           { echo "zip=$zip"; echo "version=$version"; echo "var=$var"; } >> "$GITHUB_OUTPUT"
 
