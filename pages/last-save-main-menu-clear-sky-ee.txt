@@ -1,0 +1,40 @@
+NAME
+Last Save Main Menu - Clear Sky EE
+
+SHORT DESCRIPTION
+Clear Sky EE: Last save appears at the top of the main menu at startup, and Enter loads your latest save.
+
+CATEGORY
+Gameplay
+
+FILE
+Last Save Main Menu (Clear Sky EE)-1.0.1.zip (version 1.0.1)
+Last Save Main Menu (Clear Sky EE) - Centered UI patch-1.0.1.zip (version 1.0.1)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Last Save Main Menu - Clear Sky EE[/b][/size]
+
+The main menu shows "Last save" at the top when the game starts, and Enter on the main menu loads your most recent save. With no save, the menu is unchanged.
+
+Two files, install only one:
+[list]
+[*]Standard: for the default menu layout.
+[*]Centered UI patch: for ClearSky Enhanced Centered UI. Install Centered UI first and load this file after it.
+[/list]
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: copy the gamedata folder from the zip into the game folder.
+[/list]
+The mod replaces ui_main_menu.script and the ui_mm_main*.xml menu files, so it conflicts with other mods that replace them.
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete gamedata\scripts\ui_main_menu.script and the ui_mm_main*.xml files in gamedata\configs\ui from the game folder.
+[/list]
+
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World and the S.T.A.L.K.E.R. Enhanced Edition developers for the game and its scripts. The authors of ClearSky Enhanced Centered UI, whose menu files the Centered UI patch builds on.
+The mod and the banner were made with AI assistance (Claude); the banner is AI-assisted artwork.

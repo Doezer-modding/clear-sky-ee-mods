@@ -1,15 +1,40 @@
-# Clear Sky Enhanced Edition mods
+# S.T.A.L.K.E.R. Enhanced Edition mods
 
+## Clear Sky EE
 - **Faster Crouching**: crouch movement factor 0.30 -> 0.60.
 - **No Exclusive Upgrades**: both options of every either/or upgrade can be bought.
 
+## Last Save Main Menu (Clear Sky, Shadow of Chornobyl, Call of Prypiat EE)
+
+One mod per game, plus two variants for players of a menu-layout mod.
+
+- `Last Save Main Menu (Clear Sky EE)`, `... (Shadow of Chornobyl EE)`, `... (Call of Prypiat EE)`
+- `... (Clear Sky EE) - Centered UI patch`: for "ClearSky Enhanced Centered UI".
+- `... (Call of Prypiat EE) - Unofficial Patch version`: for "Unofficial Call of Prypiat Enhanced Edition Patch" 2.0.4.
+
+What it does:
+- At game startup the main menu shows the "Last save" button, which the game normally hides until you have loaded or saved something in the session.
+- On the main page, pressing Enter loads your most recent save whatever button is highlighted. Enter is unchanged in sub-menus, dialogs or in-game.
+- No saves yet: the menu is unchanged.
+
+Each mod replaces `gamedata/scripts/ui_main_menu.script` (a copy of the game's own script with three small additions) and every `ui_mm_main*.xml` menu layout file of the game (Last save moved to the top of the start menu, nothing else changed). Other mods that replace these files will conflict. Menu-layout mods such as "ClearSky Enhanced Centered UI" replace `ui_mm_main_16.xml`: choose which one wins in Vortex; if the layout mod wins, Last save stays in its own position in the menu.
+
+- Centered UI patch: same script plus Centered UI 1.0.1's own `ui_mm_main_16.xml` and `ui_mm_main_c_16.xml` with only Last save moved to the top. Install Centered UI first and make the patch load after it. Do not install both Clear Sky files together.
+- Unofficial Patch version: the Unofficial Patch's own `ui_mm_main_16.xml` with only Last save moved to the top, plus the game's other three menu files. Install the Unofficial Patch first and make this one load after it. Do not install both Call of Prypiat files together.
+
+Install: in Vortex, install the zip for your game, then deploy. Manually, copy the `gamedata` folder from the zip into the game folder.
+Uninstall: in Vortex, disable or remove the mod, then deploy. Manually, delete `gamedata/scripts/ui_main_menu.script` and the `ui_mm_main*.xml` files of the mod from the game folder.
+
 ## Build
 
-Needs Node.js, Windows and your own copy of the game.
+Needs Node.js, Windows and your own copy of the games. Both scripts share `lib/xrdb.js` and write the mod files to `mods/`, which is committed so the publish workflow can zip it; local zips land in `dist/`. Each script only rewrites its own mods.
 
-    node build.js ["path to the game folder"]
+    node build.js ["path to the Clear Sky EE folder"]
+    node build-last-save.js [cs|soc|cop|cs-centered|cop-unofficial [folder or zip of the other mod]]
 
-The mod files land in `mods/`, which is committed so the publish workflow can zip it; local zips land in `dist/`.
+The two variants read the other mod's menu files from the Vortex staging folder (paths in `build-last-save.js`); when it is missing they are skipped and their committed output is kept.
+
+Checks for Last Save: `node tools/test_build.js`, and `python tools/luacheck.py <game folder> <script>...` compiles the generated scripts with the game's own `lua51.dll`.
 
 `lib/xrdb.js` (reads `configs.db`) comes from the
 [Clear Sky Vortex extension](https://github.com/Doezer-modding/CSEE-Vortex-Extension).
@@ -17,7 +42,7 @@ The mod files land in `mods/`, which is committed so the publish workflow can zi
 ## Publishing
 
 One Nexus page per mod, under the Enhanced Edition. Texts are in `pages/`, banners in `art/`
-(redraw with `art\banners.ps1`). Test each mod in game before uploading. New versions go up through
-the "Publish to Nexus Mods" workflow in the Actions tab.
+(redraw with `art\banners.ps1` and `art\banners-last-save.ps1`). Test each mod in game before uploading. New versions go up through
+the "Publish to Nexus Mods" workflow in the Actions tab; the Last Save mods need their `NEXUS_FILE_ID_LAST_SAVE_*` variables first (see the workflow header).
 
-Game files and artwork belong to GSC Game World.
+Game files and artwork belong to GSC Game World. Banners and the Last Save code were made with AI assistance.

@@ -1,0 +1,33 @@
+NAME
+Last Save Main Menu - Shadow of Chornobyl EE
+
+SHORT DESCRIPTION
+Shadow of Chornobyl EE: Last save appears at the top of the main menu at startup, and Enter loads your latest save.
+
+CATEGORY
+Gameplay
+
+FILE
+Last Save Main Menu (Shadow of Chornobyl EE)-1.0.1.zip (version 1.0.1)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Last Save Main Menu - Shadow of Chornobyl EE[/b][/size]
+
+The main menu shows "Last save" at the top when the game starts, and Enter on the main menu loads your most recent save. With no save, the menu is unchanged.
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: copy the gamedata folder from the zip into the game folder.
+[/list]
+The mod replaces ui_main_menu.script and the ui_mm_main*.xml menu files, so it conflicts with other mods that replace them.
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete gamedata\scripts\ui_main_menu.script and the ui_mm_main*.xml files in gamedata\config\ui from the game folder.
+[/list]
+
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World and the S.T.A.L.K.E.R. Enhanced Edition developers for the game and its scripts.
+The mod and the banner were made with AI assistance (Claude); the banner is AI-assisted artwork.

@@ -1,9 +1,9 @@
 name: Publish to Nexus Mods
 
-# Run by hand from the Actions tab. For a new version: bump VERSION in build.js,
-# run "node build.js", commit mods/.
+# Run by hand from the Actions tab. For a new version: bump VERSION in build.js (Clear Sky mods)
+# or build-last-save.js (Last Save mods), run that script, commit mods/.
 #   secret    NEXUSMODS_API_KEY              organization secret
-#   variables NEXUS_FILE_ID_FASTER_CROUCHING, NEXUS_FILE_ID_NO_EXCLUSIVE_UPGRADES
+#   variables NEXUS_FILE_ID_FASTER_CROUCHING, NEXUS_FILE_ID_NO_EXCLUSIVE_UPGRADES, NEXUS_FILE_ID_LAST_SAVE_{CS,CS_CENTERED_UI,SOC,COP,COP_UNOFFICIAL}
 #             the File ID under "Advanced" on each mod's Files tab
 
 on:
@@ -12,7 +12,14 @@ on:
       mod:
         description: Mod to publish
         type: choice
-        options: [Faster-Crouching, No-Exclusive-Upgrades]
+        options:
+          - Faster-Crouching
+          - No-Exclusive-Upgrades
+          - Last Save Main Menu (Clear Sky EE)
+          - Last Save Main Menu (Clear Sky EE) - Centered UI patch
+          - Last Save Main Menu (Shadow of Chornobyl EE)
+          - Last Save Main Menu (Call of Prypiat EE)
+          - Last Save Main Menu (Call of Prypiat EE) - Unofficial Patch version
 
 permissions:
   contents: read
@@ -30,11 +37,20 @@ jobs:
         env:
           MOD: ${{ inputs.mod }}
         run: |
-          version=$(sed -n "s/^const VERSION = '\(.*\)'.*/\1/p" build.js)
-          test -n "$version" || { echo "::error::No VERSION in build.js"; exit 1; }
-          zip="$MOD-$version.zip"
+          script=build.js
+          case "$MOD" in
+            "Faster-Crouching"|"No-Exclusive-Upgrades") var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')" ;;
+            "Last Save Main Menu (Clear Sky EE)") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_CS ;;
+            "Last Save Main Menu (Clear Sky EE) - Centered UI patch") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_CS_CENTERED_UI ;;
+            "Last Save Main Menu (Shadow of Chornobyl EE)") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_SOC ;;
+            "Last Save Main Menu (Call of Prypiat EE)") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_COP ;;
+            "Last Save Main Menu (Call of Prypiat EE) - Unofficial Patch version") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_COP_UNOFFICIAL ;;
+            *) echo "::error::Unknown mod"; exit 1 ;;
+          esac
+          version=$(sed -n "s/^const VERSION = '\(.*\)'.*/\1/p" "$script")
+          test -n "$version" || { echo "::error::No VERSION in $script"; exit 1; }
+          zip="$(echo "$MOD-$version" | tr ' ' '-' | tr -d '()').zip"
           (cd "mods/$MOD" && zip -qr "$GITHUB_WORKSPACE/$zip" gamedata)
-          var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')"
           { echo "zip=$zip"; echo "version=$version"; echo "var=$var"; } >> "$GITHUB_OUTPUT"
 
       - name: Check the file ID is set
