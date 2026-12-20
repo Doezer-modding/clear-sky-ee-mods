@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<window>
+	<background x="0" y="0" width="1024" height="768">
+		<texture ng_ratio="2.0">ui_menu_backgraund</texture>
+	</background>
+	
+	<back_movie x="148" y="0" width="876" height="400">
+		<texture x="0" y="0" width="876" height="400">ui\ui_mm_main_back_crop</texture>
+	</back_movie>
+	
+	<fire_movie x="524" y="459" width="92" height="237" stretch="1">
+		<texture x="1" y="1" width="90" height="235">ui\ui_mm_fire</texture>
+	</fire_movie>
+	
+	<background_orbis x="0" y="0" width="1024" height="768" stretch="1">
+		<texture x="0" y="0" width="1920" height="1080">ui\ui_mm_main_back_new</texture>
+	</background_orbis>
+	
+<!-- MTB-anna.galach -->
+	<background_4k x="0" y="0" width="1024" height="768" stretch="1">
+		<texture x="0" y="0" width="3840" height="2160">ui\ui_mm_main_back_new</texture>
+	</background_4k>
+
+<!-- MTB-Damian.Romanik [JP2-102] Start: Added textures for NX64 in both modes -->
+	<background_nx64 x="0" y="0" width="1024" height="768" stretch="1">
+		<texture x="0" y="0" width="1280" height="720">ui\ui_mm_main_back_nx64</texture>
+	</background_nx64>
+<!-- MTB-Damian.Romanik [JP2-102] End: Added textures for NX64 in both modes -->
+
+	<shniaga_wnd x="590" y="419" width="392" height="280">
+		<buttons_region	x="110" y="0" width="164" height="280" always_show_scroll="false"/>
+		
+		<shniaga x="9" y="0" width="392" height="73">
+			<texture ng_ratio="2.0">ui_menu_move</texture>			
+			<magnifire x="76" y="22" width="232" height="36" stretch="1">
+				<texture ng_ratio="2.0">ui\ui_magnifier</texture>
+        <y_offset>0</y_offset>
+			</magnifire>
+			
+			<left_anim x="43" y="37" width="55" height="55" stretch="1" heading="1" alignment="c">
+				<texture ng_ratio="2.0">ui_menu_bigroll_l</texture>
+			</left_anim>			
+			<right_anim x="340" y="37" width="55" height="55" stretch="1" heading="1" alignment="c">
+        <texture ng_ratio="2.0">ui_menu_bigroll_r</texture>
+			</right_anim>
+			<left_grating x="0" y="4" width="55" height="67">
+				<texture ng_ratio="2.0">ui_menu_grating_l</texture>
+			</left_grating>
+			<right_grating x="337" y="4" width="55" height="67">
+				<texture ng_ratio="2.0">ui_menu_grating_r</texture>
+			</right_grating>
+		</shniaga>		
+	</shniaga_wnd>
+
+	<!-- MTB-Damian.Romanik [JP2-25] -->
+	<shniaga_wnd_console x="590" y="419" width="392" height="280">
+		<buttons_region	x="110" y="0" width="164" height="280" always_show_scroll="false"/>
+		<window_name>shniaga</window_name>
+		
+		<shniaga x="9" y="0" width="392" height="73" stretch="1">
+			<texture ng_ratio="2.0" stretch="1">ui_menu_move_c</texture>			
+			<magnifire x="76" y="22" width="232" height="36" stretch="1">
+				<texture ng_ratio="2.0">ui\ui_magnifier</texture>
+				<y_offset>0</y_offset>
+			</magnifire>
+			
+			<left_anim x="43" y="37" width="55" height="55" stretch="1" heading="1" alignment="c">
+				<texture ng_ratio="2.0">ui_menu_bigroll_l_c</texture>
+			</left_anim>			
+			<right_anim x="340" y="37" width="55" height="55" stretch="1" heading="1" alignment="c" >
+				<texture ng_ratio="2.0">ui_menu_bigroll_r_c</texture>
+			</right_anim>
+			<left_grating x="0" y="4" width="55" height="67" stretch="1">
+				<texture ng_ratio="2.0">ui_menu_grating_l_c</texture>
+			</left_grating>
+			<right_grating x="337" y="4" width="55" height="67" stretch="1">
+				<texture ng_ratio="2.0">ui_menu_grating_r_c</texture>
+			</right_grating>
+		</shniaga>	
+	</shniaga_wnd_console>
+	<!-- MTB-Damian.Romanik [JP2-25] -->
+	
+	<menu_main btn_height="30" font="graffiti22" a="255" r="0" g="0" b="0">
+		<btn name="btn_new_game"	caption="ui_mm_newgame" />
+		<btn name="btn_load"		caption="ui_mm_load_game" />
+		<!--<btn name="btn_multiplayer"	caption="ui_mm_multiplayer_n" />-->
+		<btn name="btn_options"		caption="ui_mm_options_n" />
+		<!--<btn name="btn_challenges"	caption="ui_mm_challenges" />-->
+		<btn name="btn_transfer_saves" caption="ui_mm_transfer_saves" onlyForPlatform="ps5"/>	<!-- MTB-Damian.Romanik [JP2-25] -->
+		<btn name="btn_mods"		caption="ui_mm_modmenu"/>
+		<btn name="btn_sws_top_menu"	caption="ui_mm_sws_menu"/>
+		<btn name="btn_credits"		caption="ui_mm_credits" />
+		<btn name="btn_go_to_store"	caption="ui_mm_goto_store_pc" />
+		<btn name="btn_quit"		caption="ui_mm_quit2windows" onlyForPlatform="win64"/>
+	</menu_main>
+	
+	<menu_main_last_save btn_height="30" font="graffiti22" a="255" r="0" g="0" b="0">
+		<btn name="btn_lastsave"	caption="ui_mm_last_save" />
+		<btn name="btn_new_game"	caption="ui_mm_newgame" />
+		<btn name="btn_load"		caption="ui_mm_load_game" />
+		<!--<btn name="btn_multiplayer"	caption="ui_mm_multiplayer_n" />-->
+		<btn name="btn_options"		caption="ui_mm_options_n" />
+		<!--<btn name="btn_challenges"	caption="ui_mm_challenges" />-->
+		<btn name="btn_transfer_saves" caption="ui_mm_transfer_saves" onlyForPlatform="ps5"/>	<!-- MTB-Damian.Romanik [JP2-25] -->
+		<btn name="btn_mods"		caption="ui_mm_modmenu"/>
+		<btn name="btn_sws_top_menu"	caption="ui_mm_sws_menu"/>
+		<btn name="btn_credits"		caption="ui_mm_credits" />
+		<btn name="btn_go_to_store"	caption="ui_mm_goto_store_pc" />
+		<btn name="btn_quit"		caption="ui_mm_quit2windows" onlyForPlatform="win64"/>
+	</menu_main_last_save>
+
+	<menu_modio btn_height="30" font="graffiti22" a="255" r="0" g="0" b="0">
+		<btn name="btn_browser"		caption="ui_modio_open" />
+		<btn name="btn_loadorder"	caption="ui_modio_loadorder" />
+		<btn name="btn_report"		caption="ui_modio_report" />
+		<!--<btn name="btn_logout"		caption="ui_modio_logout" />-->
+		<btn name="btn_back"		caption="kb_backward" />
+	</menu_modio>
+
+	<menu_sws btn_height="30" font="graffiti22" a="255" r="0" g="0" b="0">
+		<btn name="btn_sws_browser"	caption="ui_modio_open" />
+		<btn name="btn_loadorder"	caption="ui_modio_loadorder" />
+		<btn name="btn_back"		caption="kb_backward" />
+	</menu_sws>
+
+	<menu_gts btn_height="30" font="graffiti22" a="255" r="0" g="0" b="0">
+		<btn name="btn_back"		caption="kb_backward" />
+	</menu_gts>
+	
+	<menu_new_game btn_height="30" font="graffiti22" a="255" r="0" g="0" b="0">
+		<btn name="btn_novice"		caption="ui_mm_novice" />
+		<btn name="btn_stalker"		caption="ui_mm_stalker" />
+		<btn name="btn_veteran"		caption="ui_mm_veteran" />
+		<btn name="btn_master"		caption="ui_mm_master" />
+		<btn name="btn_new_back"	caption="ui_mm_back" />
+	</menu_new_game>
+	
+	<menu_main_single btn_height="30" font="graffiti22" a="255" r="0" g="0" b="0">
+		<btn name="btn_ret"			caption="ui_mm_return_game" />
+		<btn name="btn_lastsave"	caption="ui_mm_last_save" />
+		<btn name="btn_load"		caption="ui_mm_load_game" />
+		<btn name="btn_save"		caption="ui_mm_save_game" />
+		<btn name="btn_options"		caption="ui_mm_options_n" />
+		<btn name="btn_challenges"	caption="ui_mm_challenges" />
+		<btn name="btn_credits"		caption="ui_mm_credits" />
+		<btn name="btn_quit_to_mm"	caption="ui_mm_quit_game" />
+		<btn name="btn_quit"		caption="ui_mm_quit2windows" onlyForPlatform="win64"/>
+	</menu_main_single>
+	
+	<menu_main_single_dead btn_height="30" font="graffiti22" a="255" r="0" g="0" b="0">
+		<btn name="btn_lastsave"	caption="ui_mm_last_save" />
+		<btn name="btn_load"		caption="ui_mm_load_game" />
+		<btn name="btn_options"		caption="ui_mm_options_n" />
+		<btn name="btn_challenges"	caption="ui_mm_challenges" />
+		<btn name="btn_credits"		caption="ui_mm_credits" />
+		<btn name="btn_quit_to_mm"	caption="ui_mm_quit_game" />
+		<btn name="btn_quit"		caption="ui_mm_quit2windows" onlyForPlatform="win64"/>
+	</menu_main_single_dead>
+	
+	<menu_main_mm btn_height="30" font="graffiti22" a="255" r="0" g="0" b="0">
+		<btn name="btn_ret"			caption="ui_mm_return_game" />
+		<btn name="btn_options"		caption="ui_mm_options_n" />
+    <!--<btn name="btn_multiplayer"	caption="ui_mm_multiplayer_n" />-->
+    <btn name="btn_credits"		caption="ui_mm_credits" />
+		<btn name="btn_quit_to_mm"	caption="ui_mm_disconnect" />
+		<btn name="btn_quit"		caption="ui_mm_quit2windows" onlyForPlatform="win64"/>
+	</menu_main_mm>
+	
+	<menu_sound random="0" >
+		<!--whell_sound>car\apc_run</whell_sound>
+		<whell_click>car\test_car_stop</whell_click-->
+		
+		<menu_music>music\wasteland2</menu_music>
+		
+		<!--menu_music>music\guitar_2</menu_music>
+		<menu_music>music\guitar_1</menu_music>
+		<menu_music>music\guitar_3</menu_music-->
+		
+	</menu_sound>
+
+	<static_version x="15" y="740" width="100" height="30">
+		<text align="l" font="graffiti19" r="135" g="123" b="116" complex_mode="0"/>
+	</static_version>
+	
+	<store_scroll	x="655" y="30" width="262" height="180" 
+					right_ident="0" left_ident="0" top_indent="0" bottom_indent="0" 
+					vert_interval="0" always_show_scroll="0" flip_vert="1" hide_scroll="1"/>
+					
+	<store_image_cs x="0" y="0" width="262" height="180" stretch="1">
+		<texture>ui_store_cs</texture>
+	</store_image_cs>
+	<store_image_cop x="0" y="0" width="262" height="180" stretch="1">
+		<texture>ui_store_cop</texture>
+	</store_image_cop>
+	<store_image_s2 x="0" y="0" width="262" height="180" stretch="1">
+		<texture>ui_store_s2</texture>
+	</store_image_s2>
+	<store_image_s2_cs x="0" y="0" width="262" height="180" stretch="1">
+		<texture>ui_store_s2_cs</texture>
+	</store_image_s2_cs>
+	
+	<storeBG x="655" y="30" width="262" height="180">
+		<texture>ui_tablist_textbox</texture>
+	</storeBG>
+	
+	<store x="655" y="30" width="262" height="180" stretch="1">
+		<texture>ui_frame_04</texture>
+	</store>
+	<storebutton x="658" y="210" width="256" height="28" stretch="1">
+		<storeBtnText x="0" y="9" width="256" height="28">
+			<text font="graffiti19" align="c" >ui_mm_goto_store_pc</text>
+		</storeBtnText>
+		<texture stretch="1">ui_btn_mm</texture>
+	</storebutton>
+	
+	<ModioStateUserBG x="20" y="510" width="250" height="40" stretch="1">
+		<texture>ui_tablist_textbox</texture>
+	</ModioStateUserBG>
+	<!--<ModioStateAvatar x="5" y="30" width="60" height="60">
+		<texture>ui\ui_noise</texture>
+	</ModioStateAvatar>-->
+	<ModioStateUser x="10" y="10" width="40" height="20" a="255" r="0" g="0" b="0">
+		<text font="graffiti22" align="l">ui_modio_user</text>
+	</ModioStateUser>
+		
+	<ModioStateBG x="20" y="550" width="300" height="160">
+		<texture>ui_tablist_textbox</texture>
+	</ModioStateBG>
+	<ModioStateText x="10" y="5" width="80" height="20" a="255" r="0" g="0" b="0">
+		<text font="graffiti22" align="l">ui_modio_state</text>
+	</ModioStateText>
+	<ModioStateOperation x="10" y="30" width="100" height="20" a="255" r="0" g="0" b="0">
+		<text font="graffiti22" align="l">ui_modio_state_ready</text>
+	</ModioStateOperation>
+	<ModioStateModName x="10" y="75" width="40" height="20" a="255" r="0" g="0" b="0">
+		<text font="graffiti22" align="l"></text>
+	</ModioStateModName>
+	<ModioStateMemoryText x="10" y="120" width="130" height="20" a="255" r="0" g="0" b="0">
+		<text font="graffiti22" align="l">ui_modio_memory</text>
+	</ModioStateMemoryText>
+	<ModioStateMemory x="150" y="120" width="150" height="20" a="255" r="0" g="0" b="0">
+		<text font="graffiti22" align="l">0 MB</text>
+	</ModioStateMemory>
+
+	<!-- <btnStoreBG x="685" y="210" width="202" height="28" stretch="1"> -->
+		<!-- <texture stretch="1" >ui_btn_mm_e</texture> -->
+	<!-- </btnStoreBG> -->
+</window>

@@ -1,4 +1,4 @@
-// Builds both mods from your own copy of the game into dist/, one zip each.
+// Builds the two Clear Sky mods from your own copy of the game into dist/, one zip each.
 // Rerun after a game update:  node build.js ["path to the game folder"]
 const assert = require('assert')
 const { execFileSync } = require('child_process')
@@ -21,8 +21,13 @@ function write (mod, name, text) {
   fs.mkdirSync(path.dirname(built(mod, name)), { recursive: true })
   fs.writeFileSync(built(mod, name), text, 'latin1')
 }
-for (const dir of [dist, mods]) fs.rmSync(dir, { recursive: true, force: true })
-fs.mkdirSync(dist)
+// only this script's mods: build-last-save.js owns the others under mods/ and dist/
+const OWN = ['Faster-Crouching', 'No-Exclusive-Upgrades']
+for (const mod of OWN) {
+  fs.rmSync(path.join(mods, mod), { recursive: true, force: true })
+  fs.rmSync(path.join(dist, `${mod}-${VERSION}.zip`), { force: true })
+}
+fs.mkdirSync(dist, { recursive: true })
 
 const actor = 'gamedata/configs/creatures/actor.ltx'
 const coef = /^(crouch_coef\s*=\s*)[\d.]+/m
@@ -70,7 +75,7 @@ for (const [group, parts] of split) {
 console.log(`split ${split.size} groups, changed ${files} files`)
 
 // Nexus wants gamedata/ at the root of each zip; Windows' tar.exe writes zips
-for (const mod of fs.readdirSync(mods)) {
+for (const mod of OWN) {
   const zip = path.join(dist, `${mod}-${VERSION}.zip`)
   execFileSync('C:/Windows/System32/tar.exe', ['-a', '-c', '-f', zip, 'gamedata'], { cwd: built(mod) })
   console.log(zip)
