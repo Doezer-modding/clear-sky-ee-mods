@@ -56,7 +56,7 @@ jobs:
             "Clear Sky EE Fix Pack"*)
               version=$(sed -n "s/^VERSION = '\\(.*\\)'.*/\\1/p" fix-pack/build_fomod.py)
               test -n "$version" || { echo "::error::No VERSION in fix-pack/build_fomod.py"; exit 1; }
-              src="fix-pack/Clear Sky EE Fix Pack.zip"; var=NEXUS_FILE_ID_FIX_PACK; echo "mod_id=27" >> "$GITHUB_OUTPUT"
+              src="fix-pack/Clear Sky EE Fix Pack.zip"; var=NEXUS_FILE_ID_FIX_PACK; echo "mod_id=33324651249691" >> "$GITHUB_OUTPUT"
               [ "$MOD" = "Clear Sky EE Fix Pack - Sleeping bag" ] && { src="fix-pack/pieces/Clear Sky EE Fix Pack - Sleeping bag.zip"; var=NEXUS_FILE_ID_FIX_PACK_SLEEPING_BAG; }
               zip="$(echo "$MOD-$version" | tr ' ' '-').zip"; cp "$src" "$zip"
               { echo "zip=$zip"; echo "version=$version"; echo "var=$var"; } >> "$GITHUB_OUTPUT"; exit 0 ;;
