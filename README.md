@@ -25,6 +25,12 @@ Each mod replaces `gamedata/scripts/ui_main_menu.script` (a copy of the game's o
 Install: in Vortex, install the zip for your game, then deploy. Manually, copy the `gamedata` folder from the zip into the game folder.
 Uninstall: in Vortex, disable or remove the mod, then deploy. Manually, delete `gamedata/scripts/ui_main_menu.script` and the `ui_mm_main*.xml` files of the mod from the game folder.
 
+## Clear Sky EE Fix Pack
+
+Bug fixes, crash fixes and optional tweaks for Clear Sky EE, picked in a FOMOD installer. Inspired by the Sky Reclamation Project (SRP) by Decane, used with permission. Details: `fix-pack/README.txt`; Nexus page text: `pages/clear-sky-ee-fix-pack.txt`.
+
+Build: `python fix-pack/build_fomod.py` assembles `dist/Clear Sky EE Fix Pack.zip` (and a `.fomod` copy) from the zips in `fix-pack/pieces/`. It needs the [Clear Sky Vortex extension](https://github.com/Doezer-modding/CSEE-Vortex-Extension) checked out under `../../extensions/csee_vortex_extension` and your own copy of the game.
+
 ## Build
 
 Needs Node.js, Windows and your own copy of the games. Both scripts share `lib/xrdb.js` and write the mod files to `mods/`, which is committed so the publish workflow can zip it; local zips land in `dist/`. Each script only rewrites its own mods.

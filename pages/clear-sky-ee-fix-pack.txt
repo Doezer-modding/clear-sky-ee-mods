@@ -1,0 +1,115 @@
+Clear Sky EE Fix Pack - Nexus page draft
+
+Summary (one line):
+Bug fixes, crash fixes and optional tweaks for Clear Sky Enhanced Edition, picked in an installer.
+
+Description:
+
+Clear Sky EE Fix Pack fixes bugs and crashes in S.T.A.L.K.E.R. Clear Sky Enhanced Edition and adds a few optional tweaks. You choose what you want in the installer. Every box is listed below, by installer page.
+
+FIXES (ticked by default unless noted)
+
+Core fixes
+- Rare crashes: remark behaviour, a mutant dying with no known killer, backpack, relations, corpse removal, camp and squad checks, NPCs set up before the player, NPCs going offline mid-dialogue, a full smart terrain, the Garbage basement mugging
+- NPCs react to a player holding the RG-6
+- The electronic stabilizer upgrade no longer takes 2 rounds off the SPAS-12 and Maverick 88
+- Accepted faction capture tasks are no longer forgotten, and fail if the squad leader dies
+- The mechanic upgrade task is cancelled after loading a save if the mechanic dies or turns hostile
+- The Compass task no longer appears and completes at the same moment
+- A task is no longer credited when you attack the faction that gave it
+- Wolf and Wild Napr no longer die offline
+- Mutant aggression, market squads and patrol voices fixed
+- Mercenaries no longer sound like loners (voice lines; NPCs already spawned may keep their old voice)
+- Risk: changes spawn, NPC and task logic and touches every NPC that spawns; start a new game to be safe, and untick it if NPCs stand idle or the game crashes on load
+
+Offline squad fight damage fix (off by default)
+- Offline squad fights no longer deal zero damage
+- Slightly changes how fast the offline faction war moves
+- Risk: changes the pace of the game
+
+Agroprom base attack fix
+- At the Agroprom stalker base (trader Thrush, mechanic Aydar) and the Duty base (barman Kolobok), they keep their hands up once enemies take the base, instead of going back to normal
+- Risk: changes NPC behaviour files; start a new game to be safe
+
+Box loot fix
+- PKM ammo can drop from boxes
+- Science boxes stop giving army medkits
+- Risk: safe; only affects boxes you have not opened
+
+Garbage crow shooting record fix
+- In the crow shooting game run by Flayer at the Garbage bandit base, the record no longer rises by itself, so it can be beaten
+- Risk: safe
+
+Quest titles fix
+- Fetch quests keep their own names
+- Risk: safe; display only
+
+Red Forest autosave
+- Saves once, as before_red_forest, when you first arrive
+- Risk: safe; adds one save file
+
+Drag mutant corpses (experimental, off by default)
+- Flesh, boar, snork and tushkano can be dragged; the models may not support it
+- Risk: may glitch; safe to remove
+
+WORLD
+
+Emissions (pick one)
+- Unchanged
+- Less frequent: the chance no longer climbs after each miss
+- None: no random emissions; story ones still happen
+- Risk: easier game; safe to change any time
+
+Squads on the PDA map (pick one)
+- Unchanged
+- No enemy markers: enemies and mutants hidden, friends and neutrals shown
+- Only allies
+- Risk: harder game; display only, safe to change any time
+
+Other (off by default)
+- Easier stealth (changes difficulty; safe mid-game)
+- Weaker machine gun nests (changes difficulty; safe mid-game)
+- Less grenade spam (changes difficulty; only affects NPCs spawned afterwards)
+- Move faster through water (safe; may clash with other mods that change the same game file)
+- Prefilled stashes: stashes hold loot before they are marked (changes saved stash data: back up your saves, don't remove mid-save)
+- Weapons stay in inventory on death (not 100% reliable; safe to remove)
+
+WEAPONS (off by default)
+- Alternative ballistics: new damage and ammunition values (changes balance; back up your saves, a new game gives the intended result)
+- Restored pistol ironsights (safe; may clash with other ironsight mods)
+- No weapon sway when strafing (safe)
+- Real weapon names (English and Russian only; text only, safe)
+
+INTERFACE (off by default)
+- Smaller player icon on the PDA map
+- Smaller crosshair
+- Smaller inventory icons
+- No enemy minimap markers (harder game)
+- No intro videos
+All of these are safe to add or remove mid-game.
+
+Last Save button (pick one)
+- None
+- Standard: a "Last save" button at the top of the main menu; Enter loads your newest save
+- Centered UI patch: the same, for ClearSky Enhanced Centered UI (install that mod first, load this one after it)
+Both are safe (menu only) but clash with other main menu mods.
+
+EXTRAS (off by default)
+- Faster Crouching: crouch speed 0.30 to 0.60 (small gameplay change; safe mid-game)
+
+SLEEPING BAG (separate file)
+Adds a sleeping bag item. It changes your save, so install it before you start a game and don't remove it mid-playthrough.
+
+Installation
+With Vortex: click "Mod Manager Download", then pick your options in the installer.
+Manually: use a mod manager that supports FOMOD installers, or copy the gamedata folder of each option you want from the archive's "options" folder into the game folder.
+
+Uninstallation
+With Vortex: remove the mod and deploy.
+Manually: delete the files the mod added to gamedata.
+The Sleeping bag stays in saves made with it; start a new game or keep it installed.
+
+Credits
+Many of these fixes and tweaks are inspired by the Sky Reclamation Project (SRP) by Decane and its contributors, used with permission. This is a separate port for the Enhanced Edition: report problems here, not to the SRP team.
+Last Save button and Faster Crouching are also available as standalone mods.
+The banner was made with AI assistance.
