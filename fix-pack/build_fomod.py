@@ -159,7 +159,7 @@ def build():
             assert not merged[i] & merged[j], merged[i] & merged[j]
 
     archive['fomod/info.xml'] = ('<fomod><Name>Clear Sky EE Fix Pack</Name><Author>Doezer</Author>'
-                                 '<Version>1.1</Version></fomod>').encode()
+                                 '<Version>1.0.1</Version></fomod>').encode()
     archive['fomod/ModuleConfig.xml'] = (
         '<?xml version="1.0" encoding="UTF-8"?><config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
         'xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">'
