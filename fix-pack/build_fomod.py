@@ -7,7 +7,8 @@ from xml.sax.saxutils import escape, quoteattr
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, '..', '..', '..', 'extensions', 'csee_vortex_extension', 'stalker-clear-sky-ee', 'lib')
 CONFIGS = r'C:\Games\GOG Galaxy\Games\STALKER Clear Sky - EE\resources\configs.db'
-OUT = os.path.join(HERE, '..', 'dist', 'Clear Sky EE Fix Pack.zip')
+VERSION = '1.0.1'
+OUT = os.path.join(HERE, 'Clear Sky EE Fix Pack.zip')  # committed: the publish workflow uploads it
 
 
 def files(zip_name):
@@ -159,7 +160,7 @@ def build():
             assert not merged[i] & merged[j], merged[i] & merged[j]
 
     archive['fomod/info.xml'] = ('<fomod><Name>Clear Sky EE Fix Pack</Name><Author>Doezer</Author>'
-                                 '<Version>1.0.1</Version></fomod>').encode()
+                                 '<Version>' + VERSION + '</Version></fomod>').encode()
     archive['fomod/ModuleConfig.xml'] = (
         '<?xml version="1.0" encoding="UTF-8"?><config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
         'xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">'
