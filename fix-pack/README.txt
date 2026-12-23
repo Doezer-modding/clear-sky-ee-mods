@@ -1,9 +1,8 @@
-Clear Sky EE Fix Pack for S.T.A.L.K.E.R. Clear Sky Enhanced Edition
+Doezer's CS Zone Kit (was Clear Sky EE Fix Pack) for S.T.A.L.K.E.R. Clear Sky Enhanced Edition
 Many fixes and tweaks inspired by the Sky Reclamation Project (SRP) by Decane and its contributors, used with permission. Report problems on this mod's page, not to the SRP team.
 
-TWO MODS
-- "Clear Sky EE Fix Pack.zip": two sets of fixes plus 20 options, chosen in the installer.
-- "Clear Sky EE Fix Pack - Sleeping bag.zip": separate, because it changes your save (see below).
+THE MOD
+- "Clear Sky EE Fix Pack.zip": fixes and optional tweaks, chosen in the installer.
 The other zips are the pieces the installer is built from (build_fomod.py).
 You do not need to install them.
 
@@ -12,7 +11,8 @@ HOW TO USE
 2. Drag the zip onto the Mods page and pick your options, enable it, deploy.
    The options on the Fixes page are ticked at the start, except dragging mutant corpses.
    The Interface page also offers a "Last Save button" (none, standard or Centered UI patch)
-   and the Extras page offers Faster Crouching; both are off at the start.
+   and the Extras page offers Faster Crouching, Faster Pistol Draw, Faster Bolt Throw, Unload All Weapons and the
+   Sleeping bag; all are off at the start.
 3. To change options later: on the Mods page, reinstall the mod, then deploy.
 4. Launch and load a save (or start a new game), not only the menu.
 5. If it crashes, reinstall and add fewer options at a time.
@@ -51,10 +51,9 @@ WHAT DIFFERS FROM SRP
   pistol aiming position.
 
 BACK UP YOUR SAVES BEFORE THESE
-- Sleeping bag: ADDS A NEW ITEM TO YOUR SAVE. After you have played with it, do not remove
-  the mod, or saves made with it will likely not load. You get the bag as soon as you load;
-  use it from the inventory. Its inventory icon may look wrong. It also skips the intro
-  videos: if you ticked "No intro videos" too, let the sleeping bag win that file.
+- Sleeping bag (Extras page): ADDS A NEW ITEM TO YOUR SAVE. After you have played with it, keep
+  it installed, or saves made with it will likely not load. You get the bag as soon as you load;
+  use it from the inventory.
 - Prefilled stashes: stashes hold their loot before anyone marks them. Works on a game in
   progress; a stash you were already told about may get its loot a second time.
   SRP's "Randomized" variant is not built.

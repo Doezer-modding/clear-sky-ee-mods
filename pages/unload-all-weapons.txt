@@ -1,0 +1,37 @@
+NAME
+Unload All Weapons
+
+SHORT DESCRIPTION
+One button to get the ammo out of every weapon you are not using.
+
+CATEGORY
+Gameplay
+
+FILE
+Unload-All-Weapons-1.0.0.zip (version 1.0.0)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Unload All Weapons[/b][/size]
+
+Picked up a pile of weapons and want their ammo? Open your inventory or search a body or a box, then click [b]Unload all[/b] or press [b]U[/b]. Every weapon in your backpack is unloaded and the ammo goes to your inventory. Your equipped weapons stay loaded.
+
+The button is greyed out when there is nothing to unload. It is translated into all of the game's languages. It does not show when you play with a gamepad.
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: extract the zip into the game folder (you get a gamedata folder).
+[/list]
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete gamedata\scripts\unload_all.script, gamedata\scripts\actor_menu.script, gamedata\configs\ui\unload_all.xml and the ui_st_unload_all.xml files in gamedata\configs\text.
+[/list]
+
+[size=4][b]Compatibility[/b][/size]
+The mod replaces gamedata\scripts\actor_menu.script (the game's own script plus one line), so it conflicts with other mods that change that file.
+
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World for the game and its artwork. Mod and banner made with AI assistance (Claude).
+Source: https://github.com/Doezer-modding/clear-sky-ee-mods

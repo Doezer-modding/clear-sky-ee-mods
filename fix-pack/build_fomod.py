@@ -7,11 +7,17 @@ from xml.sax.saxutils import escape, quoteattr
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, '..', '..', '..', 'extensions', 'csee_vortex_extension', 'stalker-clear-sky-ee', 'lib')
 CONFIGS = r'C:\Games\GOG Galaxy\Games\STALKER Clear Sky - EE\resources\configs.db'
-VERSION = '1.0.2'
+VERSION = '1.1.0'
 OUT = os.path.join(HERE, 'Clear Sky EE Fix Pack.zip')  # committed: the publish workflow uploads it
 
 
 def files(zip_name):
+    if zip_name.startswith('mods/'):  # a standalone mod of this repository: take its built files
+        root = os.path.join(HERE, '..', zip_name)
+        out = {os.path.relpath(os.path.join(d, f), root).replace(os.sep, '/'): open(os.path.join(d, f), 'rb').read()
+               for d, _, fs in os.walk(root) for f in fs}
+        assert out, zip_name
+        return out
     with zipfile.ZipFile(os.path.join(HERE, 'pieces', zip_name)) as z:
         out = {n: z.read(n) for n in z.namelist() if not n.endswith('/')}
     if zip_name == 'Alternative ballistics.zip':
@@ -69,7 +75,7 @@ STEPS = [
         opt('Box loot fix', 'PKM ammo can drop from boxes; science boxes stop giving army medkits. Safe: only affects boxes you have not opened yet.', 'Box loot fix.zip', default=True),
         opt('Garbage crow shooting record fix', 'In the crow shooting game run by Flayer at the Garbage bandit base, the record no longer rises by itself, so it can be beaten. Safe: can be added or removed mid-game.', 'crow record fix.zip', default=True),
         opt('Quest titles fix', 'Fetch quests keep their own names. Includes the crash fix for the same file. Safe: only changes displayed titles.', 'quest titles fix.zip', default=True, priority=1),
-        opt('Red Forest autosave', 'Saves once as before_red_forest when you first arrive. Safe: adds one extra save file.', 'Red Forest autosave.zip', default=True),
+        opt('Red Forest autosave', 'Saves once as before_red_forest when you first arrive. Safe: adds one extra save file.', 'Red Forest autosave.zip', 'redforest', default=True),
         opt('Drag mutant corpses (experimental)', 'Flesh, boar, snork and tushkano. Experimental: the models may not support it and may glitch. Safe to remove mid-game.', 'drag mutant corpses.zip', 'drag')])]),
     ('World', [
         ('Emissions', 'SelectExactlyOne', [
@@ -81,7 +87,7 @@ STEPS = [
             opt('No enemy map markers', 'Hides enemies and mutants; friends and neutrals stay. Makes the game harder. Safe: display only; can be changed any time.', 'No enemy map markers.zip', priority=1),
             opt('Only allies on map', 'Shows friendly squads only. Makes the game harder. Safe: display only; can be changed any time.', 'Only allies on map.zip', priority=1)]),
         ('Other', 'SelectAny', [
-            opt('Easier stealth', 'Makes sneaking more forgiving. Changes difficulty. Safe: can be added or removed mid-game.', 'Easier stealth.zip', 'stealth'),
+            opt('Easier stealth', 'Enemies are slower to spot you, see less far and through less cover, more so in the dark, and hear footsteps less. Changes difficulty. Safe: can be added or removed mid-game.', 'Easier stealth.zip', 'stealth'),
             opt('Weaker machine gun nests', 'Mounted guns are less deadly. Changes difficulty. Safe: can be added or removed mid-game.', 'Weaker machine gun nests.zip'),
             opt('Less grenade spam', 'Characters drop grenades less often. Changes difficulty slightly; only affects characters spawned afterwards.', 'Less grenade spam.zip', 'grenades'),
             opt('Move faster through water', 'Water slows you down less. Changes gameplay slightly. Safe to add or remove; replaces a game binary (gamemtl.xr), so it clashes with other mods that change it.', 'Move faster through water.zip'),
@@ -97,13 +103,17 @@ STEPS = [
         opt('Smaller crosshair', 'A smaller crosshair. Safe: can be added or removed mid-game.', 'Smaller crosshair.zip', 'crosshair'),
         opt('Smaller inventory icons', 'More room in the inventory. Safe: interface only.', 'Smaller inventory icons.zip'),
         opt('No enemy minimap markers', 'Hides enemy dots on the minimap. Makes the game harder. Safe: interface only.', 'No enemy minimap markers.zip'),
-        opt('No intro videos', 'Skips the logos at start. Safe: can be added or removed any time.', 'No intro videos.zip')]),
+        opt('No intro videos', 'Skips the logos at start. Safe: can be added or removed any time.', 'No intro videos.zip', 'nointro')]),
         ('Last Save button', 'SelectExactlyOne', [
             opt('Last Save button: none', 'The main menu is unchanged. No change.', default=True),
             opt('Last Save button: standard', 'Shows "Last save" at the top of the main menu from startup; Enter on the main page loads your newest save. Replaces the main menu script and layout files. Safe: menu only, but it clashes with other main menu mods.', 'Last save button.zip'),
             opt('Last Save button: Centered UI patch', 'Same, for players of ClearSky Enhanced Centered UI. Install that mod first and let this one load after it. Safe: menu only.', 'Last save button - Centered UI patch.zip')])]),
     ('Extras', [('Extras', 'SelectAny', [
-        opt('Faster Crouching', 'Crouch movement speed 0.30 -> 0.60 (the game has 0.30). Changes gameplay slightly. Safe: can be added or removed mid-game.', 'Faster Crouching.zip', 'crouch')])]),
+        opt('Faster Crouching', 'Crouch movement speed 0.30 -> 0.60 (the game has 0.30). Changes gameplay slightly. Safe: can be added or removed mid-game.', 'Faster Crouching.zip', 'crouch'),
+        opt('Faster Pistol Draw', 'Switch from your main weapon to your pistol three times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Pistol-Draw'),
+        opt('Faster Bolt Throw', 'The bolt is thrown four times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Bolt-Throw'),
+        opt('Sleeping bag', 'Sleep anywhere from your inventory. ADDS A NEW ITEM TO YOUR SAVE: once you have played with it, keep it installed. You get the bag as soon as you load.', 'Sleeping bag.zip', 'bag'),
+        opt('Unload All Weapons', 'An inventory button and the U key unload every weapon you have not equipped. Safe: can be added or removed mid-game; clashes with mods that change actor_menu.script.', 'mods/Unload-All-Weapons')])]),
 ]
 
 # ready-made files for two options that change the same file and cannot be merged by setting
@@ -119,6 +129,21 @@ COMBOS = [
     (('ballistics', 'stealth'), 'Alternative ballistics.zip', 'Easier stealth.zip'),
     (('ballistics', 'crouch'), 'Alternative ballistics.zip', 'Faster Crouching.zip'),
 ]
+
+
+def both_with_sleeping_bag():
+    """The sleeping bag shares one file with each of two options: (flag, its option's file) -> file with both"""
+    bag = files('Sleeping bag.zip')
+    script, movies = 'gamedata/scripts/bind_stalker.script', 'gamedata/configs/ui/ui_movies.xml'
+    autosave = files('Red Forest autosave.zip')[script]
+    block = re.search(rb'\t-- SRP issue 131:.*?\n\tend\r?\n\r?\n', autosave, re.S)[0]
+    marker = b'\t-- SRP sleeping bag'
+    assert bag[script].count(marker) == 1
+    sleep = re.search(rb'[ \t]*<atmdream>.*?</atmdream>', bag[movies], re.S)[0]
+    no_intro = files('No intro videos.zip')[movies]
+    assert no_intro.count(b'</intro_logo>') == 1
+    return [('redforest', {script: bag[script].replace(marker, block + marker)}),
+            ('nointro', {movies: no_intro.replace(b'</intro_logo>', b'</intro_logo>\r\n\r\n' + sleep)})]
 
 
 def build():
@@ -153,18 +178,22 @@ def build():
         deps = ''.join(f'<flagDependency flag="{f}" value="on"/>' for f in flags)
         patterns += f'<pattern><dependencies operator="And">{deps}</dependencies>{folder("merged/" + "+".join(flags), files(zip_name), 2)}</pattern>'
 
+    for flag, content in both_with_sleeping_bag():
+        deps = ''.join(f'<flagDependency flag="{f}" value="on"/>' for f in (flag, 'bag'))
+        patterns += f'<pattern><dependencies operator="And">{deps}</dependencies>{folder("merged/" + flag + "+bag", content, 2)}</pattern>'
+
     # ballistics+stealth and ballistics+pistols must not touch the same file, or all three would clash
     merged = [set(n.split('/', 2)[2] for n in archive if n.startswith(f'merged/{"+".join(f)}/')) for f, *_ in COMBOS]
     for i in range(len(merged)):
         for j in range(i):
             assert not merged[i] & merged[j], merged[i] & merged[j]
 
-    archive['fomod/info.xml'] = ('<fomod><Name>Clear Sky EE Fix Pack</Name><Author>Doezer</Author>'
+    archive['fomod/info.xml'] = ('<fomod><Name>Doezer\'s CS Zone Kit</Name><Author>Doezer</Author>'
                                  '<Version>' + VERSION + '</Version></fomod>').encode()
     archive['fomod/ModuleConfig.xml'] = (
         '<?xml version="1.0" encoding="UTF-8"?><config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
         'xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">'
-        f'<moduleName>Clear Sky EE Fix Pack</moduleName><installSteps order="Explicit">{steps}</installSteps>'
+        f'<moduleName>Doezer\'s CS Zone Kit</moduleName><installSteps order="Explicit">{steps}</installSteps>'
         f'<conditionalFileInstalls><patterns>{patterns}</patterns></conditionalFileInstalls></config>').encode()
 
     import xml.dom.minidom

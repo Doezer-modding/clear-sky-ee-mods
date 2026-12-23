@@ -1,0 +1,15 @@
+{
+  "eng": ["windows-1252", "Unload all [U]"],
+  "fra": ["windows-1252", "Décharger tout [U]"],
+  "ger": ["windows-1252", "Alle entladen [U]"],
+  "ita": ["windows-1252", "Scarica tutto [U]"],
+  "spa": ["windows-1252", "Descargar todo [U]"],
+  "pol": ["windows-1250", "Rozładuj wszystko [U]"],
+  "cze": ["windows-1250", "Vybít vše [U]"],
+  "rus": ["windows-1251", "Разрядить всё [U]"],
+  "ukr": ["windows-1251", "Розрядити все [U]"],
+  "jpn": ["utf-8", "すべて弾を抜く [U]"],
+  "kor": ["utf-8", "모두 탄창 비우기 [U]"],
+  "zh_cn": ["utf-8", "全部退弹 [U]"],
+  "zh_tw": ["utf-8", "全部退彈 [U]"]
+}

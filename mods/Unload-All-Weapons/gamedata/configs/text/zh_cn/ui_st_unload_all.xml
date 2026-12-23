@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<string_table>
+	<string id="ui_st_unload_all_weapons">
+		<text>全部退弹 [U]</text>
+	</string>
+</string_table>

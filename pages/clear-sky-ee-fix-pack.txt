@@ -1,11 +1,11 @@
-Clear Sky EE Fix Pack - Nexus page draft
+Doezer's CS Zone Kit - Nexus page draft
 
 Summary (one line):
 Bug fixes, crash fixes and optional tweaks for Clear Sky Enhanced Edition, picked in an installer.
 
 Description:
 
-Clear Sky EE Fix Pack fixes bugs and crashes in S.T.A.L.K.E.R. Clear Sky Enhanced Edition and adds a few optional tweaks. You choose what you want in the installer. Every box is listed below, by installer page.
+Doezer's CS Zone Kit (formerly Clear Sky EE Fix Pack) fixes bugs and crashes in S.T.A.L.K.E.R. Clear Sky Enhanced Edition and adds a few optional tweaks. You choose what you want in the installer. Every box is listed below, by installer page.
 
 FIXES (ticked by default unless noted)
 
@@ -96,9 +96,10 @@ Both are safe (menu only) but clash with other main menu mods.
 
 EXTRAS (off by default)
 - Faster Crouching: crouch speed 0.30 to 0.60 (small gameplay change; safe mid-game)
-
-SLEEPING BAG (separate file)
-Adds a sleeping bag item. It changes your save, so install it before you start a game and don't remove it mid-playthrough.
+- Faster Pistol Draw: switch from your main weapon to your pistol three times faster (safe mid-game)
+- Unload All Weapons: an inventory button and the U key unload every weapon you have not equipped (safe mid-game)
+- Faster Bolt Throw: the bolt is thrown four times faster (safe mid-game)
+- Sleeping bag: sleep anywhere from your inventory (adds an item to your save: once you have played with it, keep it ticked)
 
 Installation
 With Vortex: click "Mod Manager Download", then pick your options in the installer.
@@ -107,9 +108,9 @@ Manually: use a mod manager that supports FOMOD installers, or copy the gamedata
 Uninstallation
 With Vortex: remove the mod and deploy.
 Manually: delete the files the mod added to gamedata.
-The Sleeping bag stays in saves made with it; start a new game or keep it installed.
+The Sleeping bag stays in saves made with it: keep that option ticked.
 
 Credits
 Many of these fixes and tweaks are inspired by the Sky Reclamation Project (SRP) by Decane and its contributors, used with permission. This is a separate port for the Enhanced Edition: report problems here, not to the SRP team.
-Last Save button and Faster Crouching are also available as standalone mods.
+Last Save button, Faster Crouching, Faster Pistol Draw, Faster Bolt Throw and Unload All Weapons are also available as standalone mods: use one or the other, not both.
 The banner was made with AI assistance.
