@@ -1,8 +1,8 @@
 Clear Sky EE Fix Pack for S.T.A.L.K.E.R. Clear Sky Enhanced Edition
 Many fixes and tweaks inspired by the Sky Reclamation Project (SRP) by Decane and its contributors, used with permission. Report problems on this mod's page, not to the SRP team.
 
-TWO MODS
-- "Clear Sky EE Fix Pack.zip": two sets of fixes plus 20 options, chosen in the installer.
+THE MOD
+- "Clear Sky EE Fix Pack.zip": fixes and optional tweaks, chosen in the installer.
 The other zips are the pieces the installer is built from (build_fomod.py).
 You do not need to install them.
 
