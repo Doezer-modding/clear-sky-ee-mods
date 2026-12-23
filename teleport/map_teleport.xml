@@ -23,22 +23,52 @@
 	<zone1 x="805" y="120" width="210" height="40">
 		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
 	</zone1>
+	<locked1 x="805" y="120" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" r="105" g="105" b="105" a="255"/>
+	</locked1>
 	<zone2 x="805" y="160" width="210" height="40">
 		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
 	</zone2>
+	<locked2 x="805" y="160" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" r="105" g="105" b="105" a="255"/>
+	</locked2>
 	<zone3 x="805" y="200" width="210" height="40">
 		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
 	</zone3>
+	<locked3 x="805" y="200" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" r="105" g="105" b="105" a="255"/>
+	</locked3>
 	<zone4 x="805" y="240" width="210" height="40">
 		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
 	</zone4>
+	<locked4 x="805" y="240" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" r="105" g="105" b="105" a="255"/>
+	</locked4>
 	<zone5 x="805" y="280" width="210" height="40">
 		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
 	</zone5>
+	<locked5 x="805" y="280" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" r="105" g="105" b="105" a="255"/>
+	</locked5>
 	<zone6 x="805" y="320" width="210" height="40">
 		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
 	</zone6>
+	<locked6 x="805" y="320" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" r="105" g="105" b="105" a="255"/>
+	</locked6>
 	<zone7 x="805" y="360" width="210" height="40">
 		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
 	</zone7>
+	<locked7 x="805" y="360" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" r="105" g="105" b="105" a="255"/>
+	</locked7>
+	<zone8 x="805" y="400" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
+	</zone8>
+	<locked8 x="805" y="400" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" r="105" g="105" b="105" a="255"/>
+	</locked8>
+	<hint x="805" y="450" width="210" height="140">
+		<text align="c" font="letterica18" color="ui_6" complex_mode="1"/>
+	</hint>
 </w>

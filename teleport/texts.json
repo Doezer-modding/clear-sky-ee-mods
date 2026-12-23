@@ -5,7 +5,9 @@
   "Protected",
   "No walkable ground near that spot",
   "No map for this area",
-  "Other areas"
+  "Other areas",
+  "Grey areas are locked. Go there once to unlock them.",
+  "No travel to other areas from here"
  ],
  "fra": [
   "windows-1252",
@@ -13,7 +15,9 @@
   "Protégé",
   "Aucun sol praticable près de ce point",
   "Pas de carte pour cette zone",
-  "Autres zones"
+  "Autres zones",
+  "Les zones grisées sont verrouillées. Allez-y une fois pour les débloquer.",
+  "Pas de voyage vers d'autres zones depuis ici"
  ],
  "ger": [
   "windows-1252",
@@ -21,7 +25,9 @@
   "Geschützt",
   "Kein begehbarer Boden in der Nähe",
   "Keine Karte für dieses Gebiet",
-  "Andere Gebiete"
+  "Andere Gebiete",
+  "Graue Gebiete sind gesperrt. Geh einmal dorthin, um sie freizuschalten.",
+  "Von hier aus keine Reise in andere Gebiete"
  ],
  "ita": [
   "windows-1252",
@@ -29,7 +35,9 @@
   "Protetto",
   "Nessun terreno percorribile lì vicino",
   "Nessuna mappa per quest'area",
-  "Altre aree"
+  "Altre aree",
+  "Le aree in grigio sono bloccate. Vacci una volta per sbloccarle.",
+  "Da qui non si può viaggiare in altre aree"
  ],
  "spa": [
   "windows-1252",
@@ -37,7 +45,9 @@
   "Protegido",
   "No hay suelo transitable cerca",
   "No hay mapa de esta zona",
-  "Otras zonas"
+  "Otras zonas",
+  "Las zonas en gris están bloqueadas. Ve allí una vez para desbloquearlas.",
+  "Desde aquí no se puede viajar a otras zonas"
  ],
  "pol": [
   "windows-1250",
@@ -45,7 +55,9 @@
   "Ochrona",
   "Brak dostępnego gruntu w pobliżu",
   "Brak mapy tego obszaru",
-  "Inne obszary"
+  "Inne obszary",
+  "Szare obszary są zablokowane. Dotrzyj tam raz, aby je odblokować.",
+  "Stąd nie można podróżować na inne obszary"
  ],
  "cze": [
   "windows-1250",
@@ -53,7 +65,9 @@
   "Ochrana",
   "Poblíž není žádná schůdná zem",
   "Pro tuto oblast není mapa",
-  "Jiné oblasti"
+  "Jiné oblasti",
+  "Šedé oblasti jsou zamčené. Jednou tam dojdi a odemkneš je.",
+  "Odsud nelze cestovat do jiných oblastí"
  ],
  "rus": [
   "windows-1251",
@@ -61,7 +75,9 @@
   "Защита",
   "Рядом нет проходимой земли",
   "Нет карты этой местности",
-  "Другие локации"
+  "Другие локации",
+  "Серые локации закрыты. Побывайте там один раз, чтобы открыть их.",
+  "Отсюда нельзя переместиться в другие локации"
  ],
  "ukr": [
   "windows-1251",
@@ -69,7 +85,9 @@
   "Захист",
   "Поруч немає прохідної землі",
   "Немає карти цієї місцевості",
-  "Інші локації"
+  "Інші локації",
+  "Сірі локації закриті. Побувайте там один раз, щоб відкрити їх.",
+  "Звідси не можна переміститися в інші локації"
  ],
  "jpn": [
   "utf-8",
@@ -77,7 +95,9 @@
   "保護中",
   "近くに歩ける地面がありません",
   "このエリアの地図はありません",
-  "他のエリア"
+  "他のエリア",
+  "灰色のエリアはロックされています。一度訪れると解放されます。",
+  "ここから他のエリアへは移動できません"
  ],
  "kor": [
   "utf-8",
@@ -85,7 +105,9 @@
   "보호 중",
   "근처에 걸을 수 있는 땅이 없습니다",
   "이 지역의 지도가 없습니다",
-  "다른 지역"
+  "다른 지역",
+  "회색 지역은 잠겨 있습니다. 한 번 방문하면 열립니다.",
+  "여기서는 다른 지역으로 이동할 수 없습니다"
  ],
  "zh_cn": [
   "utf-8",
@@ -93,7 +115,9 @@
   "保护中",
   "附近没有可行走的地面",
   "该区域没有地图",
-  "其他区域"
+  "其他区域",
+  "灰色区域尚未解锁。亲自前往一次即可解锁。",
+  "无法从这里前往其他区域"
  ],
  "zh_tw": [
   "utf-8",
@@ -101,6 +125,8 @@
   "保護中",
   "附近沒有可行走的地面",
   "該區域沒有地圖",
-  "其他區域"
+  "其他區域",
+  "灰色區域尚未解鎖。親自前往一次即可解鎖。",
+  "無法從這裡前往其他區域"
  ]
 }

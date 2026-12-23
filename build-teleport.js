@@ -47,7 +47,7 @@ write('configs/ui/map_teleport.xml', source('map_teleport.xml'))
 
 // The game loads every .xml of the language's folder, each language in its own encoding
 const languages = new Set(archive.names().map(n => (n.match(/configs\/text\/(\w+)\/ui_st_inventory\.xml$/) || [])[1]).filter(Boolean))
-const IDS = ['help', 'protected', 'nowhere', 'nomap', 'zones']
+const IDS = ['help', 'protected', 'nowhere', 'nomap', 'zones', 'locked', 'noroute']
 for (const [language, [encoding, ...texts]] of Object.entries(JSON.parse(source('texts.json')))) {
   assert(languages.has(language), language)
   const entries = IDS.map((id, i) => `\t<string id="ui_st_teleport_${id}">\r\n\t\t<text>${texts[i]}</text>\r\n\t</string>\r\n`).join('')

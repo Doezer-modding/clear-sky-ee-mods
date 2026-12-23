@@ -15,7 +15,7 @@ LONG DESCRIPTION (BBCode)
 
 Tired of the walk? Press [b]F7[/b] to open a map of the area you are in and click where you want to be. You are moved to the closest walkable ground and protected for 10 seconds, in case you land in the middle of trouble. Right click or Esc closes the map.
 
-Beside the map is a list of the other areas you have visited: click one to travel there, the same way the game's guides do. The game saves before you leave (save name: before_teleport). Areas visited before you installed the mod appear once you have been back to them. The list covers the eight areas the guides serve. The text is translated into all of the game's languages. It is played with a keyboard and mouse.
+Beside the map is a list of the other areas: click one to travel there, the same way the game's guides do. The game saves before you leave (save name: before_teleport). Areas stay greyed out until you have been there once with the mod installed. The list covers the eight areas the guides serve. The text is translated into all of the game's languages. It is played with a keyboard and mouse.
 
 [size=4][b]Install[/b][/size]
 [list]

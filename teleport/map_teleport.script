@@ -103,16 +103,18 @@ local function known(name)
 	return xr_logic.pstor_retrieve(db.actor, name)
 end
 
--- areas visited before that a guide's hidden exit leads to from here
+-- every other area of the guides' network; "point" is set when you can go there from here
 local function destinations()
-	local routes = guiders_table.cross_level_teleport[level.name()] or {}
+	local routes = guiders_table.cross_level_teleport[level.name()]
 	local list = {}
 	for _, name in ipairs(ZONES) do
-		if routes[name] and known("tp_seen_" .. name) and level.patrol_path_exists(routes[name]) then
-			list[#list + 1] = { name = name, point = routes[name] }
+		if name ~= level.name() then
+			local point = routes and routes[name]
+			if point and not (known("tp_seen_" .. name) and level.patrol_path_exists(point)) then point = nil end
+			list[#list + 1] = { name = name, point = point }
 		end
 	end
-	return list
+	return list, routes ~= nil
 end
 
 -- remembers the area, and gives the protection after a trip to another one
@@ -141,7 +143,12 @@ function map_teleport_wnd:__init() super()
 	xml:InitStatic("help", self):TextControl():SetText(game.translate_string("ui_st_teleport_help"))
 	self.heading = xml:InitStatic("zones", self)
 	self.zones = {}
-	for i = 1, #ZONES - 1 do self.zones[i] = xml:InitStatic("zone" .. i, self) end
+	self.locked = {}
+	for i = 1, #ZONES do
+		self.zones[i] = xml:InitStatic("zone" .. i, self)
+		self.locked[i] = xml:InitStatic("locked" .. i, self)
+	end
+	self.hint = xml:InitStatic("hint", self)
 end
 
 function map_teleport_wnd:__finalize()
@@ -160,12 +167,19 @@ function map_teleport_wnd:open(map, width, height)
 end
 
 function map_teleport_wnd:list()
-	self.trips = destinations()
-	self.heading:TextControl():SetText(#self.trips > 0 and game.translate_string("ui_st_teleport_zones") or "")
+	local trips, connected = destinations()
+	self.trips = trips
+	self.heading:TextControl():SetText(game.translate_string("ui_st_teleport_zones"))
+	local locked = false
 	for i, static in ipairs(self.zones) do
-		local trip = self.trips[i]
-		static:TextControl():SetText(trip and game.translate_string(trip.name) or "")
+		local trip = trips[i]
+		local name = trip and game.translate_string(trip.name) or ""
+		static:TextControl():SetText(trip and trip.point and name or "")
+		self.locked[i]:TextControl():SetText(trip and not trip.point and name or "")
+		if trip and not trip.point then locked = true end
 	end
+	local hint = not connected and "ui_st_teleport_noroute" or locked and "ui_st_teleport_locked"
+	self.hint:TextControl():SetText(hint and game.translate_string(hint) or "")
 end
 
 function map_teleport_wnd:close()
@@ -176,7 +190,7 @@ end
 function map_teleport_wnd:click(cx, cy)
 	if cx >= ZONE_X and cx <= ZONE_X + ZONE_W then
 		local trip = self.trips[math.floor((cy - ZONE_Y) / ZONE_H) + 1]
-		if trip then
+		if trip and trip.point then
 			self:close()
 			get_console():execute("save before_teleport")
 			journey = { point = trip.point, at = time_global() + 1000 } -- the save comes first

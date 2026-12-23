@@ -15,4 +15,10 @@
 	<string id="ui_st_teleport_zones">
 		<text>Інші локації</text>
 	</string>
+	<string id="ui_st_teleport_locked">
+		<text>Сірі локації закриті. Побувайте там один раз, щоб відкрити їх.</text>
+	</string>
+	<string id="ui_st_teleport_noroute">
+		<text>Звідси не можна переміститися в інші локації</text>
+	</string>
 </string_table>

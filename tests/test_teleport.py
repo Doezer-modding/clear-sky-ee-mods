@@ -116,12 +116,14 @@ area = "nowhere" press(F7) eq(dialog, nil, "no map") eq(statics.message.text, "u
 -- other areas: only visited ones, saved before leaving, protected on arrival
 store, moved = {}, nil
 area = "escape" frame() eq(store.tp_seen_escape, true, "remembered")
-press(F7) eq(statics.zone1.text, "", "nothing visited yet") eq(statics.zones.text, "", "no heading") press(F7)
+press(F7) eq(statics.locked1.text, "marsh", "greyed") eq(statics.zone1.text, "", "not clickable yet") eq(statics.hint.text, "ui_st_teleport_locked", "says how to unlock") press(F7)
 store.tp_seen_marsh, store.tp_seen_military, store.tp_seen_hospital = true, true, true
-press(F7) eq(statics.zone1.text, "marsh", "first") eq(statics.zone2.text, "military", "unvisited garbage left out") eq(statics.zone3.text, "", "no route, not listed")
-mouse = { 900 * 1920 / 1024, 180 * 1080 / 768 } press(LEFT) eq(dialog, nil, "closed") eq(saved[#saved], "save before_teleport", "saved") eq(moved, nil, "waits for the save")
-now = now + 1100 frame() eq(moved.patrol, "to_mil", "the second row's exit") eq(store.tp_from, "escape", "noted")
+press(F7) eq(statics.zone1.text, "marsh", "open") eq(statics.locked2.text, "garbage", "unvisited greyed") eq(statics.zone7.text, "military", "last row")
+mouse = { 900 * 1920 / 1024, 180 * 1080 / 768 } press(LEFT) assert(dialog, "a locked area does nothing")
+mouse = { 900 * 1920 / 1024, 380 * 1080 / 768 } press(LEFT) eq(dialog, nil, "closed") eq(saved[#saved], "save before_teleport", "saved") eq(moved, nil, "waits for the save")
+now = now + 1100 frame() eq(moved.patrol, "to_mil", "the military exit") eq(store.tp_from, "escape", "noted")
 frame() eq(store.tp_from, "escape", "kept until the area changes")
 now = now + 20000 area = "military" frame() eq(store.tp_from, "", "cleared") actor.health = nil frame() eq(actor.health, 100, "protected on arrival")
+area = "limansk" press(F7) assert(dialog, "opens") eq(statics.hint.text, "ui_st_teleport_noroute", "no exit here") press(F7)
 ''', 'checks')
 print('ok')

@@ -15,4 +15,10 @@
 	<string id="ui_st_teleport_zones">
 		<text>Andere Gebiete</text>
 	</string>
+	<string id="ui_st_teleport_locked">
+		<text>Graue Gebiete sind gesperrt. Geh einmal dorthin, um sie freizuschalten.</text>
+	</string>
+	<string id="ui_st_teleport_noroute">
+		<text>Von hier aus keine Reise in andere Gebiete</text>
+	</string>
 </string_table>

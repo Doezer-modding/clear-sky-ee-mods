@@ -15,4 +15,10 @@
 	<string id="ui_st_teleport_zones">
 		<text>Autres zones</text>
 	</string>
+	<string id="ui_st_teleport_locked">
+		<text>Les zones grisées sont verrouillées. Allez-y une fois pour les débloquer.</text>
+	</string>
+	<string id="ui_st_teleport_noroute">
+		<text>Pas de voyage vers d'autres zones depuis ici</text>
+	</string>
 </string_table>
