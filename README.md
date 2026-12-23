@@ -4,6 +4,7 @@
 - **Faster Crouching**: crouch movement factor 0.30 -> 0.60.
 - **No Exclusive Upgrades**: both options of every either/or upgrade can be bought.
 - **Faster Bolt Throw**: bolt throw animation at 4x speed.
+- **Faster Pistol Draw**: main weapons are put away and pistols drawn at 3x speed.
 
 ## Last Save Main Menu (Clear Sky, Shadow of Chornobyl, Call of Prypiat EE)
 

@@ -4,7 +4,7 @@ name: Publish to Nexus Mods
 # or build-last-save.js (Last Save mods), run that script, commit mods/.
 # Fix Pack: bump VERSION in fix-pack/build_fomod.py, run it, commit fix-pack/Clear Sky EE Fix Pack.zip.
 #   secret    NEXUSMODS_API_KEY              organization secret
-#   variables NEXUS_FILE_ID_FASTER_CROUCHING, NEXUS_FILE_ID_NO_EXCLUSIVE_UPGRADES, NEXUS_FILE_ID_FASTER_BOLT_THROW, NEXUS_FILE_ID_LAST_SAVE_{CS,CS_CENTERED_UI,SOC,COP,COP_UNOFFICIAL},
+#   variables NEXUS_FILE_ID_FASTER_CROUCHING, NEXUS_FILE_ID_NO_EXCLUSIVE_UPGRADES, NEXUS_FILE_ID_FASTER_BOLT_THROW, NEXUS_FILE_ID_FASTER_PISTOL_DRAW, NEXUS_FILE_ID_LAST_SAVE_{CS,CS_CENTERED_UI,SOC,COP,COP_UNOFFICIAL},
 #             NEXUS_FILE_ID_FIX_PACK, NEXUS_FILE_ID_FIX_PACK_SLEEPING_BAG
 #             the File ID under "Advanced" on each mod's Files tab
 
@@ -18,6 +18,7 @@ on:
           - Faster-Crouching
           - No-Exclusive-Upgrades
           - Faster-Bolt-Throw
+          - Faster-Pistol-Draw
           - Last Save Main Menu (Clear Sky EE)
           - Last Save Main Menu (Clear Sky EE) - Centered UI patch
           - Last Save Main Menu (Shadow of Chornobyl EE)
@@ -49,7 +50,7 @@ jobs:
           script=build.js
           [ "$MOD" = "Faster-Bolt-Throw" ] && echo "mod_id=33324651249692" >> "$GITHUB_OUTPUT"
           case "$MOD" in
-            "Faster-Crouching"|"No-Exclusive-Upgrades"|"Faster-Bolt-Throw") var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')" ;;
+            "Faster-Crouching"|"No-Exclusive-Upgrades"|"Faster-Bolt-Throw"|"Faster-Pistol-Draw") var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')" ;;
             "Last Save Main Menu (Clear Sky EE)") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_CS ;;
             "Last Save Main Menu (Clear Sky EE) - Centered UI patch") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_CS_CENTERED_UI ;;
             "Last Save Main Menu (Shadow of Chornobyl EE)") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_SOC ;;
