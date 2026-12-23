@@ -1,5 +1,5 @@
 NAME
-Teleport
+Teleport Anywhere
 
 SHORT DESCRIPTION
 Press F7, click the map of your area, and you are there.
@@ -11,7 +11,7 @@ FILE
 Teleport-1.1.0.zip (version 1.1.0)
 
 LONG DESCRIPTION (BBCode)
-[size=5][b]Teleport[/b][/size]
+[size=5][b]Teleport Anywhere[/b][/size]
 
 Tired of the walk? Press [b]F7[/b] to open a map of the area you are in and click where you want to be. You are moved to the closest walkable ground and protected for 10 seconds, in case you land in the middle of trouble. Right click or Esc closes the map.
 
