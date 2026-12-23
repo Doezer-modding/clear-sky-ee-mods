@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<w>
+	<!-- unload_all.script sets the position and size -->
+	<button x="752" y="117" width="172" height="22" stretch="1">
+		<texture>ui_inGame2_big_inventory_button_e</texture>
+		<text align="c" vert_align="c" font="letterica16" color="ui_6">ui_st_unload_all_weapons</text>
+	</button>
+	<button_hover x="752" y="117" width="172" height="22" stretch="1">
+		<texture>ui_inGame2_big_inventory_button_h</texture>
+		<text align="c" vert_align="c" font="letterica16" color="ui_black">ui_st_unload_all_weapons</text>
+	</button_hover>
+	<button_disabled x="752" y="117" width="172" height="22" stretch="1">
+		<texture r="110" g="110" b="110" a="255">ui_inGame2_big_inventory_button_d</texture>
+		<text align="c" vert_align="c" font="letterica16" r="120" g="120" b="120">ui_st_unload_all_weapons</text>
+	</button_disabled>
+</w>

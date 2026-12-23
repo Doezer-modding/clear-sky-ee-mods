@@ -1,0 +1,164 @@
+-- "Unload all" button above the backpack, for every weapon that is not equipped.
+-- The inventory window is part of the engine and cannot take a new button, so this draws its own window over it.
+-- That window gets no mouse or key events (the inventory does), so mouse and key are read from Windows.
+
+-- compiled code crashed the offline test now and then; this script has no need for speed
+if jit then jit.off(true, true) end
+
+local KEY_U, MOUSE_LEFT = 0x55, 0x01
+-- x, y, width, height on the interface's 1024x768 canvas, matching actor_menu_16.xml and actor_menu.xml
+local WIDE, NORMAL = { 752, 117, 172, 22 }, { 800, 117, 205, 22 }
+
+local ffi, user32, kernel32
+local wnd, open, broken
+local was_down = {}
+local ready, next_check = false, 0
+local rect = WIDE
+
+
+local function load_windows()
+	local get = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+	get.cdef [[
+		short GetAsyncKeyState(int key);
+		int GetCursorPos(int* point);
+		int ScreenToClient(void* window, int* point);
+		int GetClientRect(void* window, int* rect);
+		void* GetForegroundWindow(void);
+		unsigned long GetWindowThreadProcessId(void* window, unsigned long* process);
+		unsigned long GetCurrentProcessId(void);
+	]]
+	user32, kernel32 = get.load("user32"), get.load("kernel32")
+	ffi = get
+end
+
+-- true once per press
+local function pressed(key)
+	local down = user32.GetAsyncKeyState(key) < 0
+	local result = down and not was_down[key]
+	was_down[key] = down
+	return result
+end
+
+-- mouse position on the 1024x768 canvas, nil when the game is not the active window
+local function cursor()
+	local window = user32.GetForegroundWindow()
+	local process = ffi.new("unsigned long[1]")
+	user32.GetWindowThreadProcessId(window, process)
+	if process[0] ~= kernel32.GetCurrentProcessId() then return end
+	local point, client = ffi.new("int[2]"), ffi.new("int[4]")
+	if user32.GetCursorPos(point) == 0 or user32.ScreenToClient(window, point) == 0
+		or user32.GetClientRect(window, client) == 0 or client[2] == 0 or client[3] == 0 then return end
+	return point[0] * 1024 / client[2], point[1] * 768 / client[3], client[2] / client[3]
+end
+
+-- the weapons that are not equipped and still hold ammo
+local function loaded_weapons()
+	local actor, equipped, loaded = db.actor, {}, {}
+	for slot = 1, 4 do
+		local item = actor:item_in_slot(slot)
+		if item then equipped[item:id()] = true end
+	end
+	local active = actor:active_item()
+	if active then equipped[active:id()] = true end
+
+	-- listed first: unloading puts new ammo in the inventory being read
+	actor:iterate_inventory(function(_, item)
+		if not equipped[item:id()] and item:clsid() ~= clsid.wpn_knife_s
+			and system_ini():line_exist(item:section(), "ammo_mag_size") and item:get_ammo_in_magazine() > 0 then
+			loaded[#loaded + 1] = item
+		end
+	end, actor)
+	return loaded
+end
+
+local function unload()
+	local loaded = loaded_weapons()
+	for _, item in ipairs(loaded) do
+		item:unload_magazine()
+	end
+	next_check = 0
+end
+
+local function poll()
+	local key, click = pressed(KEY_U), pressed(MOUSE_LEFT)
+	local x, y, ratio = cursor()
+	if not x then return end
+	local layout = ratio > 1024 / 768 + 0.01 and WIDE or NORMAL
+	if layout ~= rect then
+		rect = layout
+		wnd:place()
+	end
+	-- the inventory can change at any time, but reading it every frame is not needed
+	if time_global() >= next_check then
+		next_check = time_global() + 200
+		ready = #loaded_weapons() > 0
+		wnd.button:Show(ready)
+		wnd.disabled:Show(not ready)
+	end
+	local over = ready and x >= rect[1] and x < rect[1] + rect[3] and y >= rect[2] and y < rect[2] + rect[4]
+	wnd.hover:Show(over)
+	if ready and (key or (click and over)) then unload() end
+end
+
+-- an error here must cost the button, not the game
+local function safely(action)
+	if broken then return end
+	local ok, message = pcall(action)
+	if not ok then
+		broken = true
+		printf("unload_all: %s", tostring(message))
+	end
+end
+
+class "unload_all_wnd" (CUIScriptWnd)
+
+function unload_all_wnd:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("unload_all.xml")
+	self.button = xml:InitStatic("button", self)
+	self.hover = xml:InitStatic("button_hover", self)
+	self.disabled = xml:InitStatic("button_disabled", self)
+	self.hover:Show(false)
+	self.disabled:Show(false)
+	self:place()
+end
+
+function unload_all_wnd:__finalize()
+end
+
+function unload_all_wnd:place()
+	for _, static in ipairs({ self.button, self.hover, self.disabled }) do
+		static:SetWndPos(vector2():set(rect[1], rect[2]))
+		static:SetWndSize(vector2():set(rect[3], rect[4]))
+	end
+end
+
+local function show()
+	if not ffi then load_windows() end
+	if not wnd then wnd = unload_all_wnd() end
+	-- a key already held when the window opens is not a press
+	pressed(KEY_U)
+	pressed(MOUSE_LEFT)
+	next_check = 0
+	level.add_dialog_to_render(wnd)
+end
+
+-- Called by actor_menu.script: 1 inventory, 4 searching a body or a box, anything else hides the button
+function menu_mode(mode)
+	local wanted = (mode == 1 or mode == 4) and not main_menu.in_controller_mode()
+	if wanted and not open then
+		local opening = {} -- tells this opening from the next one
+		open = opening
+		local shown = false
+		-- from the next frame, so that the button is drawn over the inventory; runs until the inventory closes
+		level.add_call(function()
+			if open ~= opening or broken then return true end
+			if shown then safely(poll) else shown = true safely(show) end
+			return false
+		end, function() end)
+	elseif not wanted and open then
+		open = nil
+		if wnd then level.remove_dialog_to_render(wnd) end
+	end
+end

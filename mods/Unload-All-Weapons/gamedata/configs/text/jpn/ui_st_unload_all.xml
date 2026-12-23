@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<string_table>
+	<string id="ui_st_unload_all_weapons">
+		<text>すべて弾を抜く [U]</text>
+	</string>
+</string_table>
