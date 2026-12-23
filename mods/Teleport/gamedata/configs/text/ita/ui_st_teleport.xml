@@ -12,4 +12,7 @@
 	<string id="ui_st_teleport_nomap">
 		<text>Nessuna mappa per quest'area</text>
 	</string>
+	<string id="ui_st_teleport_zones">
+		<text>Altre aree</text>
+	</string>
 </string_table>

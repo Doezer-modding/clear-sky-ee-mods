@@ -12,4 +12,7 @@
 	<string id="ui_st_teleport_nomap">
 		<text>该区域没有地图</text>
 	</string>
+	<string id="ui_st_teleport_zones">
+		<text>其他区域</text>
+	</string>
 </string_table>

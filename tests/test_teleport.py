@@ -69,6 +69,13 @@ level = {
 area, actor = "escape", { position = function() return { x = 0, y = 5, z = 0 } end, alive = function() return true end,
   set_actor_position = function(_, p) moved = p end }
 db = { actor = actor }
+actor.id = function() return 0 end
+store, saved = {}, {}
+xr_logic = { pstor_store = function(_, k, v) store[k] = v end, pstor_retrieve = function(_, k) return store[k] end }
+guiders_table = { cross_level_teleport = { escape = { marsh = "to_mar", garbage = "to_gar", military = "to_mil" }, marsh = { escape = "to_esc" } } }
+level.patrol_path_exists = function(n) return true end
+function patrol(n) return { point = function() return { patrol = n } end } end
+function get_console() return { execute = function(_, c) saved[#saved + 1] = c end } end
 ''', 'stand-ins')
 body = (MOD / 'map_teleport.script').read_text('latin1')
 run('local env = setmetatable({}, { __index = _G }) map_teleport = env setfenv(1, env) ' + body, 'map_teleport')
@@ -105,5 +112,16 @@ eq(statics.message.text, "ui_st_teleport_nowhere", "says so") actor.health = nil
 now = now + 4000 frame()
 other_window = {} press(F7) eq(dialog, nil, "not over another window") other_window = nil
 area = "nowhere" press(F7) eq(dialog, nil, "no map") eq(statics.message.text, "ui_st_teleport_nomap", "no map message")
+
+-- other areas: only visited ones, saved before leaving, protected on arrival
+store, moved = {}, nil
+area = "escape" frame() eq(store.tp_seen_escape, true, "remembered")
+press(F7) eq(statics.zone1.text, "", "nothing visited yet") eq(statics.zones.text, "", "no heading") press(F7)
+store.tp_seen_marsh, store.tp_seen_military, store.tp_seen_hospital = true, true, true
+press(F7) eq(statics.zone1.text, "marsh", "first") eq(statics.zone2.text, "military", "unvisited garbage left out") eq(statics.zone3.text, "", "no route, not listed")
+mouse = { 900 * 1920 / 1024, 180 * 1080 / 768 } press(LEFT) eq(dialog, nil, "closed") eq(saved[#saved], "save before_teleport", "saved") eq(moved, nil, "waits for the save")
+now = now + 1100 frame() eq(moved.patrol, "to_mil", "the second row's exit") eq(store.tp_from, "escape", "noted")
+frame() eq(store.tp_from, "escape", "kept until the area changes")
+now = now + 20000 area = "military" frame() eq(store.tp_from, "", "cleared") actor.health = nil frame() eq(actor.health, 100, "protected on arrival")
 ''', 'checks')
 print('ok')

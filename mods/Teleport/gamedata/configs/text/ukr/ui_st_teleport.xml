@@ -12,4 +12,7 @@
 	<string id="ui_st_teleport_nomap">
 		<text>Немає карти цієї місцевості</text>
 	</string>
+	<string id="ui_st_teleport_zones">
+		<text>Інші локації</text>
+	</string>
 </string_table>

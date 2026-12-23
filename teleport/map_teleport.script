@@ -1,9 +1,13 @@
 -- Teleport: F7 opens a map of the current area, a click moves you there, then 10 seconds of protection.
+-- A list beside the map takes you to another area you have visited, the way the game's guides do.
 -- Mouse and keys are read from Windows (same method as Unload All).
 
 local KEY_F7, MOUSE_LEFT, MOUSE_RIGHT = 0x76, 0x01, 0x02
 local PROTECTION = 10000 -- milliseconds
 local NO_VERTEX = 4294967295
+-- the areas the guides can travel between, in the order of the list
+local ZONES = { "marsh", "escape", "garbage", "darkvalley", "agroprom", "yantar", "red_forest", "military" }
+local ZONE_X, ZONE_Y, ZONE_W, ZONE_H = 805, 120, 210, 40
 
 -- level name = { x1, z1, x2, z2, picture }, written by build-teleport.js from the game's level files
 local MAPS = {
@@ -15,6 +19,7 @@ local window, overlay, broken
 local is_open, protected_until, message_until = false, 0, 0
 local message = ""
 local was_down = {}
+local journey, moved_at -- a trip waiting for its save, and when it left
 
 
 local function load_windows()
@@ -65,8 +70,8 @@ local function map_rect(map, width, height)
 	local ratio = (map[3] - map[1]) / (map[4] - map[2]) * (height / 768) / (width / 1024)
 	local h = 690
 	local w = h * ratio
-	if w > 980 then w, h = 980, 980 / ratio end
-	return (1024 - w) / 2, 55 + (690 - h) / 2, w, h
+	if w > 770 then w, h = 770, 770 / ratio end -- room for the list on the right
+	return (790 - w) / 2, 55 + (690 - h) / 2, w, h
 end
 
 -- the walkable point closest to x, z (within 30 m)
@@ -94,6 +99,36 @@ local function fail(err)
 	printf("map_teleport: %s", tostring(err))
 end
 
+local function known(name)
+	return xr_logic.pstor_retrieve(db.actor, name)
+end
+
+-- areas visited before that a guide's hidden exit leads to from here
+local function destinations()
+	local routes = guiders_table.cross_level_teleport[level.name()] or {}
+	local list = {}
+	for _, name in ipairs(ZONES) do
+		if routes[name] and known("tp_seen_" .. name) and level.patrol_path_exists(routes[name]) then
+			list[#list + 1] = { name = name, point = routes[name] }
+		end
+	end
+	return list
+end
+
+-- remembers the area, and gives the protection after a trip to another one
+local function arrive()
+	local here = level.name()
+	if not known("tp_seen_" .. here) then xr_logic.pstor_store(db.actor, "tp_seen_" .. here, true) end
+	local from = known("tp_from")
+	if not from or from == "" then return end
+	if from ~= here then
+		protected_until = time_global() + PROTECTION
+	elseif moved_at and time_global() < moved_at + 10000 then
+		return -- the area has not changed yet
+	end
+	xr_logic.pstor_store(db.actor, "tp_from", "")
+end
+
 class "map_teleport_wnd" (CUIScriptWnd)
 
 function map_teleport_wnd:__init() super()
@@ -104,6 +139,9 @@ function map_teleport_wnd:__init() super()
 	self.map = xml:InitStatic("map", self)
 	self.you = xml:InitStatic("you", self)
 	xml:InitStatic("help", self):TextControl():SetText(game.translate_string("ui_st_teleport_help"))
+	self.heading = xml:InitStatic("zones", self)
+	self.zones = {}
+	for i = 1, #ZONES - 1 do self.zones[i] = xml:InitStatic("zone" .. i, self) end
 end
 
 function map_teleport_wnd:__finalize()
@@ -121,12 +159,30 @@ function map_teleport_wnd:open(map, width, height)
 	self.you:SetWndPos(vector2():set(x + (at.x - map[1]) / (map[3] - map[1]) * w - 4, y + (map[4] - at.z) / (map[4] - map[2]) * h - 5))
 end
 
+function map_teleport_wnd:list()
+	self.trips = destinations()
+	self.heading:TextControl():SetText(#self.trips > 0 and game.translate_string("ui_st_teleport_zones") or "")
+	for i, static in ipairs(self.zones) do
+		local trip = self.trips[i]
+		static:TextControl():SetText(trip and game.translate_string(trip.name) or "")
+	end
+end
+
 function map_teleport_wnd:close()
 	is_open = false
 	self:GetHolder():start_stop_menu(self, true)
 end
 
 function map_teleport_wnd:click(cx, cy)
+	if cx >= ZONE_X and cx <= ZONE_X + ZONE_W then
+		local trip = self.trips[math.floor((cy - ZONE_Y) / ZONE_H) + 1]
+		if trip then
+			self:close()
+			get_console():execute("save before_teleport")
+			journey = { point = trip.point, at = time_global() + 1000 } -- the save comes first
+		end
+		return
+	end
 	local x, y, w, h = unpack(self.rect)
 	local u, v = (cx - x) / w, (cy - y) / h
 	if u < 0 or u > 1 or v < 0 or v > 1 then return end
@@ -193,6 +249,13 @@ local function step()
 	if not ffi then load_windows() end
 	local actor, now = db.actor, time_global()
 	if not actor or not actor:alive() then return end
+	arrive()
+	if journey and now >= journey.at then
+		xr_logic.pstor_store(actor, "tp_from", level.name())
+		moved_at, protected_until = now, now + PROTECTION
+		actor:set_actor_position(patrol(journey.point):point(0)) -- a hidden exit: the area changes
+		journey = nil
+	end
 	local left = protected_until - now
 	if left > 0 then
 		-- added to whatever damage came this frame, so that a fatal hit does not kill
@@ -220,6 +283,7 @@ local function step()
 		end
 		if not window then window = map_teleport_wnd() end
 		window:open(map, width, height)
+		window:list()
 		pressed(MOUSE_LEFT)
 		pressed(MOUSE_RIGHT)
 		is_open = true

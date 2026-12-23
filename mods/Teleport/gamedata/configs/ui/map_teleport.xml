@@ -16,4 +16,29 @@
 	<message x="0" y="120" width="1024" height="30">
 		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
 	</message>
+	<!-- areas to travel to; the script knows these rows' places -->
+	<zones x="805" y="70" width="210" height="30">
+		<text align="c" vert_align="c" font="letterica18" color="ui_6"/>
+	</zones>
+	<zone1 x="805" y="120" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
+	</zone1>
+	<zone2 x="805" y="160" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
+	</zone2>
+	<zone3 x="805" y="200" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
+	</zone3>
+	<zone4 x="805" y="240" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
+	</zone4>
+	<zone5 x="805" y="280" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
+	</zone5>
+	<zone6 x="805" y="320" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
+	</zone6>
+	<zone7 x="805" y="360" width="210" height="40">
+		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
+	</zone7>
 </w>
