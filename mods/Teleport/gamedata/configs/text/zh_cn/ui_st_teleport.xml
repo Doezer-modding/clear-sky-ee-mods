@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>点击地点进行传送。右键或Esc取消。</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>保护中</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>附近没有可行走的地面</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>该区域没有地图</text>
+	</string>
+</string_table>

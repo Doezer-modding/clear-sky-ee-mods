@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>Kliknij miejsce, aby siк teleportowaж. PPM lub Esc anuluje.</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>Ochrona</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>Brak dostкpnego gruntu w pobliїu</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>Brak mapy tego obszaru</text>
+	</string>
+</string_table>

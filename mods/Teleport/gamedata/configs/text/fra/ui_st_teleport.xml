@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>Cliquez pour vous tйlйporter. Clic droit ou Йchap pour annuler.</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>Protйgй</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>Aucun sol praticable prиs de ce point</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>Pas de carte pour cette zone</text>
+	</string>
+</string_table>

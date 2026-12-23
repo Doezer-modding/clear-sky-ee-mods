@@ -1,0 +1,37 @@
+NAME
+Teleport
+
+SHORT DESCRIPTION
+Press F7, click the map of your area, and you are there.
+
+CATEGORY
+Gameplay
+
+FILE
+Teleport-1.0.0.zip (version 1.0.0)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Teleport[/b][/size]
+
+Tired of the walk? Press [b]F7[/b] to open a map of the area you are in and click where you want to be. You are moved to the closest walkable ground and protected for 10 seconds, in case you land in the middle of trouble. Right click or Esc closes the map.
+
+It moves you inside the current area only. The text is translated into all of the game's languages. It is played with a keyboard and mouse.
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: extract the zip into the game folder (you get a gamedata folder).
+[/list]
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete gamedata\scripts\map_teleport.script, gamedata\scripts\level_weathers.script, gamedata\configs\ui\map_teleport.xml and the ui_st_teleport.xml files in gamedata\configs\text.
+[/list]
+
+[size=4][b]Compatibility[/b][/size]
+The mod replaces gamedata\scripts\level_weathers.script (the game's own script plus one line), so it conflicts with other mods that change that file.
+
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World for the game and its artwork. Mod and banner made with AI assistance (Claude).
+Source: https://github.com/Doezer-modding/clear-sky-ee-mods

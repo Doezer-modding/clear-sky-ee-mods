@@ -1,0 +1,93 @@
+{
+ "eng": [
+  "windows-1252",
+  "Click a spot to teleport. Right click or Esc to cancel.",
+  "Protected",
+  "No walkable ground near that spot",
+  "No map for this area"
+ ],
+ "fra": [
+  "windows-1252",
+  "Cliquez pour vous téléporter. Clic droit ou Échap pour annuler.",
+  "Protégé",
+  "Aucun sol praticable près de ce point",
+  "Pas de carte pour cette zone"
+ ],
+ "ger": [
+  "windows-1252",
+  "Zum Teleportieren klicken. Rechtsklick oder Esc bricht ab.",
+  "Geschützt",
+  "Kein begehbarer Boden in der Nähe",
+  "Keine Karte für dieses Gebiet"
+ ],
+ "ita": [
+  "windows-1252",
+  "Clicca un punto per teletrasportarti. Tasto destro o Esc per annullare.",
+  "Protetto",
+  "Nessun terreno percorribile lì vicino",
+  "Nessuna mappa per quest'area"
+ ],
+ "spa": [
+  "windows-1252",
+  "Haz clic para teletransportarte. Clic derecho o Esc para cancelar.",
+  "Protegido",
+  "No hay suelo transitable cerca",
+  "No hay mapa de esta zona"
+ ],
+ "pol": [
+  "windows-1250",
+  "Kliknij miejsce, aby się teleportować. PPM lub Esc anuluje.",
+  "Ochrona",
+  "Brak dostępnego gruntu w pobliżu",
+  "Brak mapy tego obszaru"
+ ],
+ "cze": [
+  "windows-1250",
+  "Kliknutím se teleportujete. Pravé tlačítko nebo Esc zruší.",
+  "Ochrana",
+  "Poblíž není žádná schůdná zem",
+  "Pro tuto oblast není mapa"
+ ],
+ "rus": [
+  "windows-1251",
+  "Щёлкните для телепортации. Правый клик или Esc — отмена.",
+  "Защита",
+  "Рядом нет проходимой земли",
+  "Нет карты этой местности"
+ ],
+ "ukr": [
+  "windows-1251",
+  "Клацніть для телепортації. Правий клік або Esc — скасувати.",
+  "Захист",
+  "Поруч немає прохідної землі",
+  "Немає карти цієї місцевості"
+ ],
+ "jpn": [
+  "utf-8",
+  "クリックでテレポート。右クリックかEscで中止。",
+  "保護中",
+  "近くに歩ける地面がありません",
+  "このエリアの地図はありません"
+ ],
+ "kor": [
+  "utf-8",
+  "클릭하면 순간이동합니다. 우클릭 또는 Esc로 취소.",
+  "보호 중",
+  "근처에 걸을 수 있는 땅이 없습니다",
+  "이 지역의 지도가 없습니다"
+ ],
+ "zh_cn": [
+  "utf-8",
+  "点击地点进行传送。右键或Esc取消。",
+  "保护中",
+  "附近没有可行走的地面",
+  "该区域没有地图"
+ ],
+ "zh_tw": [
+  "utf-8",
+  "點擊地點進行傳送。右鍵或Esc取消。",
+  "保護中",
+  "附近沒有可行走的地面",
+  "該區域沒有地圖"
+ ]
+}

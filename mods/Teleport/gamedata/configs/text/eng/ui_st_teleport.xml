@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>Click a spot to teleport. Right click or Esc to cancel.</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>Protected</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>No walkable ground near that spot</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>No map for this area</text>
+	</string>
+</string_table>

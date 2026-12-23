@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>클릭하면 순간이동합니다. 우클릭 또는 Esc로 취소.</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>보호 중</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>근처에 걸을 수 있는 땅이 없습니다</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>이 지역의 지도가 없습니다</text>
+	</string>
+</string_table>

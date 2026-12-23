@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>Клацніть для телепортації. Правий клік або Esc — скасувати.</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>Захист</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>Поруч немає прохідної землі</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>Немає карти цієї місцевості</text>
+	</string>
+</string_table>

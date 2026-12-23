@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>Haz clic para teletransportarte. Clic derecho o Esc para cancelar.</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>Protegido</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>No hay suelo transitable cerca</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>No hay mapa de esta zona</text>
+	</string>
+</string_table>
