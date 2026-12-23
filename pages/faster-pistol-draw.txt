@@ -2,7 +2,7 @@ NAME
 Faster Pistol Draw
 
 SHORT DESCRIPTION
-Switch from your main weapon to your pistol three times faster in Clear Sky Enhanced Edition.
+Switch from your main weapon to your pistol three times faster. Gotta go fast
 
 CATEGORY
 Gameplay

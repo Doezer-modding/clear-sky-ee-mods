@@ -49,6 +49,7 @@ jobs:
         run: |
           script=build.js
           [ "$MOD" = "Faster-Bolt-Throw" ] && echo "mod_id=33324651249692" >> "$GITHUB_OUTPUT"
+          [ "$MOD" = "Faster-Pistol-Draw" ] && echo "mod_id=33324651249693" >> "$GITHUB_OUTPUT"
           case "$MOD" in
             "Faster-Crouching"|"No-Exclusive-Upgrades"|"Faster-Bolt-Throw"|"Faster-Pistol-Draw") var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')" ;;
             "Last Save Main Menu (Clear Sky EE)") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_CS ;;
