@@ -112,7 +112,7 @@ STEPS = [
         opt('Faster Crouching', 'Crouch movement speed 0.30 -> 0.60 (the game has 0.30). Changes gameplay slightly. Safe: can be added or removed mid-game.', 'Faster Crouching.zip', 'crouch'),
         opt('Faster Pistol Draw', 'Switch from your main weapon to your pistol three times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Pistol-Draw'),
         opt('Faster Bolt Throw', 'The bolt is thrown four times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Bolt-Throw'),
-        opt('Sleeping bag', 'Sleep anywhere from your inventory. ADDS A NEW ITEM TO YOUR SAVE: once you have played with it, keep it installed. You get the bag as soon as you load.', 'mods/Sleeping-Bag', 'bag'),
+        opt('Sleeping bag', 'Sleep anywhere from your inventory. ADDS A NEW ITEM TO YOUR SAVE: once you have played with it, keep it installed. You get the bag as soon as you load.', 'Sleeping bag.zip', 'bag'),
         opt('Unload All Weapons', 'An inventory button and the U key unload every weapon you have not equipped. Safe: can be added or removed mid-game; clashes with mods that change actor_menu.script.', 'mods/Unload-All-Weapons')])]),
 ]
 
@@ -133,7 +133,7 @@ COMBOS = [
 
 def both_with_sleeping_bag():
     """The sleeping bag shares one file with each of two options: (flag, its option's file) -> file with both"""
-    bag = files('mods/Sleeping-Bag')
+    bag = files('Sleeping bag.zip')
     script, movies = 'gamedata/scripts/bind_stalker.script', 'gamedata/configs/ui/ui_movies.xml'
     autosave = files('Red Forest autosave.zip')[script]
     block = re.search(rb'\t-- SRP issue 131:.*?\n\tend\r?\n\r?\n', autosave, re.S)[0]
