@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>クリックでテレポート。右クリックかEscで中止。</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>保護中</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>近くに歩ける地面がありません</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>このエリアの地図はありません</text>
+	</string>
+</string_table>

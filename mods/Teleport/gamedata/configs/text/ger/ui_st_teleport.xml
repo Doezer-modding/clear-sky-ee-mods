@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>Zum Teleportieren klicken. Rechtsklick oder Esc bricht ab.</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>Geschьtzt</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>Kein begehbarer Boden in der Nдhe</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>Keine Karte fьr dieses Gebiet</text>
+	</string>
+</string_table>

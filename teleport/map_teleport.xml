@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<w>
+	<shade x="0" y="0" width="1024" height="768" stretch="1">
+		<texture a="210">intro\intro_back</texture>
+	</shade>
+	<!-- the script sets the map picture, position and size -->
+	<map x="167" y="55" width="690" height="690" stretch="1">
+		<texture>ui\ui_nomap2</texture>
+	</map>
+	<you x="0" y="0" width="8" height="10" stretch="1">
+		<texture r="255" g="60" b="60" a="255">ui_button_main01_h</texture>
+	</you>
+	<help x="0" y="20" width="1024" height="24">
+		<text align="c" vert_align="c" font="letterica18" color="ui_6"/>
+	</help>
+	<message x="0" y="120" width="1024" height="30">
+		<text align="c" vert_align="c" font="graffiti22" color="ui_6"/>
+	</message>
+</w>

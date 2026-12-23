@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_st_teleport_help">
+		<text>Kliknutнm se teleportujete. Pravй tlaинtko nebo Esc zruљн.</text>
+	</string>
+	<string id="ui_st_teleport_protected">
+		<text>Ochrana</text>
+	</string>
+	<string id="ui_st_teleport_nowhere">
+		<text>Poblнћ nenн ћбdnб schщdnб zem</text>
+	</string>
+	<string id="ui_st_teleport_nomap">
+		<text>Pro tuto oblast nenн mapa</text>
+	</string>
+</string_table>

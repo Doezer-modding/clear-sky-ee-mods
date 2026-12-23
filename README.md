@@ -5,6 +5,7 @@
 - **No Exclusive Upgrades**: both options of every either/or upgrade can be bought.
 - **Faster Bolt Throw**: bolt throw animation at 4x speed.
 - **Faster Pistol Draw**: main weapons are put away and pistols drawn at 3x speed.
+- **Teleport**: F7 opens a map of the area, a click moves you there, with 10 seconds of protection. Built by `node build-teleport.js`; check: `python -I tests/test_teleport.py`.
 - **Unload All Weapons**: an inventory button (and the U key) that unloads every weapon you have not equipped. Built by `node build-unload-all.js`; check: `python -I tests/test_unload_all.py`.
 
 ## Last Save Main Menu (Clear Sky, Shadow of Chornobyl, Call of Prypiat EE)

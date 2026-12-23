@@ -1,0 +1,246 @@
+-- Teleport: F7 opens a map of the current area, a click moves you there, then 10 seconds of protection.
+-- Mouse and keys are read from Windows (same method as Unload All).
+
+local KEY_F7, MOUSE_LEFT, MOUSE_RIGHT = 0x76, 0x01, 0x02
+local PROTECTION = 10000 -- milliseconds
+local NO_VERTEX = 4294967295
+
+-- level name = { x1, z1, x2, z2, picture }, written by build-teleport.js from the game's level files
+local MAPS = {
+	agroprom = { -275, -370, 335, 240, "map\\map_agroprom" },
+	agroprom_underground = { -13, -220, 167, 140, "map\\map_agroprom_underground" },
+	darkvalley = { -215, -665, 235, 235, "map\\map_darkvalley" },
+	escape = { -335, -630, 415, 870, "map\\map_escape" },
+	garbage = { -370, -422, 370, 327.866848, "map\\map_garbage" },
+	hospital = { -180, 537, 10, 917, "map\\map_hospital" },
+	limansk = { -210, -415, 210, 425, "map\\map_limansk" },
+	marsh = { -445, -445, 755, 755, "map\\map_marsh" },
+	military = { -420, -105, 180, 495, "map\\map_military" },
+	red_forest = { -285, -485, 375, 175, "map\\map_red_forest" },
+	stancia_2 = { -165, -45, 1135.000064, 605, "map\\map_stancia_2" },
+	yantar = { -270, -405, 270, 135, "map\\map_yantar" },
+}
+
+local ffi, user32, kernel32
+local window, overlay, broken
+local is_open, protected_until, message_until = false, 0, 0
+local message = ""
+local was_down = {}
+
+
+local function load_windows()
+	local get = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+	get.cdef [[
+		short GetAsyncKeyState(int key);
+		int GetCursorPos(int* point);
+		int ScreenToClient(void* window, int* point);
+		int GetClientRect(void* window, int* rect);
+		void* GetForegroundWindow(void);
+		unsigned long GetWindowThreadProcessId(void* window, unsigned long* process);
+		unsigned long GetCurrentProcessId(void);
+	]]
+	user32, kernel32 = get.load("user32"), get.load("kernel32")
+	ffi = get
+end
+
+-- true once per press
+local function pressed(key)
+	local down = user32.GetAsyncKeyState(key) < 0
+	local result = down and not was_down[key]
+	was_down[key] = down
+	return result
+end
+
+-- the game window, nil when the game is not the active one
+local function game_window()
+	local handle = user32.GetForegroundWindow()
+	local process = ffi.new("unsigned long[1]")
+	user32.GetWindowThreadProcessId(handle, process)
+	if process[0] ~= kernel32.GetCurrentProcessId() then return end
+	local client = ffi.new("int[4]")
+	if user32.GetClientRect(handle, client) == 0 or client[2] == 0 or client[3] == 0 then return end
+	return handle, client[2], client[3]
+end
+
+-- mouse position on the interface's 1024x768 canvas
+local function cursor()
+	local handle, width, height = game_window()
+	if not handle then return end
+	local point = ffi.new("int[2]")
+	if user32.GetCursorPos(point) == 0 or user32.ScreenToClient(handle, point) == 0 then return end
+	return point[0] * 1024 / width, point[1] * 768 / height
+end
+
+-- where the map goes on the canvas, keeping the world's proportions on any screen shape
+local function map_rect(map, width, height)
+	local ratio = (map[3] - map[1]) / (map[4] - map[2]) * (height / 768) / (width / 1024)
+	local h = 690
+	local w = h * ratio
+	if w > 980 then w, h = 980, 980 / ratio end
+	return (1024 - w) / 2, 55 + (690 - h) / 2, w, h
+end
+
+-- the walkable point closest to x, z (within 30 m)
+local function ground(x, z, y)
+	for radius = 0, 30, 2 do
+		local steps = radius == 0 and 1 or 16
+		for i = 0, steps - 1 do
+			local angle = i * 2 * math.pi / steps
+			local px, pz = x + radius * math.cos(angle), z + radius * math.sin(angle)
+			local id = level.vertex_id(vector():set(px, y, pz))
+			if id and id >= 0 and id < NO_VERTEX then
+				local point = level.vertex_position(id)
+				if (point.x - px) ^ 2 + (point.z - pz) ^ 2 < 9 then return point end
+			end
+		end
+	end
+end
+
+local function show_message(id, duration)
+	message, message_until = game.translate_string(id), time_global() + duration
+end
+
+local function fail(err)
+	broken = true
+	printf("map_teleport: %s", tostring(err))
+end
+
+class "map_teleport_wnd" (CUIScriptWnd)
+
+function map_teleport_wnd:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("map_teleport.xml")
+	xml:InitStatic("shade", self)
+	self.map = xml:InitStatic("map", self)
+	self.you = xml:InitStatic("you", self)
+	xml:InitStatic("help", self):TextControl():SetText(game.translate_string("ui_st_teleport_help"))
+end
+
+function map_teleport_wnd:__finalize()
+end
+
+function map_teleport_wnd:open(map, width, height)
+	self.area = map
+	local x, y, w, h = map_rect(map, width, height)
+	self.rect = { x, y, w, h }
+	self.map:InitTexture(map[5])
+	self.map:SetStretchTexture(true)
+	self.map:SetWndPos(vector2():set(x, y))
+	self.map:SetWndSize(vector2():set(w, h))
+	local at = db.actor:position()
+	self.you:SetWndPos(vector2():set(x + (at.x - map[1]) / (map[3] - map[1]) * w - 4, y + (map[4] - at.z) / (map[4] - map[2]) * h - 5))
+end
+
+function map_teleport_wnd:close()
+	is_open = false
+	self:GetHolder():start_stop_menu(self, true)
+end
+
+function map_teleport_wnd:click(cx, cy)
+	local x, y, w, h = unpack(self.rect)
+	local u, v = (cx - x) / w, (cy - y) / h
+	if u < 0 or u > 1 or v < 0 or v > 1 then return end
+	local map = self.area
+	local wx, wz = map[1] + u * (map[3] - map[1]), map[4] - v * (map[4] - map[2])
+	local at = db.actor:position()
+	local point = ground(wx, wz, at.y)
+	self:close()
+	if not point then
+		show_message("ui_st_teleport_nowhere", 3000)
+		return
+	end
+	protected_until = time_global() + PROTECTION -- before moving, in case the spot is deadly
+	db.actor:set_actor_position(point)
+end
+
+function map_teleport_wnd:Update()
+	CUIScriptWnd.Update(self)
+	if not is_open or broken then return end
+	local ok, err = pcall(function()
+		local key, click, cancel = pressed(KEY_F7), pressed(MOUSE_LEFT), pressed(MOUSE_RIGHT)
+		local x, y = cursor()
+		if not x then return end
+		if key or cancel then self:close()
+		elseif click then self:click(x, y) end
+	end)
+	if not ok then fail(err) self:close() end
+end
+
+function map_teleport_wnd:OnKeyboard(key, action)
+	if key == DIK_keys.DIK_ESCAPE and action == ui_events.WINDOW_KEY_PRESSED then self:close() end
+	return true
+end
+
+class "map_teleport_text" (CUIScriptWnd)
+
+function map_teleport_text:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("map_teleport.xml")
+	self.text = xml:InitStatic("message", self)
+end
+
+function map_teleport_text:__finalize()
+end
+
+local function show_overlay(text)
+	if text == "" then
+		if overlay and overlay.shown then
+			level.remove_dialog_to_render(overlay)
+			overlay.shown = false
+		end
+		return
+	end
+	if not overlay then overlay = map_teleport_text() end
+	if not overlay.shown then
+		level.add_dialog_to_render(overlay)
+		overlay.shown = true
+	end
+	overlay.text:TextControl():SetText(text)
+end
+
+local function step()
+	if not ffi then load_windows() end
+	local actor, now = db.actor, time_global()
+	if not actor or not actor:alive() then return end
+	local left = protected_until - now
+	if left > 0 then
+		-- added to whatever damage came this frame, so that a fatal hit does not kill
+		actor.health = 100
+		actor.psy_health = 100
+		actor.bleeding = 100
+		actor.radiation = -100
+	end
+	if left > 0 then
+		show_overlay(game.translate_string("ui_st_teleport_protected") .. " " .. math.ceil(left / 1000))
+	elseif message_until > now then
+		show_overlay(message)
+	else
+		show_overlay("")
+	end
+
+	if is_open and window and not window:IsShown() then is_open = false end -- closed by the game
+	if not is_open and not level.main_input_receiver() and pressed(KEY_F7) then
+		local handle, width, height = game_window()
+		if not handle then return end
+		local map = MAPS[level.name()]
+		if not map then
+			show_message("ui_st_teleport_nomap", 3000)
+			return
+		end
+		if not window then window = map_teleport_wnd() end
+		window:open(map, width, height)
+		pressed(MOUSE_LEFT)
+		pressed(MOUSE_RIGHT)
+		is_open = true
+		level.start_stop_menu(window, true)
+	end
+end
+
+-- Called every frame from level_weathers.script
+function update()
+	if broken then return end
+	local ok, err = pcall(step)
+	if not ok then fail(err) end
+end
