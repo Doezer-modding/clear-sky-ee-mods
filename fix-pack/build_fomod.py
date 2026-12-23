@@ -87,7 +87,7 @@ STEPS = [
             opt('No enemy map markers', 'Hides enemies and mutants; friends and neutrals stay. Makes the game harder. Safe: display only; can be changed any time.', 'No enemy map markers.zip', priority=1),
             opt('Only allies on map', 'Shows friendly squads only. Makes the game harder. Safe: display only; can be changed any time.', 'Only allies on map.zip', priority=1)]),
         ('Other', 'SelectAny', [
-            opt('Easier stealth', 'Makes sneaking more forgiving. Changes difficulty. Safe: can be added or removed mid-game.', 'Easier stealth.zip', 'stealth'),
+            opt('Easier stealth', 'Enemies are slower to spot you, see less far and through less cover, more so in the dark, and hear footsteps less. Changes difficulty. Safe: can be added or removed mid-game.', 'Easier stealth.zip', 'stealth'),
             opt('Weaker machine gun nests', 'Mounted guns are less deadly. Changes difficulty. Safe: can be added or removed mid-game.', 'Weaker machine gun nests.zip'),
             opt('Less grenade spam', 'Characters drop grenades less often. Changes difficulty slightly; only affects characters spawned afterwards.', 'Less grenade spam.zip', 'grenades'),
             opt('Move faster through water', 'Water slows you down less. Changes gameplay slightly. Safe to add or remove; replaces a game binary (gamemtl.xr), so it clashes with other mods that change it.', 'Move faster through water.zip'),
