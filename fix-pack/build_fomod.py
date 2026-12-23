@@ -7,11 +7,17 @@ from xml.sax.saxutils import escape, quoteattr
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, '..', '..', '..', 'extensions', 'csee_vortex_extension', 'stalker-clear-sky-ee', 'lib')
 CONFIGS = r'C:\Games\GOG Galaxy\Games\STALKER Clear Sky - EE\resources\configs.db'
-VERSION = '1.0.3'
+VERSION = '1.1.0'
 OUT = os.path.join(HERE, 'Clear Sky EE Fix Pack.zip')  # committed: the publish workflow uploads it
 
 
 def files(zip_name):
+    if zip_name.startswith('mods/'):  # a standalone mod of this repository: take its built files
+        root = os.path.join(HERE, '..', zip_name)
+        out = {os.path.relpath(os.path.join(d, f), root).replace(os.sep, '/'): open(os.path.join(d, f), 'rb').read()
+               for d, _, fs in os.walk(root) for f in fs}
+        assert out, zip_name
+        return out
     with zipfile.ZipFile(os.path.join(HERE, 'pieces', zip_name)) as z:
         out = {n: z.read(n) for n in z.namelist() if not n.endswith('/')}
     if zip_name == 'Alternative ballistics.zip':
@@ -103,7 +109,9 @@ STEPS = [
             opt('Last Save button: standard', 'Shows "Last save" at the top of the main menu from startup; Enter on the main page loads your newest save. Replaces the main menu script and layout files. Safe: menu only, but it clashes with other main menu mods.', 'Last save button.zip'),
             opt('Last Save button: Centered UI patch', 'Same, for players of ClearSky Enhanced Centered UI. Install that mod first and let this one load after it. Safe: menu only.', 'Last save button - Centered UI patch.zip')])]),
     ('Extras', [('Extras', 'SelectAny', [
-        opt('Faster Crouching', 'Crouch movement speed 0.30 -> 0.60 (the game has 0.30). Changes gameplay slightly. Safe: can be added or removed mid-game.', 'Faster Crouching.zip', 'crouch')])]),
+        opt('Faster Crouching', 'Crouch movement speed 0.30 -> 0.60 (the game has 0.30). Changes gameplay slightly. Safe: can be added or removed mid-game.', 'Faster Crouching.zip', 'crouch'),
+        opt('Faster Pistol Draw', 'Switch from your main weapon to your pistol three times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Pistol-Draw'),
+        opt('Unload All Weapons', 'An inventory button and the U key unload every weapon you have not equipped. Safe: can be added or removed mid-game; clashes with mods that change actor_menu.script.', 'mods/Unload-All-Weapons')])]),
 ]
 
 # ready-made files for two options that change the same file and cannot be merged by setting

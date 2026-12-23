@@ -96,6 +96,8 @@ Both are safe (menu only) but clash with other main menu mods.
 
 EXTRAS (off by default)
 - Faster Crouching: crouch speed 0.30 to 0.60 (small gameplay change; safe mid-game)
+- Faster Pistol Draw: switch from your main weapon to your pistol three times faster (safe mid-game)
+- Unload All Weapons: an inventory button and the U key unload every weapon you have not equipped (safe mid-game)
 
 SLEEPING BAG (separate file)
 Adds a sleeping bag item. It changes your save, so install it before you start a game and don't remove it mid-playthrough.
@@ -111,5 +113,5 @@ The Sleeping bag stays in saves made with it; start a new game or keep it instal
 
 Credits
 Many of these fixes and tweaks are inspired by the Sky Reclamation Project (SRP) by Decane and its contributors, used with permission. This is a separate port for the Enhanced Edition: report problems here, not to the SRP team.
-Last Save button and Faster Crouching are also available as standalone mods.
+Last Save button, Faster Crouching, Faster Pistol Draw and Unload All Weapons are also available as standalone mods: use one or the other, not both.
 The banner was made with AI assistance.

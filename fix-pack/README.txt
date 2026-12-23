@@ -12,7 +12,7 @@ HOW TO USE
 2. Drag the zip onto the Mods page and pick your options, enable it, deploy.
    The options on the Fixes page are ticked at the start, except dragging mutant corpses.
    The Interface page also offers a "Last Save button" (none, standard or Centered UI patch)
-   and the Extras page offers Faster Crouching; both are off at the start.
+   and the Extras page offers Faster Crouching, Faster Pistol Draw and Unload All Weapons; all are off at the start.
 3. To change options later: on the Mods page, reinstall the mod, then deploy.
 4. Launch and load a save (or start a new game), not only the menu.
 5. If it crashes, reinstall and add fewer options at a time.
