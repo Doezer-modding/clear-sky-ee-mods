@@ -53,8 +53,7 @@ WHAT DIFFERS FROM SRP
 BACK UP YOUR SAVES BEFORE THESE
 - Sleeping bag: ADDS A NEW ITEM TO YOUR SAVE. After you have played with it, do not remove
   the mod, or saves made with it will likely not load. You get the bag as soon as you load;
-  use it from the inventory. Its inventory icon may look wrong. It also skips the intro
-  videos: if you ticked "No intro videos" too, let the sleeping bag win that file.
+  use it from the inventory. Its inventory icon may look wrong.
 - Prefilled stashes: stashes hold their loot before anyone marks them. Works on a game in
   progress; a stash you were already told about may get its loot a second time.
   SRP's "Randomized" variant is not built.
