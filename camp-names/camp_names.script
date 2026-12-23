@@ -1,0 +1,13 @@
+-- Camp Names: a marker on the PDA map for every named camp; its name shows when you point at it.
+-- The game defines this marker but only uses it in developer mode.
+local SPOT = "alife_presentation_smart_default_none"
+
+-- Called from smart_terrain.script each time the game updates a camp
+function mark(smart)
+	if not db.actor then return end
+	local names = smart_names.smart_names_table[smart.smart_level]
+	local key = names and names[smart:name()]
+	if key and level.map_has_object_spot(smart.id, SPOT) == 0 then
+		level.map_add_object_spot(smart.id, SPOT, game.translate_string(key))
+	end
+end

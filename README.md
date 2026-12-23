@@ -5,6 +5,7 @@
 - **No Exclusive Upgrades**: both options of every either/or upgrade can be bought.
 - **Faster Bolt Throw**: bolt throw animation at 4x speed.
 - **Faster Pistol Draw**: main weapons are put away and pistols drawn at 3x speed.
+- **Camp Names**: a marker on the PDA map for every named camp, with the name on hover. Built by `node build-camp-names.js`; check: `python -I tests/test_camp_names.py`.
 - **Teleport**: F7 opens a map of the area, a click moves you there, with 10 seconds of protection. A list beside the map takes you to other areas you have visited (the others are greyed out). Built by `node build-teleport.js`; check: `python -I tests/test_teleport.py`.
 - **Unload All Weapons**: an inventory button (and the U key) that unloads every weapon you have not equipped. Built by `node build-unload-all.js`; check: `python -I tests/test_unload_all.py`.
 

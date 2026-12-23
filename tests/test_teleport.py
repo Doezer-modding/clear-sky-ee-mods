@@ -41,7 +41,7 @@ function super() end
 local function static()
   local s = {}
   s.SetWndPos = function(_, p) s.pos = p end s.SetWndSize = function(_, p) s.size = p end
-  s.InitTexture = function(_, t) s.texture = t end s.SetStretchTexture = function() end
+  s.InitTexture = function(_, t) s.texture = t end s.SetStretchTexture = function() end s.Show = function(_, v) s.shown = v end
   s.TextControl = function() return { SetText = function(_, t) s.text = t end } end
   return s
 end
@@ -69,6 +69,8 @@ level = {
 area, actor = "escape", { position = function() return { x = 0, y = 5, z = 0 } end, alive = function() return true end,
   set_actor_position = function(_, p) moved = p end }
 db = { actor = actor }
+smart_names = { smart_names_table = { escape = { esc_a = "st_a", esc_b = "st_b", esc_gone = "st_c" } } }
+sim_board = { get_sim_board = function() return { smarts_by_names = { esc_a = { position = { x = 0, z = 100 } }, esc_b = { position = { x = 1, z = 100 } } } } end }
 actor.id = function() return 0 end
 store, saved = {}, {}
 xr_logic = { pstor_store = function(_, k, v) store[k] = v end, pstor_retrieve = function(_, k) return store[k] end }
@@ -87,7 +89,10 @@ local function frame() now = now + 16 map_teleport.update() if dialog then dialo
 local function press(k) keys[k] = true frame() keys[k] = nil frame() end
 local F7, LEFT, RIGHT = 0x76, 1, 2
 frame()
-press(F7) assert(dialog, "F7 opens") eq(statics.map.texture, "map\\map_escape", "picture")
+press(F7) eq(statics.camp.shown, true, "camp named") assert(dialog, "F7 opens")
+eq(dialog.names[1].text, "st_a", "first camp") eq(dialog.names[2].text, "st_b", "second camp") eq(#dialog.names, 2, "only camps that exist")
+assert(dialog.names[2].pos[2] - dialog.names[1].pos[2] >= 14, "names do not overlap")
+assert(dialog, "F7 opens") eq(statics.map.texture, "map\\map_escape", "picture")
 press(F7) eq(dialog, nil, "F7 closes")
 press(F7) press(RIGHT) eq(dialog, nil, "right click closes")
 press(F7) dialog:OnKeyboard(1, 2) eq(dialog, nil, "Esc closes") frame()

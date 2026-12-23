@@ -142,6 +142,32 @@ local function arrive()
 	xr_logic.pstor_store(db.actor, "tp_from", "")
 end
 
+-- the named camps of this area as { x, y, name } on the canvas, moved down where names would overlap
+local function camps(map, x, y, w, h)
+	local board, list = sim_board.get_sim_board(), {}
+	for smart_name, key in pairs(smart_names.smart_names_table[level.name()] or {}) do
+		local smart = board.smarts_by_names[smart_name]
+		if smart then
+			local at = smart.position
+			list[#list + 1] = { x + (at.x - map[1]) / (map[3] - map[1]) * w, y + (map[4] - at.z) / (map[4] - map[2]) * h, game.translate_string(key) }
+		end
+	end
+	table.sort(list, function(a, b) if a[2] ~= b[2] then return a[2] < b[2] end return a[1] < b[1] end)
+	for i, camp in ipairs(list) do
+		camp.at = camp[2] -- where the dot stays
+		local moved = true
+		while moved do
+			moved = false
+			for j = 1, i - 1 do
+				if math.abs(list[j][1] - camp[1]) < 120 and math.abs(list[j][2] - camp[2]) < 14 then
+					camp[2], moved = list[j][2] + 14, true
+				end
+			end
+		end
+	end
+	return list
+end
+
 class "map_teleport_wnd" (CUIScriptWnd)
 
 function map_teleport_wnd:__init() super()
@@ -160,6 +186,7 @@ function map_teleport_wnd:__init() super()
 		self.locked[i] = xml:InitStatic("locked" .. i, self)
 	end
 	self.hint = xml:InitStatic("hint", self)
+	self.xml, self.names, self.dots = xml, {}, {}
 end
 
 function map_teleport_wnd:__finalize()
@@ -175,6 +202,25 @@ function map_teleport_wnd:open(map, width, height)
 	self.map:SetWndSize(vector2():set(w, h))
 	local at = db.actor:position()
 	self.you:SetWndPos(vector2():set(x + (at.x - map[1]) / (map[3] - map[1]) * w - 4, y + (map[4] - at.z) / (map[4] - map[2]) * h - 5))
+end
+
+function map_teleport_wnd:camps()
+	local x, y, w, h = unpack(self.rect)
+	local list = camps(self.area, x, y, w, h)
+	for i = #self.names + 1, #list do
+		self.dots[i] = self.xml:InitStatic("dot", self)
+		self.names[i] = self.xml:InitStatic("camp", self)
+	end
+	for i, static in ipairs(self.names) do
+		local camp = list[i]
+		static:Show(camp ~= nil)
+		self.dots[i]:Show(camp ~= nil)
+		if camp then
+			self.dots[i]:SetWndPos(vector2():set(camp[1] - 2, camp.at - 2))
+			static:SetWndPos(vector2():set(camp[1] - 80, camp[2] + 1))
+			static:TextControl():SetText(camp[3])
+		end
+	end
 end
 
 function map_teleport_wnd:list()
@@ -309,6 +355,7 @@ local function step()
 		if not window then window = map_teleport_wnd() end
 		window:open(map, width, height)
 		window:list()
+		window:camps()
 		pressed(MOUSE_LEFT)
 		pressed(MOUSE_RIGHT)
 		is_open = true

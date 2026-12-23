@@ -10,6 +10,13 @@
 	<you x="0" y="0" width="8" height="10" stretch="1">
 		<texture r="255" g="60" b="60" a="255">ui_button_main01_h</texture>
 	</you>
+	<!-- camp names on the map -->
+	<dot x="0" y="0" width="4" height="5" stretch="1">
+		<texture r="255" g="220" b="120" a="255">ui_button_main01_h</texture>
+	</dot>
+	<camp x="0" y="0" width="160" height="14">
+		<text align="c" vert_align="c" font="letterica16" r="255" g="230" b="160" a="255"/>
+	</camp>
 	<help x="0" y="20" width="1024" height="24">
 		<text align="c" vert_align="c" font="letterica18" color="ui_6"/>
 	</help>
