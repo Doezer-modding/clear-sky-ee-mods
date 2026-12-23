@@ -29,7 +29,7 @@ Each mod replaces `gamedata/scripts/ui_main_menu.script` (a copy of the game's o
 Install: in Vortex, install the zip for your game, then deploy. Manually, copy the `gamedata` folder from the zip into the game folder.
 Uninstall: in Vortex, disable or remove the mod, then deploy. Manually, delete `gamedata/scripts/ui_main_menu.script` and the `ui_mm_main*.xml` files of the mod from the game folder.
 
-## Clear Sky EE Fix Pack
+## Doezer's CS Zone Kit
 
 Bug fixes, crash fixes and optional tweaks for Clear Sky EE, picked in a FOMOD installer. Inspired by the Sky Reclamation Project (SRP) by Decane, used with permission. Details: `fix-pack/README.txt`; Nexus page text: `pages/clear-sky-ee-fix-pack.txt`.
 

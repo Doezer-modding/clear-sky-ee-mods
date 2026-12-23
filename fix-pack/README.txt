@@ -1,4 +1,4 @@
-Clear Sky EE Fix Pack for S.T.A.L.K.E.R. Clear Sky Enhanced Edition
+Doezer's CS Zone Kit (was Clear Sky EE Fix Pack) for S.T.A.L.K.E.R. Clear Sky Enhanced Edition
 Many fixes and tweaks inspired by the Sky Reclamation Project (SRP) by Decane and its contributors, used with permission. Report problems on this mod's page, not to the SRP team.
 
 THE MOD

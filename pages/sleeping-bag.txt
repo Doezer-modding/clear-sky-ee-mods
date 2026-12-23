@@ -23,7 +23,7 @@ The bag is added to your save. Once you have played with it, keep the mod instal
 [*]Vortex: install the zip, enable it, deploy.
 [*]Manual: extract the zip into the game folder (you get a gamedata folder).
 [/list]
-Do not install it together with the Sleeping bag option of the Clear Sky EE Fix Pack: use one or the other.
+Do not install it together with the Sleeping bag option of Doezer's CS Zone Kit: use one or the other.
 
 [size=4][b]Uninstall[/b][/size]
 Only if you have no save you want to keep that was made with it.

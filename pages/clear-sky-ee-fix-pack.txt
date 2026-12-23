@@ -1,11 +1,11 @@
-Clear Sky EE Fix Pack - Nexus page draft
+Doezer's CS Zone Kit - Nexus page draft
 
 Summary (one line):
 Bug fixes, crash fixes and optional tweaks for Clear Sky Enhanced Edition, picked in an installer.
 
 Description:
 
-Clear Sky EE Fix Pack fixes bugs and crashes in S.T.A.L.K.E.R. Clear Sky Enhanced Edition and adds a few optional tweaks. You choose what you want in the installer. Every box is listed below, by installer page.
+Doezer's CS Zone Kit (formerly Clear Sky EE Fix Pack) fixes bugs and crashes in S.T.A.L.K.E.R. Clear Sky Enhanced Edition and adds a few optional tweaks. You choose what you want in the installer. Every box is listed below, by installer page.
 
 FIXES (ticked by default unless noted)
 

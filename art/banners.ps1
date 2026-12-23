@@ -30,4 +30,5 @@ New-Banner 'faster-bolt-throw-banner.jpg' 'Faster Bolt Throw' 'Throw bolts four 
 New-Banner 'faster-pistol-draw-banner.jpg' 'Faster Pistol Draw' 'Switch to your pistol three times faster'
 New-Banner 'unload-all-weapons-banner.jpg' 'Unload All Weapons' 'One click to empty every spare weapon'
 New-Banner 'sleeping-bag-banner.jpg' 'Sleeping Bag' 'Sleep anywhere in the Zone'
+New-Banner 'fix-pack-banner.jpg' "Doezer's CS Zone Kit" 'Bug fixes, crash fixes and optional tweaks'
 $art.Dispose()
