@@ -1,0 +1,155 @@
+[size=4][b]Description[/b][/size]
+Doezer's CS Zone Kit (formerly Clear Sky EE Fix Pack) fixes bugs and crashes and adds a few optional tweaks.
+You choose what you want in the installer. Every box is listed below, by installer page. Risk is given if there is one.
+
+[size=4][b]FIXES (ticked by default unless noted)[/b][/size]
+[b]Core fixes[/b]
+[list]
+[*]Rare crashes: remark behaviour, a mutant dying with no known killer, backpack, relations, corpse removal, camp and squad checks, NPCs set up before the player, NPCs going offline mid-dialogue, a full smart terrain, the Garbage basement mugging
+[*]NPCs react to a player holding the RG-6
+[*]The electronic stabilizer upgrade no longer takes 2 rounds off the SPAS-12 and Maverick 88
+[*]Accepted faction capture tasks are no longer forgotten, and fail if the squad leader dies
+[*]The mechanic upgrade task is cancelled after loading a save if the mechanic dies or turns hostile
+[*]The Compass task no longer appears and completes at the same moment
+[*]A task is no longer credited when you attack the faction that gave it
+[*]Wolf and Wild Napr no longer die offline
+[*]Mutant aggression, market squads and patrol voices fixed
+[*]Mercenaries no longer sound like loners (voice lines; NPCs already spawned may keep their old voice)
+[*]Risk: changes spawn, NPC and task logic and touches every NPC that spawns; start a new game to be safe, and untick it if NPCs stand idle or the game crashes on load
+[/list]
+
+[b]Offline squad fight damage fix[/b] (off by default)
+[list]
+[*]Offline squad fights no longer deal zero damage
+[*]Slightly changes how fast the offline faction war moves
+[*]Risk: changes the pace of the game and the state of things when you load a save.
+[/list]
+
+[b]Agroprom base attack fix[/b]
+[list]
+[*]At the Agroprom stalker base (trader Thrush, mechanic Aydar) and the Duty base (barman Kolobok), they keep their hands up once enemies take the base, instead of going back to normal
+[*]Risk: changes NPC behaviour files; start a new game to be safe
+[/list]
+
+[b]Box loot fix[/b]
+[list]
+[*]PKM ammo can drop from boxes
+[*]Science boxes stop giving army medkits
+[/list]
+
+[b]Garbage crow shooting record fix[/b]
+[list]
+[*]In the crow shooting game run by Flayer at the Garbage bandit base, the record no longer rises by itself, so it can be beaten
+[/list]
+
+[b]Quest titles fix[/b]
+[list]
+[*]Fetch quests keep their own names
+[/list]
+
+[b]Red Forest autosave[/b]
+[list]
+[*]Some users report crashes or broken saves in Red Forest.
+[*]Saves once, as before_red_forest, when you first arrive.
+[/list]
+
+[b]Drag mutant corpses[/b] (experimental, off by default)
+[list]
+[*]Flesh, boar, snork and tushkano can be dragged; the models may not support it
+[*]Risk: may glitch; safe to remove
+[/list]
+
+[size=4][b]WORLD[/b][/size]
+[b]Emissions[/b] (pick one)
+[list]
+[*]Unchanged
+[*]Less frequent: the chance no longer climbs after each miss
+[*]None: no random emissions; story ones still happen
+[/list]
+
+[b]Squads on the PDA map[/b] (pick one)
+[list]
+[*]Unchanged
+[*]No enemy markers: enemies and mutants hidden, friends and neutrals shown
+[*]Only allies
+[/list]
+
+[b]Other[/b] (off by default)
+[list]
+[*]Easier stealth: enemies see less far, and darkness hides you more (changes difficulty)
+[*]Weaker machine gun nests (changes difficulty)
+[*]Less grenade spam (changes difficulty; only affects NPCs spawned afterwards)
+[*]Move faster through water
+[*]Prefilled stashes: stashes hold loot before they are marked (changes saved stash data: back up your saves, don't remove mid-save)
+[*]Weapons stay in inventory on death (not 100% reliable)
+[/list]
+
+[size=4][b]WEAPONS (off by default)[/b][/size]
+[list]
+[*]Alternative ballistics: new damage and ammunition values (changes balance; back up your saves, a new game gives the intended result)
+[*]Restored pistol ironsights (safe; may clash with other ironsight mods)
+[*]No weapon sway when strafing
+[*]Real weapon names (English and Russian only)
+[/list]
+
+[size=4][b]INTERFACE (off by default)[/b][/size]
+[list]
+[*]Smaller player icon on the PDA map
+[*]Smaller crosshair
+[*]Smaller inventory icons
+[*]No enemy minimap markers (harder game)
+[*]No intro videos
+[/list]
+All of these are safe to add or remove mid-game.
+
+[b]Last Save button[/b] (pick one)
+[list]
+[*]None
+[*]Standard: a "Last save" button at the top of the main menu; Enter loads your newest save
+[*]Centered UI patch: the same, for ClearSky Enhanced Centered UI (install that mod first, load this one after it)
+[/list]
+I created the patch for Centered UI but if other mods change the main menu, they will conflict. Inclusion of my other mod [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/26]Last Save[/url].
+
+[size=4][b]EXTRAS (off by default)[/b][/size]
+[list]
+[*]Faster Crouching: crouch speed 0.30 to 0.60 (small gameplay change; safe mid-game). Inclusion of my other mod [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/24]Faster Crouching[/url].
+[*]Faster Pistol Draw: switch from your main weapon to your pistol three times faster (safe mid-game). Inclusion of my other mod [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/29]Faster Pistol Draw[/url].
+[*]Faster Bolt Throw: the bolt is thrown four times faster (safe mid-game). Inclusion of my other mod [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/28]Faster Bolt Throw[/url].
+[*]Unload All Weapons: an inventory button and the U key unload every weapon you have not equipped (safe mid-game; clashes with mods that change actor_menu.script)
+[*]Teleport: press F7 for a map of the area with its camps named, and click to move there (10 seconds of protection), or travel to another area you have visited (safe mid-game; clashes with mods that change level_weathers.script)
+[*]Camp names on the PDA map: a marker for every named camp, with the name on hover (safe mid-game; clashes with mods that change smart_terrain.script)
+[*]Sleeping bag: sleep anywhere from your inventory. You get it as soon as you load. It adds an item to your save: once you have played with it, keep it ticked.
+[/list]
+Use either a box here or the standalone mod, not both.
+
+[size=4][b]Installation[/b][/size]
+[list]
+[*]With Vortex: click "Mod Manager Download" if available, or download manually and install, then pick your options in the installer.
+[*]Manually (not recommended): use a mod manager that supports FOMOD installers, or copy the gamedata folder of each option you want from the archive's "options" folder into the game folder.
+[/list]
+
+[size=4][b]Uninstallation[/b][/size]
+[list]
+[*]With Vortex: remove the mod and deploy.
+[*]Manually: delete the files the mod added to gamedata.
+[*]The Sleeping bag stays in saves made with it; start a new game or keep it installed.
+[/list]
+
+[size=4][b]Test my other mods[/b][/size]
+[list]
+[*][url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/24]Faster Crouching[/url]
+[*][url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/26]Last Save[/url]
+[*][url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/25]No Exclusive Upgrades[/url]
+[*][url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/28]Faster Bolt Throw[/url]
+[*][url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/29]Faster Pistol Draw[/url]
+[/list]
+See also my Vortex extensions, with conflict management:
+[list]
+[*][url=https://www.nexusmods.com/site/mods/2734]S.T.A.L.K.E.R. Clear Sky - Enhanced Edition Vortex Extension[/url]
+[*][url=https://www.nexusmods.com/site/mods/2797]S.T.A.L.K.E.R. Shadow of Chornobyl - Enhanced Edition Vortex Extension[/url]
+[*][url=https://www.nexusmods.com/site/mods/2798]S.T.A.L.K.E.R. Call of Prypiat - Enhanced Edition Vortex Extension[/url]
+[/list]
+
+[size=4][b]Credits[/b][/size]
+Many of these fixes and tweaks are ported from the Sky Reclamation Project (SRP) by Decane and its contributors, used with permission. They didn't work on this, this is a separate port for the Enhanced Edition: report problems here, not to the SRP team.
+The sleeping bag is "Sleep for ClearSky" by Atempad, as included in SRP.

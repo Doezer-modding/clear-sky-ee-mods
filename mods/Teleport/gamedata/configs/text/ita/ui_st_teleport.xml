@@ -12,4 +12,13 @@
 	<string id="ui_st_teleport_nomap">
 		<text>Nessuna mappa per quest'area</text>
 	</string>
+	<string id="ui_st_teleport_zones">
+		<text>Altre aree</text>
+	</string>
+	<string id="ui_st_teleport_locked">
+		<text>Le aree in grigio sono bloccate. Vacci una volta per sbloccarle.</text>
+	</string>
+	<string id="ui_st_teleport_noroute">
+		<text>Da qui non si può viaggiare in altre aree</text>
+	</string>
 </string_table>

@@ -41,7 +41,7 @@ function super() end
 local function static()
   local s = {}
   s.SetWndPos = function(_, p) s.pos = p end s.SetWndSize = function(_, p) s.size = p end
-  s.InitTexture = function(_, t) s.texture = t end s.SetStretchTexture = function() end
+  s.InitTexture = function(_, t) s.texture = t end s.SetStretchTexture = function() end s.Show = function(_, v) s.shown = v end
   s.TextControl = function() return { SetText = function(_, t) s.text = t end } end
   return s
 end
@@ -69,6 +69,15 @@ level = {
 area, actor = "escape", { position = function() return { x = 0, y = 5, z = 0 } end, alive = function() return true end,
   set_actor_position = function(_, p) moved = p end }
 db = { actor = actor }
+smart_names = { smart_names_table = { escape = { esc_a = "st_a", esc_b = "st_b", esc_gone = "st_c" } } }
+sim_board = { get_sim_board = function() return { smarts_by_names = { esc_a = { position = { x = 0, z = 100 } }, esc_b = { position = { x = 1, z = 100 } } } } end }
+actor.id = function() return 0 end
+store, saved = {}, {}
+xr_logic = { pstor_store = function(_, k, v) store[k] = v end, pstor_retrieve = function(_, k) return store[k] end }
+guiders_table = { cross_level_teleport = { escape = { marsh = "to_mar", garbage = "to_gar", military = "to_mil" }, marsh = { escape = "to_esc" } } }
+level.patrol_path_exists = function(n) return true end
+function patrol(n) return { point = function() return { patrol = n } end } end
+function get_console() return { execute = function(_, c) saved[#saved + 1] = c end } end
 ''', 'stand-ins')
 body = (MOD / 'map_teleport.script').read_text('latin1')
 run('local env = setmetatable({}, { __index = _G }) map_teleport = env setfenv(1, env) ' + body, 'map_teleport')
@@ -80,7 +89,10 @@ local function frame() now = now + 16 map_teleport.update() if dialog then dialo
 local function press(k) keys[k] = true frame() keys[k] = nil frame() end
 local F7, LEFT, RIGHT = 0x76, 1, 2
 frame()
-press(F7) assert(dialog, "F7 opens") eq(statics.map.texture, "map\\map_escape", "picture")
+press(F7) eq(statics.camp.shown, true, "camp named") assert(dialog, "F7 opens")
+eq(dialog.names[1].text, "st_a", "first camp") eq(dialog.names[2].text, "st_b", "second camp") eq(#dialog.names, 2, "only camps that exist")
+assert(dialog.names[2].pos[2] - dialog.names[1].pos[2] >= 12, "names do not overlap")
+assert(dialog, "F7 opens") eq(statics.map.texture, "map\\map_escape", "picture")
 press(F7) eq(dialog, nil, "F7 closes")
 press(F7) press(RIGHT) eq(dialog, nil, "right click closes")
 press(F7) dialog:OnKeyboard(1, 2) eq(dialog, nil, "Esc closes") frame()
@@ -105,5 +117,18 @@ eq(statics.message.text, "ui_st_teleport_nowhere", "says so") actor.health = nil
 now = now + 4000 frame()
 other_window = {} press(F7) eq(dialog, nil, "not over another window") other_window = nil
 area = "nowhere" press(F7) eq(dialog, nil, "no map") eq(statics.message.text, "ui_st_teleport_nomap", "no map message")
+
+-- other areas: only visited ones, saved before leaving, protected on arrival
+store, moved = {}, nil
+area = "escape" frame() eq(store.tp_seen_escape, true, "remembered")
+press(F7) eq(statics.locked1.text, "marsh", "greyed") eq(statics.zone1.text, "", "not clickable yet") eq(statics.hint.text, "ui_st_teleport_locked", "says how to unlock") press(F7)
+store.tp_seen_marsh, store.tp_seen_military, store.tp_seen_hospital = true, true, true
+press(F7) eq(statics.zone1.text, "marsh", "open") eq(statics.locked2.text, "garbage", "unvisited greyed") eq(statics.zone7.text, "military", "last row")
+mouse = { 900 * 1920 / 1024, 180 * 1080 / 768 } press(LEFT) assert(dialog, "a locked area does nothing")
+mouse = { 900 * 1920 / 1024, 380 * 1080 / 768 } press(LEFT) eq(dialog, nil, "closed") eq(saved[#saved], "save before_teleport", "saved") eq(moved, nil, "waits for the save")
+now = now + 1100 frame() eq(moved.patrol, "to_mil", "the military exit") eq(store.tp_from, "escape", "noted")
+frame() eq(store.tp_from, "escape", "kept until the area changes")
+now = now + 20000 area = "military" frame() eq(store.tp_from, "", "cleared") actor.health = nil frame() eq(actor.health, 100, "protected on arrival")
+area = "limansk" press(F7) assert(dialog, "opens") eq(statics.hint.text, "ui_st_teleport_noroute", "no exit here") press(F7)
 ''', 'checks')
 print('ok')

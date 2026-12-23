@@ -12,4 +12,13 @@
 	<string id="ui_st_teleport_nomap">
 		<text>该区域没有地图</text>
 	</string>
+	<string id="ui_st_teleport_zones">
+		<text>其他区域</text>
+	</string>
+	<string id="ui_st_teleport_locked">
+		<text>灰色区域尚未解锁。亲自前往一次即可解锁。</text>
+	</string>
+	<string id="ui_st_teleport_noroute">
+		<text>无法从这里前往其他区域</text>
+	</string>
 </string_table>

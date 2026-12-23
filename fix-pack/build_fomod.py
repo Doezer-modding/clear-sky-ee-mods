@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape, quoteattr
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, '..', '..', '..', 'extensions', 'csee_vortex_extension', 'stalker-clear-sky-ee', 'lib')
 CONFIGS = r'C:\Games\GOG Galaxy\Games\STALKER Clear Sky - EE\resources\configs.db'
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 OUT = os.path.join(HERE, 'Clear Sky EE Fix Pack.zip')  # committed: the publish workflow uploads it
 
 
@@ -113,7 +113,9 @@ STEPS = [
         opt('Faster Pistol Draw', 'Switch from your main weapon to your pistol three times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Pistol-Draw'),
         opt('Faster Bolt Throw', 'The bolt is thrown four times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Bolt-Throw'),
         opt('Sleeping bag', 'Sleep anywhere from your inventory. ADDS A NEW ITEM TO YOUR SAVE: once you have played with it, keep it installed. You get the bag as soon as you load.', 'Sleeping bag.zip', 'bag'),
-        opt('Unload All Weapons', 'An inventory button and the U key unload every weapon you have not equipped. Safe: can be added or removed mid-game; clashes with mods that change actor_menu.script.', 'mods/Unload-All-Weapons')])]),
+        opt('Unload All Weapons', 'An inventory button and the U key unload every weapon you have not equipped. Safe: can be added or removed mid-game; clashes with mods that change actor_menu.script.', 'mods/Unload-All-Weapons'),
+        opt('Teleport', 'F7 opens a map of the area with its camps named: click to move there, or pick another area you have visited. Safe: can be added or removed mid-game; clashes with mods that change level_weathers.script.', 'mods/Teleport'),
+        opt('Camp names on the PDA map', 'A marker for every named camp; point at it to read the name. Safe: can be added or removed mid-game; clashes with mods that change smart_terrain.script.', 'mods/Camp-Names')])]),
 ]
 
 # ready-made files for two options that change the same file and cannot be merged by setting

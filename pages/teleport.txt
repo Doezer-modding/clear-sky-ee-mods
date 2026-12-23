@@ -8,14 +8,14 @@ CATEGORY
 Gameplay
 
 FILE
-Teleport-1.0.0.zip (version 1.0.0)
+Teleport-1.1.0.zip (version 1.1.0)
 
 LONG DESCRIPTION (BBCode)
 [size=5][b]Teleport[/b][/size]
 
 Tired of the walk? Press [b]F7[/b] to open a map of the area you are in and click where you want to be. You are moved to the closest walkable ground and protected for 10 seconds, in case you land in the middle of trouble. Right click or Esc closes the map.
 
-It moves you inside the current area only. The text is translated into all of the game's languages. It is played with a keyboard and mouse.
+The map also names the camps of the area. Beside it is a list of the other areas: click one to travel there, the same way the game's guides do. The game saves before you leave (save name: before_teleport). Areas stay greyed out until you have been there once with the mod installed. The list covers the eight areas the guides serve. The text is translated into all of the game's languages. It is played with a keyboard and mouse.
 
 [size=4][b]Install[/b][/size]
 [list]

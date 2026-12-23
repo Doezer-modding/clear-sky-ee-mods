@@ -12,4 +12,13 @@
 	<string id="ui_st_teleport_nomap">
 		<text>Brak mapy tego obszaru</text>
 	</string>
+	<string id="ui_st_teleport_zones">
+		<text>Inne obszary</text>
+	</string>
+	<string id="ui_st_teleport_locked">
+		<text>Szare obszary s¹ zablokowane. Dotrzyj tam raz, aby je odblokowaæ.</text>
+	</string>
+	<string id="ui_st_teleport_noroute">
+		<text>St¹d nie mo¿na podró¿owaæ na inne obszary</text>
+	</string>
 </string_table>
