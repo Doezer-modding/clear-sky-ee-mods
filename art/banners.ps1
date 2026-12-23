@@ -31,4 +31,5 @@ New-Banner 'faster-pistol-draw-banner.jpg' 'Faster Pistol Draw' 'Switch to your 
 New-Banner 'unload-all-weapons-banner.jpg' 'Unload All Weapons' 'One click to empty every spare weapon'
 New-Banner 'fix-pack-banner.jpg' "Doezer's CS Zone Kit" 'Bug fixes, crash fixes and optional tweaks'
 New-Banner 'teleport-banner.jpg' 'Teleport' 'Click the map and you are there'
+New-Banner 'camp-names-banner.jpg' 'Camp Names' 'Every camp named on your PDA map'
 $art.Dispose()

@@ -1,0 +1,37 @@
+NAME
+Camp Names
+
+SHORT DESCRIPTION
+See where each camp is, and what it is called, on your PDA map.
+
+CATEGORY
+User Interface
+
+FILE
+Camp-Names-1.0.0.zip (version 1.0.0)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Camp Names[/b][/size]
+
+Your allies are heading to a camp, but where is it? This mod puts a marker on the PDA map for every named camp. Point at a marker to read its name.
+
+The names are the game's own, so they are in your language.
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: extract the zip into the game folder (you get a gamedata folder).
+[/list]
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete gamedata\scripts\camp_names.script and gamedata\scripts\smart_terrain.script.
+[/list]
+
+[size=4][b]Compatibility[/b][/size]
+The mod replaces gamedata\scripts\smart_terrain.script (the game's own script plus one line), so it conflicts with other mods that change that file.
+
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World for the game and its artwork. Mod and banner made with AI assistance (Claude).
+Source: https://github.com/Doezer-modding/clear-sky-ee-mods
