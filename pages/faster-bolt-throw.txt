@@ -1,0 +1,32 @@
+NAME
+Faster Bolt Throw
+
+SHORT DESCRIPTION
+Throw bolts four times faster in Clear Sky Enhanced Edition, so the next one is ready sooner.
+
+CATEGORY
+Gameplay
+
+FILE
+Faster-Bolt-Throw-1.0.0.zip (version 1.0.0)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Faster Bolt Throw[/b][/size]
+
+The bolt throw animation plays four times faster, so you can throw the next bolt sooner.
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: extract the zip into the game folder (you get gamedata\meshes\dynamics\devices\dev_bolt\dev_hand_bolt_hud_animation.omf).
+[/list]
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete gamedata\meshes\dynamics\devices\dev_bolt\dev_hand_bolt_hud_animation.omf.
+[/list]
+
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World for the game and its artwork. Mod and banner made with AI assistance (Claude).
+Source: https://github.com/Doezer-modding/clear-sky-ee-mods
