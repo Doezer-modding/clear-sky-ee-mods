@@ -1,0 +1,40 @@
+NAME
+Sleeping Bag
+
+SHORT DESCRIPTION
+Sleep anywhere in the Zone, straight from your inventory.
+
+CATEGORY
+Gameplay
+
+FILE
+Sleeping-Bag-1.0.0.zip (version 1.0.0)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Sleeping Bag[/b][/size]
+
+Adds a sleeping bag to Clear Sky Enhanced Edition. You get it as soon as you load your game. Use it from the inventory, choose how many hours to sleep and check how safe the spot is before you close your eyes: sleeping near mutants can end badly. You cannot sleep during an emission.
+
+[size=4][b]Before you install[/b][/size]
+The bag is added to your save. Once you have played with it, keep the mod installed, or saves made with it will likely not load.
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: extract the zip into the game folder (you get a gamedata folder).
+[/list]
+Do not install it together with the Sleeping bag option of the Clear Sky EE Fix Pack: use one or the other.
+
+[size=4][b]Uninstall[/b][/size]
+Only if you have no save you want to keep that was made with it.
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete the files the zip added to gamedata.
+[/list]
+
+[size=4][b]Compatibility[/b][/size]
+Conflicts with mods that change bind_stalker.script, items.ltx, ui_movies.xml or st_items_equipment.xml.
+
+[size=4][b]Acknowledgements[/b][/size]
+"Sleep for ClearSky" by Atempad, as included in the Sky Reclamation Project (SRP) by Decane and its contributors, used with permission. GSC Game World for the game and its artwork. Port and banner made with AI assistance (Claude).
+Source: https://github.com/Doezer-modding/clear-sky-ee-mods

@@ -3,7 +3,6 @@ Many fixes and tweaks inspired by the Sky Reclamation Project (SRP) by Decane an
 
 TWO MODS
 - "Clear Sky EE Fix Pack.zip": two sets of fixes plus 20 options, chosen in the installer.
-- "Clear Sky EE Fix Pack - Sleeping bag.zip": separate, because it changes your save (see below).
 The other zips are the pieces the installer is built from (build_fomod.py).
 You do not need to install them.
 
@@ -12,7 +11,8 @@ HOW TO USE
 2. Drag the zip onto the Mods page and pick your options, enable it, deploy.
    The options on the Fixes page are ticked at the start, except dragging mutant corpses.
    The Interface page also offers a "Last Save button" (none, standard or Centered UI patch)
-   and the Extras page offers Faster Crouching, Faster Pistol Draw and Unload All Weapons; all are off at the start.
+   and the Extras page offers Faster Crouching, Faster Pistol Draw, Faster Bolt Throw, Unload All Weapons and the
+   Sleeping bag; all are off at the start.
 3. To change options later: on the Mods page, reinstall the mod, then deploy.
 4. Launch and load a save (or start a new game), not only the menu.
 5. If it crashes, reinstall and add fewer options at a time.
@@ -51,11 +51,10 @@ WHAT DIFFERS FROM SRP
   pistol aiming position.
 
 BACK UP YOUR SAVES BEFORE THESE
-- Sleeping bag: ADDS A NEW ITEM TO YOUR SAVE. After you have played with it, do not remove
-  the mod, or saves made with it will likely not load. You get the bag as soon as you load;
-  use it from the inventory. Its inventory icon may look wrong.
-  In Vortex, load it after the Fix Pack. If you also ticked "No intro videos", choose the
-  Fix Pack for ui_movies.xml under "Edit individual files".
+- Sleeping bag (Extras page): ADDS A NEW ITEM TO YOUR SAVE. After you have played with it, keep
+  it installed, or saves made with it will likely not load. You get the bag as soon as you load;
+  use it from the inventory. Its inventory icon may look wrong. Do not also install the
+  standalone Sleeping Bag.
 - Prefilled stashes: stashes hold their loot before anyone marks them. Works on a game in
   progress; a stash you were already told about may get its loot a second time.
   SRP's "Randomized" variant is not built.

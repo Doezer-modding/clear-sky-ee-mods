@@ -75,7 +75,7 @@ STEPS = [
         opt('Box loot fix', 'PKM ammo can drop from boxes; science boxes stop giving army medkits. Safe: only affects boxes you have not opened yet.', 'Box loot fix.zip', default=True),
         opt('Garbage crow shooting record fix', 'In the crow shooting game run by Flayer at the Garbage bandit base, the record no longer rises by itself, so it can be beaten. Safe: can be added or removed mid-game.', 'crow record fix.zip', default=True),
         opt('Quest titles fix', 'Fetch quests keep their own names. Includes the crash fix for the same file. Safe: only changes displayed titles.', 'quest titles fix.zip', default=True, priority=1),
-        opt('Red Forest autosave', 'Saves once as before_red_forest when you first arrive. Safe: adds one extra save file.', 'Red Forest autosave.zip', default=True),
+        opt('Red Forest autosave', 'Saves once as before_red_forest when you first arrive. Safe: adds one extra save file.', 'Red Forest autosave.zip', 'redforest', default=True),
         opt('Drag mutant corpses (experimental)', 'Flesh, boar, snork and tushkano. Experimental: the models may not support it and may glitch. Safe to remove mid-game.', 'drag mutant corpses.zip', 'drag')])]),
     ('World', [
         ('Emissions', 'SelectExactlyOne', [
@@ -103,7 +103,7 @@ STEPS = [
         opt('Smaller crosshair', 'A smaller crosshair. Safe: can be added or removed mid-game.', 'Smaller crosshair.zip', 'crosshair'),
         opt('Smaller inventory icons', 'More room in the inventory. Safe: interface only.', 'Smaller inventory icons.zip'),
         opt('No enemy minimap markers', 'Hides enemy dots on the minimap. Makes the game harder. Safe: interface only.', 'No enemy minimap markers.zip'),
-        opt('No intro videos', 'Skips the logos at start. Safe: can be added or removed any time.', 'No intro videos.zip')]),
+        opt('No intro videos', 'Skips the logos at start. Safe: can be added or removed any time.', 'No intro videos.zip', 'nointro')]),
         ('Last Save button', 'SelectExactlyOne', [
             opt('Last Save button: none', 'The main menu is unchanged. No change.', default=True),
             opt('Last Save button: standard', 'Shows "Last save" at the top of the main menu from startup; Enter on the main page loads your newest save. Replaces the main menu script and layout files. Safe: menu only, but it clashes with other main menu mods.', 'Last save button.zip'),
@@ -111,6 +111,8 @@ STEPS = [
     ('Extras', [('Extras', 'SelectAny', [
         opt('Faster Crouching', 'Crouch movement speed 0.30 -> 0.60 (the game has 0.30). Changes gameplay slightly. Safe: can be added or removed mid-game.', 'Faster Crouching.zip', 'crouch'),
         opt('Faster Pistol Draw', 'Switch from your main weapon to your pistol three times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Pistol-Draw'),
+        opt('Faster Bolt Throw', 'The bolt is thrown four times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Bolt-Throw'),
+        opt('Sleeping bag', 'Sleep anywhere from your inventory. ADDS A NEW ITEM TO YOUR SAVE: once you have played with it, keep it installed. You get the bag as soon as you load.', 'mods/Sleeping-Bag', 'bag'),
         opt('Unload All Weapons', 'An inventory button and the U key unload every weapon you have not equipped. Safe: can be added or removed mid-game; clashes with mods that change actor_menu.script.', 'mods/Unload-All-Weapons')])]),
 ]
 
@@ -127,6 +129,21 @@ COMBOS = [
     (('ballistics', 'stealth'), 'Alternative ballistics.zip', 'Easier stealth.zip'),
     (('ballistics', 'crouch'), 'Alternative ballistics.zip', 'Faster Crouching.zip'),
 ]
+
+
+def both_with_sleeping_bag():
+    """The sleeping bag shares one file with each of two options: (flag, its option's file) -> file with both"""
+    bag = files('mods/Sleeping-Bag')
+    script, movies = 'gamedata/scripts/bind_stalker.script', 'gamedata/configs/ui/ui_movies.xml'
+    autosave = files('Red Forest autosave.zip')[script]
+    block = re.search(rb'\t-- SRP issue 131:.*?\n\tend\r?\n\r?\n', autosave, re.S)[0]
+    marker = b'\t-- SRP sleeping bag'
+    assert bag[script].count(marker) == 1
+    sleep = re.search(rb'[ \t]*<atmdream>.*?</atmdream>', bag[movies], re.S)[0]
+    no_intro = files('No intro videos.zip')[movies]
+    assert no_intro.count(b'</intro_logo>') == 1
+    return [('redforest', {script: bag[script].replace(marker, block + marker)}),
+            ('nointro', {movies: no_intro.replace(b'</intro_logo>', b'</intro_logo>\r\n\r\n' + sleep)})]
 
 
 def build():
@@ -160,6 +177,10 @@ def build():
     for flags, zip_name in PREBUILT:
         deps = ''.join(f'<flagDependency flag="{f}" value="on"/>' for f in flags)
         patterns += f'<pattern><dependencies operator="And">{deps}</dependencies>{folder("merged/" + "+".join(flags), files(zip_name), 2)}</pattern>'
+
+    for flag, content in both_with_sleeping_bag():
+        deps = ''.join(f'<flagDependency flag="{f}" value="on"/>' for f in (flag, 'bag'))
+        patterns += f'<pattern><dependencies operator="And">{deps}</dependencies>{folder("merged/" + flag + "+bag", content, 2)}</pattern>'
 
     # ballistics+stealth and ballistics+pistols must not touch the same file, or all three would clash
     merged = [set(n.split('/', 2)[2] for n in archive if n.startswith(f'merged/{"+".join(f)}/')) for f, *_ in COMBOS]

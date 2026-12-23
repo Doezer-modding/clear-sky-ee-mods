@@ -29,4 +29,5 @@ New-Banner 'no-exclusive-upgrades-banner.jpg' 'No Exclusive Upgrades' 'Both bran
 New-Banner 'faster-bolt-throw-banner.jpg' 'Faster Bolt Throw' 'Throw bolts four times faster'
 New-Banner 'faster-pistol-draw-banner.jpg' 'Faster Pistol Draw' 'Switch to your pistol three times faster'
 New-Banner 'unload-all-weapons-banner.jpg' 'Unload All Weapons' 'One click to empty every spare weapon'
+New-Banner 'sleeping-bag-banner.jpg' 'Sleeping Bag' 'Sleep anywhere in the Zone'
 $art.Dispose()

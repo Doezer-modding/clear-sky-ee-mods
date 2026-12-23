@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="st_antirad">
+		<text>抗辐射药物</text>
+	</string>
+
+	<string id="st_antirad_descr">
+		<text>一包含有活性成分的药片，有助于将放射性核素排出体外。这些药片不能保护身体免受新的辐射，只是减少现有的辐射剂量。</text>
+	</string>
+
+	<string id="st_bread">
+		<text>面包</text>
+	</string>
+
+	<string id="st_bread_descr">
+		<text>变异区内并未发现过任何面包师，但这种面包没有被污染，实际上完全可以食用。至少到目前为止，还没有谁投诉过。</text>
+	</string>
+
+	<string id="st_conserva">
+		<text>“观光客的早餐”</text>
+	</string>
+
+	<string id="st_conserva_descr">
+		<text>罐头食品，来自被潜行者搜刮的军队配给站。如果你相信上面的最佳食用日期，应该仍然可以食用。</text>
+	</string>
+
+	<string id="st_kolbasa">
+		<text>节食香肠</text>
+	</string>
+
+	<string id="st_kolbasa_descr">
+		<text>不管怎么说，这种由鸡肉和大豆替代品的混合物制成的香肠，往往会被潜行者用来一股脑解决早餐、午餐和晚餐。</text>
+	</string>
+
+	<string id="st_medkit">
+		<text>急救包</text>
+	</string>
+
+	<string id="st_medkit_descr">
+		<text>基础医药箱。治疗各种伤势都很方便——外伤、烧伤、中毒等等。</text>
+	</string>
+
+	<string id="st_medkit_army">
+		<text>军用医药箱</text>
+	</string>
+
+	<string id="st_medkit_army_descr">
+		<text>用于处理物理伤害和出血的专用医药箱。里面装满了凝血剂、止痛药、抗生素和免疫促进剂。</text>
+	</string>
+
+	<string id="st_medkit_science">
+		<text>科学医疗套装</text>
+	</string>
+
+	<string id="st_medkit_science_descr">
+		<text>为了在变异区内使用而专门设计的医药箱。该套装包含的用品可以处理伤口，以及将放射性核素排出体外。可防止辐射病的发生，降低现有的辐射剂量。</text>
+	</string>
+
+	<string id="st_vodka">
+		<text>“哥萨克”伏特加</text>
+	</string>
+
+	<string id="st_vodka_descr">
+		<text>由 GSC 制造。入口柔顺，可大大降低辐射影响。应适量享用。</text>
+	</string>
+
+	<string id="st_bandage">
+		<text>绷带</text>
+	</string>
+
+	<string id="st_bandage_descr">
+		<text>绷带材料，用于帮助止血。</text>
+	</string>
+
+	<string id="st_energy_drink">
+		<text>“停不下来”能量饮料</text>
+	</string>
+
+	<string id="st_energy_drink_descr">
+		<text>潜行者经常在无法休息的长途旅行中饮用。这种饮料含有容易消化的碳水化合物，以及刺激肾上腺素释放到血液中的药物。</text>
+	</string>
+
+	<string id="st_detector1">
+		<text>“回声”探测器</text>
+	</string>
+
+	<string id="st_detector1_descr">
+		<text>这个异常活动探测器内置盖革计数器，接近特异点时会产生报警信号。它还可以感应超自然体的存在，并测量与最近的超自然体的距离。当关闭时，该设备只会记录辐射和特异点。要切换到超自然体搜索模式，请抬起设备的前盖（天线）。</text>
+	</string>
+
+	<string id="st_detector2">
+		<text>“大熊”探测器</text>
+	</string>
+
+	<string id="st_detector2_descr">
+		<text>这个异常活动探测器内置盖革计数器，也可以用来定位超自然体。除了测量与超自然体的距离外，它还可以显示其方向。关闭时，该设备只记录辐射和超自然体。要切换到超自然体搜索模式，请抬起设备的前盖（天线）。</text>
+	</string>
+
+	<string id="st_detector3">
+		<text>“维列斯”探测器</text>
+	</string>
+
+	<string id="st_detector3_descr">
+		<text>专门为定位超自然体而设计的新一代探测扫描仪。超自然体会显示在一个特殊的显示屏上，从而更容易寻获。该设备配有盖革计数器，可用于探测特异点。关闭时，该设备只记录辐射和特异点。要切换到超自然体搜索模式，请抬起前面的 LED 显示屏。</text>
+	</string>
+
+	<string id="st_cordon_case">
+		<text>银色箱子</text>
+	</string>
+
+	<string id="st_cordon_case_descr">
+		<text>一个带密码的小箱子。内含有关可靠交易商的高价值信息，可以将超自然体出手卖给他们。</text>
+	</string>
+
+	<string id="st_fang_pda">
+		<text>獠牙的 PDA</text>
+	</string>
+
+	<string id="st_fang_pda_descr">
+		<text>一台掌上电脑。在变异区里可充当笔记本、导航和通信设备以及录音机。每台 PDA 都有自己独特的 ID，可以追踪来源。</text>
+	</string>
+
+	<string id="st_shukin_pda">
+		<text>舒楚金的 PDA</text>
+	</string>
+
+	<string id="st_shukin_pda_descr">
+		<text>一台掌上电脑。在变异区里可充当笔记本、导航和通信设备以及录音机。每台 PDA 都有自己独特的 ID，可以追踪来源。</text>
+	</string>
+
+	<string id="st_recorder">
+		<text>口述记录仪</text>
+	</string>
+
+	<string id="st_cooler_docs">
+		<text>冷却站的描述</text>
+	</string>
+
+	<string id="st_cooler_docs_descr">
+		<text>该文件夹包含了位于工厂内的固定式冷却站的详细描述和故障排除说明。</text>
+	</string>
+
+	<string id="st_compass">
+		<text>“罗盘”</text>
+	</string>
+
+	<string id="st_compass_descr">
+		<text>一种罕见的超自然体，已经好几年没有发现过了。该超自然体可以定位特异场的间隙，有效地充当罗盘。人们相信，它可以帮助人们毫发无伤地穿越最复杂的异常场。然而，很少有人知道如何正确使用它。</text>
+	</string>
+
+	<string id="st_guitar_descr">
+		<text>七弦吉他</text>
+	</string>
+
+	<string id="st_guitar_name">
+		<text>吉他</text>
+	</string>
+
+	<string id="st_sleepingbag">
+		<text>Sleeping bag</text>
+	</string>
+	<string id="st_sleepingbag_descr">
+		<text>A portable sleeping bag.</text>
+	</string>
+	<string id="st_sleepingbag_sleep">
+		<text>Sleep</text>
+	</string>
+	<string id="st_sleepingbag_cancel">
+		<text>Cancel</text>
+	</string>
+	<string id="st_sleepingbag_safety">
+		<text>Safety:</text>
+	</string>
+	<string id="st_sleepingbag_duration">
+		<text>Duration:</text>
+	</string>
+	<string id="st_sleepingbag_1h">
+		<text>1h</text>
+	</string>
+	<string id="st_sleepingbag_h">
+		<text>h</text>
+	</string>
+	<string id="st_sleepingbag_no_sleep">
+		<text>You cannot sleep during an emission.</text>
+	</string>
+</string_table>

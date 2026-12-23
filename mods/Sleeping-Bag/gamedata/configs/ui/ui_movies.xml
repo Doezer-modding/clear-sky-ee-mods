@@ -1,0 +1,468 @@
+
+  <intro_logo>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    <play_each_item>1</play_each_item>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\intro_gsc</sound>
+      <delay>1</delay>
+      <pause_state>on</pause_state>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="0" width="1920" height="1080">intro\intro_gsc</texture>
+      </video_wnd>
+      <video_wnd_orbis x="0" y="0" width="1024" height="768" stretch="1" fullscreen="1">
+        <texture x="0" y="0" width="1920" height="1080">intro\intro_gsc</texture>
+      </video_wnd_orbis>
+	  <!-- MTB-anna.galach -->
+	  <video_wnd_4k x="0" y="0" width="1024" height="768" stretch="1" fullscreen="1">
+		  <texture x="0" y="0" width="3840" height="2160">intro\intro_gsc</texture>
+	  </video_wnd_4k>
+    </item>
+	
+	<item type="video" console_only="1">
+		<length_sec>0</length_sec>
+		<pause_state>on</pause_state>
+		<guard_key>any</guard_key>
+		<grab_input>1</grab_input>
+		<can_be_stopped>off</can_be_stopped>
+		<sound looped="1">music\wasteland2</sound>
+		<!--<function_on_stop>xr_effects.on_choose_controls_stop</function_on_stop>  -->
+
+        <function_on_stop>xr_effects.st_press_any_key</function_on_stop>
+
+		<video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+			<texture x="0" y="0" width="1920" height="1080">ui\ui_mm_credits_back_new</texture>
+		</video_wnd>
+		<video_wnd_orbis x="0" y="0" width="1024" height="768" stretch="1" fullscreen="1">
+			<texture x="0" y="0" width="1920" height="1080">ui\ui_mm_credits_back_new</texture>
+		</video_wnd_orbis>
+		<!-- MTB-anna.galach -->
+		<video_wnd_4k x="0" y="0" width="1024" height="768" stretch="1" fullscreen="1">
+			<texture x="0" y="0" width="3840" height="2160">ui\ui_mm_credits_back_new</texture>
+		</video_wnd_4k>
+		
+		<main_wnd>
+			
+			<auto_static start_time="0" length_sec="10000" x="512" y="724" width="512" height="60" alignment="c" light_anim="ui_slow_blinking_alpha" la_cyclic="1" la_text="1" la_alpha="1">
+				<window_name>w1</window_name>
+				<text font="graffiti32"  r="255" g="255" b="255" a="255" align="c">press_any_key_to_continue</text>
+			</auto_static>
+		</main_wnd>
+	</item>
+
+  <!--  
+    <item type="image">
+      <length_sec>9</length_sec>
+      <pause_state>on</pause_state>
+      <main_wnd>
+        <auto_static start_time="0" length_sec="4"  x="0" y="0" width="1024" height="768" stretch="1" light_anim="asus_logo_01" light_anim_cyclic="0" la_alpha="1" la_texture="1">
+          <window_name>w1</window_name>
+          <texture>ui_asus_01</texture>
+        </auto_static>
+        <auto_static start_time="4" length_sec="4"  x="0" y="0" width="1024" height="768" stretch="1" light_anim="asus_logo_01" light_anim_cyclic="0" la_alpha="1" la_texture="1">
+          <window_name>w2</window_name>
+          <texture>ui_asus_02</texture>
+        </auto_static>
+      </main_wnd>
+    </item> 
+  -->
+    <!--item type="image">
+      <length_sec>5</length_sec>
+      <pause_state>on</pause_state>
+      <main_wnd>
+        <auto_static start_time="0" length_sec="4"  x="0" y="0" width="1024" height="768" stretch="1" light_anim="asus_logo_01" light_anim_cyclic="0" la_alpha="1" la_texture="1">
+          <window_name>w1</window_name>
+          <texture>ui\ui_nvidia_intro</texture>
+        </auto_static>
+      </main_wnd>
+    </item-->
+  
+  </intro_logo>
+
+
+<press_any_key_screen>
+
+	<global_wnd width="1024" height="768">
+		<auto_static width="1024" height="768" stretch="1">
+			<texture>intro\intro_back</texture>
+		</auto_static>
+	</global_wnd>
+
+		<item>
+			<length_sec>0</length_sec>
+			<pause_state>on</pause_state>
+			<guard_key>any</guard_key>
+			<grab_input>1</grab_input>
+			<sound/>
+                        <function_on_stop>xr_effects.st_press_any_key</function_on_stop>
+			
+			<main_wnd>
+				<auto_static start_time="0" length_sec="10000" x="0" y="0" width="1024" height="768">
+					<texture>ui_load</texture>
+				</auto_static>
+				
+				<auto_static start_time="0" length_sec="10000" x="512" y="724" width="512" height="60" alignment="c" light_anim="ui_slow_blinking_alpha" la_cyclic="1" la_text="1" la_alpha="1">
+					<window_name>w1</window_name>
+					<text font="graffiti22"  r="255" g="255" b="255" a="255" align="c">press_any_key_to_continue</text>
+				</auto_static>		
+			</main_wnd>
+		</item>
+</press_any_key_screen>
+
+
+<change_current_user_screen>
+
+	<global_wnd width="1024" height="768">
+		<auto_static width="1024" height="768" stretch="1">
+			<texture>intro\intro_back</texture>
+		</auto_static>
+	</global_wnd>
+
+		<item>
+			<length_sec>0</length_sec>
+			<pause_state>on</pause_state>
+			<grab_input>0</grab_input>
+			<sound/>
+
+			<main_wnd>
+				<auto_static start_time="0" length_sec="10000" x="0" y="0" width="1024" height="768">
+					<texture>ui_load</texture>
+				</auto_static>
+				
+				<auto_static start_time="0" length_sec="10000" x="512" y="370" width="400" height="60" alignment="c" la_cyclic="1" la_text="1" la_alpha="1">
+					<window_name>w1</window_name>
+					<text font="graffiti22"  r="255" g="255" b="255" a="255" align="c">st_change_user</text>
+				</auto_static>
+
+                                <legend x="0" y="720" width="1024" height="50">
+                                      <scroll_area_margins left="30" right="30" top="0" bottom="0"/>
+                                      <text align="c" vert_align="c" font="graffiti22" color="ilegendtext"/>
+       				      <item string_id="legend_ui_sign_back_in"/>
+				      <item string_id="legend_ui_title_screen"/>
+                                </legend>
+
+			</main_wnd>
+		</item>
+</change_current_user_screen>
+
+
+  
+<intro_game>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <_auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>       
+        <texture>intro\intro_back</texture>       
+      </_auto_static>
+    </global_wnd>   
+    <item type="video">
+          <sound>characters_voice\scenario\video\intro</sound>
+          <pause_state>on</pause_state>
+          <function_on_stop>xr_effects.start_marsh_intro</function_on_stop>
+ 
+          <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+            <texture x="0" y="0" width="628" height="358">intro\intro_half</texture>
+          </video_wnd>
+
+          <video_wnd_orbis x="0" y="0" width="1024" height="768" stretch="1" fullscreen="1">
+            <texture x="0" y="0" width="1920" height="1080">intro\intro_half</texture>
+          </video_wnd_orbis>
+		  <!-- MTB-anna.galach -->
+		  <video_wnd_4k x="0" y="0" width="1024" height="768" stretch="1" fullscreen="1">
+		    <texture x="0" y="0" width="3840" height="2160">intro\intro_half</texture>
+		  </video_wnd_4k>
+
+		<main_wnd>
+			<static start_time="21" length_sec="3.0" x="512" y="718" width="768" height="50" alignment="c" la_cyclic="0" la_text="0" la_alpha="1">
+				<text font="graffiti22" r="255" g="255" b="255" a="255" align="c">characters_voice_scenario_video_intro__att_21</text>
+			</static>
+			<static start_time="24" length_sec="5.0" x="512" y="718" width="768" height="50" alignment="c" la_cyclic="0" la_text="0" la_alpha="1">
+				<text font="graffiti22" r="255" g="255" b="255" a="255" align="c">characters_voice_scenario_video_intro__att_24</text>
+			</static>
+			<static start_time="29" length_sec="8.57" x="512" y="718" width="768" height="50" alignment="c" la_cyclic="0" la_text="0" la_alpha="1">
+				<text font="graffiti22" r="255" g="255" b="255" a="255" align="c">characters_voice_scenario_video_intro__att_29</text>
+			</static>
+	    </main_wnd>
+
+		<background x="0" y="0" width="1024" height="768" stretch="1">
+            <texture>intro\intro_back</texture>
+          </background>
+        </item>
+    <item type="image">
+        <length_sec>5</length_sec>
+      <pause_state>off</pause_state>
+      <main_wnd>
+        <auto_static start_time="0" length_sec="5"  x="0" y="0" width="1230" height="768" light_anim="intro_1" light_anim_cyclic="0" la_alpha="1" la_texture="1" stretch="1">
+          <window_name>w1</window_name>
+          <texture>intro\intro_back</texture>
+        </auto_static>
+      </main_wnd>
+    </item>
+</intro_game>
+
+
+
+
+
+
+  <x18_dream>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\dream_rats</sound>
+      <pause_state>on</pause_state>
+      <function_on_stop>xr_effects.end_x18_dream</function_on_stop>
+      <can_be_stopped>off</can_be_stopped>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\dream_rats</texture>
+      </video_wnd>
+    </item>
+  </x18_dream>
+
+  <radar_dream>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\dream_sarcofag</sound>
+      <pause_state>on</pause_state>
+      <function_on_stop>xr_effects.end_radar_dream</function_on_stop>
+      <can_be_stopped>off</can_be_stopped>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\dream_sarcofag</texture>
+      </video_wnd>
+    </item>
+  </radar_dream>
+
+  <yantar_dream>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\dream_doctor</sound>
+      <pause_state>on</pause_state>
+      <can_be_stopped>off</can_be_stopped>
+      <function_on_stop>xr_effects.end_yantar_dream</function_on_stop>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\dream_doctor</texture>
+      </video_wnd>
+    </item>
+  </yantar_dream>
+
+  <mov_desire_1>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\final_blind</sound>
+      <pause_state>on</pause_state>
+      <function_on_stop>xr_effects.game_credits</function_on_stop>
+      <can_be_stopped>off</can_be_stopped>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\final_blind</texture>
+      </video_wnd>
+    </item>
+  </mov_desire_1>
+
+  <mov_desire_2>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\final_gold</sound>
+      <pause_state>on</pause_state>
+      <function_on_stop>xr_effects.game_credits</function_on_stop>
+      <can_be_stopped>off</can_be_stopped>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\final_gold</texture>
+      </video_wnd>
+    </item>
+  </mov_desire_2>
+
+  <mov_desire_3>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\final_to_monolith</sound>
+      <pause_state>on</pause_state>
+      <function_on_stop>xr_effects.game_credits</function_on_stop>
+      <can_be_stopped>off</can_be_stopped>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\final_to_monolith</texture>
+      </video_wnd>
+    </item>
+  </mov_desire_3>
+
+  <mov_desire_4>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\final_apocal</sound>
+      <pause_state>on</pause_state>
+      <function_on_stop>xr_effects.game_credits</function_on_stop>
+      <can_be_stopped>off</can_be_stopped>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\final_apocal</texture>
+      </video_wnd>
+    </item>
+  </mov_desire_4>
+
+  <mov_desire_5>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\final_immortal</sound>
+      <pause_state>on</pause_state>
+      <can_be_stopped>off</can_be_stopped>
+      <function_on_stop>xr_effects.game_credits</function_on_stop>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\final_immortal</texture>
+      </video_wnd>
+    </item>
+  </mov_desire_5>
+
+  <mov_join_osoznanie>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\dream_doctor_2</sound>
+      <pause_state>on</pause_state>
+      <can_be_stopped>off</can_be_stopped>
+      <function_on_stop>xr_effects.game_credits</function_on_stop>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\dream_doctor_2</texture>
+      </video_wnd>
+    </item>
+  </mov_join_osoznanie>
+  
+  <mov_refuse_osoznanie>
+    <play_each_item>1</play_each_item>
+    <global_wnd x="0" y="0" width="1024" height="768">
+      <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+        <window_name>back</window_name>
+        <texture>intro\intro_back</texture>
+      </auto_static>
+    </global_wnd>
+    
+    <item type="video">
+      <sound>characters_voice\scenario\video\final_peace</sound>
+      <pause_state>on</pause_state>
+      <can_be_stopped>off</can_be_stopped>
+      <function_on_stop>xr_effects.game_credits</function_on_stop>
+      <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+        <texture x="0" y="1" width="512" height="286">intro\final_peace</texture>
+      </video_wnd>
+    </item>
+  </mov_refuse_osoznanie>
+  <mov_csky_outro>
+    <play_each_item>1</play_each_item>
+      <global_wnd x="0" y="0" width="1024" height="768">        
+      </global_wnd>
+      <item type="image">
+        <length_sec>3</length_sec>
+          <pause_state>off</pause_state>
+        <main_wnd>
+        <auto_static start_time="0" length_sec="3"  x="0" y="0" width="1230" height="768" light_anim="outro_la" light_anim_cyclic="0" la_alpha="1" la_texture="1" stretch="1">
+          <window_name>w1</window_name>
+          <texture>intro\intro_back</texture>
+        </auto_static>
+      </main_wnd>
+      </item>
+      <item type="video">
+        <sound>characters_voice\scenario\video\outro</sound>
+        <pause_state>on</pause_state>
+        <can_be_stopped>off</can_be_stopped>
+		<disabled_key>quit</disabled_key>
+		<function_on_start>xr_effects.game_disconnect</function_on_start>
+        <function_on_stop>xr_effects.game_credits</function_on_stop>
+
+        <video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+          <texture x="0" y="1" width="512" height="286">intro\outro_half</texture>
+        </video_wnd>
+        <video_wnd_orbis x="0" y="0" width="1024" height="768" stretch="1" fullscreen="1">
+          <texture x="0" y="0" width="1920" height="1080">intro\outro_half</texture>
+        </video_wnd_orbis>
+		<!-- MTB-anna.galach -->
+		<video_wnd_4k x="0" y="0" width="1024" height="768" stretch="1" fullscreen="1">
+			<texture x="0" y="0" width="3840" height="2160">intro\outro_half</texture>
+		</video_wnd_4k>
+
+        <background x="0" y="0" width="1024" height="768" stretch="1">
+                <texture>intro\intro_back</texture>
+         </background>
+      </item>
+    </mov_csky_outro>
+
+	<atmdream>
+		<play_each_item>1</play_each_item>
+		<global_wnd x="0" y="0" width="1024" height="768">
+			<auto_static x="0" y="0" width="1024" height="768" stretch="1">
+				<window_name>back</window_name>
+				<texture>intro\intro_back</texture>
+			</auto_static>
+		</global_wnd>
+		<item type="video">
+			<sound>characters_voice\human_02\csky\states\sleep\sleep_4.ogg</sound>
+			<pause_state>off</pause_state>
+			<can_be_stopped>off</can_be_stopped>
+			<function_on_stop>atmsleep.sleep_stop</function_on_stop>
+			<video_wnd x="0" y="0" width="1024" height="768" stretch="1">
+				<texture x="0" y="1" width="1024" height="768">intro\intro_back</texture>
+			</video_wnd>
+		</item>
+	</atmdream>
+  

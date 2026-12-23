@@ -5,7 +5,7 @@ name: Publish to Nexus Mods
 # Fix Pack: bump VERSION in fix-pack/build_fomod.py, run it, commit fix-pack/Clear Sky EE Fix Pack.zip.
 #   secret    NEXUSMODS_API_KEY              organization secret
 #   variables NEXUS_FILE_ID_FASTER_CROUCHING, NEXUS_FILE_ID_NO_EXCLUSIVE_UPGRADES, NEXUS_FILE_ID_FASTER_BOLT_THROW, NEXUS_FILE_ID_FASTER_PISTOL_DRAW, NEXUS_FILE_ID_UNLOAD_ALL_WEAPONS, NEXUS_FILE_ID_LAST_SAVE_{CS,CS_CENTERED_UI,SOC,COP,COP_UNOFFICIAL},
-#             NEXUS_FILE_ID_FIX_PACK, NEXUS_FILE_ID_FIX_PACK_SLEEPING_BAG
+#             NEXUS_FILE_ID_FIX_PACK, NEXUS_FILE_ID_SLEEPING_BAG
 #             the File ID under "Advanced" on each mod's Files tab
 
 on:
@@ -20,13 +20,13 @@ on:
           - Faster-Bolt-Throw
           - Faster-Pistol-Draw
           - Unload-All-Weapons
+          - Sleeping-Bag
           - Last Save Main Menu (Clear Sky EE)
           - Last Save Main Menu (Clear Sky EE) - Centered UI patch
           - Last Save Main Menu (Shadow of Chornobyl EE)
           - Last Save Main Menu (Call of Prypiat EE)
           - Last Save Main Menu (Call of Prypiat EE) - Unofficial Patch version
           - Clear Sky EE Fix Pack
-          - Clear Sky EE Fix Pack - Sleeping bag
       changelog:
         description: Changelog for this version (optional; only used for mods with a known mod ID)
         type: string
@@ -52,7 +52,7 @@ jobs:
           [ "$MOD" = "Faster-Bolt-Throw" ] && echo "mod_id=33324651249692" >> "$GITHUB_OUTPUT"
           [ "$MOD" = "Faster-Pistol-Draw" ] && echo "mod_id=33324651249693" >> "$GITHUB_OUTPUT"
           case "$MOD" in
-            "Faster-Crouching"|"No-Exclusive-Upgrades"|"Faster-Bolt-Throw"|"Faster-Pistol-Draw") var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')" ;;
+            "Faster-Crouching"|"No-Exclusive-Upgrades"|"Faster-Bolt-Throw"|"Faster-Pistol-Draw"|"Sleeping-Bag") var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')" ;;
             "Unload-All-Weapons") script=build-unload-all.js; var=NEXUS_FILE_ID_UNLOAD_ALL_WEAPONS ;;
             "Last Save Main Menu (Clear Sky EE)") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_CS ;;
             "Last Save Main Menu (Clear Sky EE) - Centered UI patch") script=build-last-save.js; var=NEXUS_FILE_ID_LAST_SAVE_CS_CENTERED_UI ;;
@@ -63,7 +63,6 @@ jobs:
               version=$(sed -n "s/^VERSION = '\\(.*\\)'.*/\\1/p" fix-pack/build_fomod.py)
               test -n "$version" || { echo "::error::No VERSION in fix-pack/build_fomod.py"; exit 1; }
               src="fix-pack/Clear Sky EE Fix Pack.zip"; var=NEXUS_FILE_ID_FIX_PACK; echo "mod_id=33324651249691" >> "$GITHUB_OUTPUT"
-              [ "$MOD" = "Clear Sky EE Fix Pack - Sleeping bag" ] && { src="fix-pack/pieces/Clear Sky EE Fix Pack - Sleeping bag.zip"; var=NEXUS_FILE_ID_FIX_PACK_SLEEPING_BAG; }
               zip="$(echo "$MOD-$version" | tr ' ' '-').zip"; cp "$src" "$zip"
               { echo "zip=$zip"; echo "version=$version"; echo "var=$var"; } >> "$GITHUB_OUTPUT"; exit 0 ;;
             *) echo "::error::Unknown mod"; exit 1 ;;
