@@ -148,8 +148,8 @@ local function camps(map, x, y, w, h)
 		while moved do
 			moved = false
 			for j = 1, i - 1 do
-				if math.abs(list[j][1] - camp[1]) < 120 and math.abs(list[j][2] - camp[2]) < 14 then
-					camp[2], moved = list[j][2] + 14, true
+				if math.abs(list[j][1] - camp[1]) < 100 and math.abs(list[j][2] - camp[2]) < 12 then
+					camp[2], moved = list[j][2] + 12, true
 				end
 			end
 		end

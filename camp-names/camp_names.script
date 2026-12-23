@@ -1,6 +1,6 @@
 -- Camp Names: a marker on the PDA map for every named camp; its name shows when you point at it.
 -- The game defines this marker but only uses it in developer mode.
-local SPOT = "alife_presentation_smart_default_none"
+local SPOT = "alife_presentation_smart_default_neutral"
 
 -- Called from smart_terrain.script each time the game updates a camp
 function mark(smart)

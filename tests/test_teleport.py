@@ -91,7 +91,7 @@ local F7, LEFT, RIGHT = 0x76, 1, 2
 frame()
 press(F7) eq(statics.camp.shown, true, "camp named") assert(dialog, "F7 opens")
 eq(dialog.names[1].text, "st_a", "first camp") eq(dialog.names[2].text, "st_b", "second camp") eq(#dialog.names, 2, "only camps that exist")
-assert(dialog.names[2].pos[2] - dialog.names[1].pos[2] >= 14, "names do not overlap")
+assert(dialog.names[2].pos[2] - dialog.names[1].pos[2] >= 12, "names do not overlap")
 assert(dialog, "F7 opens") eq(statics.map.texture, "map\\map_escape", "picture")
 press(F7) eq(dialog, nil, "F7 closes")
 press(F7) press(RIGHT) eq(dialog, nil, "right click closes")
