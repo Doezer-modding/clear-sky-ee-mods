@@ -188,12 +188,12 @@ def build():
         for j in range(i):
             assert not merged[i] & merged[j], merged[i] & merged[j]
 
-    archive['fomod/info.xml'] = ('<fomod><Name>Clear Sky EE Fix Pack</Name><Author>Doezer</Author>'
+    archive['fomod/info.xml'] = ('<fomod><Name>Doezer\'s CS Zone Kit</Name><Author>Doezer</Author>'
                                  '<Version>' + VERSION + '</Version></fomod>').encode()
     archive['fomod/ModuleConfig.xml'] = (
         '<?xml version="1.0" encoding="UTF-8"?><config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
         'xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">'
-        f'<moduleName>Clear Sky EE Fix Pack</moduleName><installSteps order="Explicit">{steps}</installSteps>'
+        f'<moduleName>Doezer\'s CS Zone Kit</moduleName><installSteps order="Explicit">{steps}</installSteps>'
         f'<conditionalFileInstalls><patterns>{patterns}</patterns></conditionalFileInstalls></config>').encode()
 
     import xml.dom.minidom
