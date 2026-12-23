@@ -1,0 +1,32 @@
+NAME
+Faster Pistol Draw
+
+SHORT DESCRIPTION
+Switch from your main weapon to your pistol three times faster in Clear Sky Enhanced Edition.
+
+CATEGORY
+Gameplay
+
+FILE
+Faster-Pistol-Draw-1.0.0.zip (version 1.0.0)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Faster Pistol Draw[/b][/size]
+
+Switch from your main weapon to your pistol three times faster: about 0.6 seconds instead of 1.8. Works with every pistol and every main weapon in the game. Switching back to the main weapon keeps its normal speed.
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable it, deploy.
+[*]Manual: extract the zip into the game folder (you get gamedata\meshes\dynamics\weapons).
+[/list]
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete the files the zip added under gamedata\meshes\dynamics\weapons.
+[/list]
+
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World for the game and its artwork. Mod and banner made with AI assistance (Claude).
+Source: https://github.com/Doezer-modding/clear-sky-ee-mods

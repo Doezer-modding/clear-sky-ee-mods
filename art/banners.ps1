@@ -27,4 +27,5 @@ function New-Banner($file, $title, $line) {
 New-Banner 'faster-crouching-banner.jpg' 'Faster Crouching' 'Move twice as fast while crouched'
 New-Banner 'no-exclusive-upgrades-banner.jpg' 'No Exclusive Upgrades' 'Both branches, at the normal price'
 New-Banner 'faster-bolt-throw-banner.jpg' 'Faster Bolt Throw' 'Throw bolts four times faster'
+New-Banner 'faster-pistol-draw-banner.jpg' 'Faster Pistol Draw' 'Switch to your pistol three times faster'
 $art.Dispose()
