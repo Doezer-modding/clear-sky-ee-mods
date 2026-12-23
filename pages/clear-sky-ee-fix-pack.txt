@@ -101,6 +101,7 @@ EXTRAS (off by default)
 
 SLEEPING BAG (separate file)
 Adds a sleeping bag item. It changes your save, so install it before you start a game and don't remove it mid-playthrough.
+In Vortex, make the Sleeping bag load after the Fix Pack. If you ticked "No intro videos", pick the Fix Pack as the winner for ui_movies.xml ("Edit individual files").
 
 Installation
 With Vortex: click "Mod Manager Download", then pick your options in the installer.
