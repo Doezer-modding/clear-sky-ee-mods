@@ -2,7 +2,7 @@ NAME
 Forgiving Falls
 
 SHORT DESCRIPTION
-Small drops are safer and medium falls hurt less in Clear Sky Enhanced Edition. Big falls are still dangerous.
+Take less fall damage from small and medium drops in Clear Sky Enhanced Edition.
 
 CATEGORY
 Gameplay
@@ -13,7 +13,7 @@ Forgiving-Falls-1.0.0.zip (version 1.0.0)
 LONG DESCRIPTION (BBCode)
 [size=5][b]Forgiving Falls[/b][/size]
 
-Drop off a ledge without taking as much damage. Smaller drops are safer and medium falls are less punishing, but a big fall can still kill you.
+Forgiving Falls makes it easier to take shortcuts off ledges and down to the floor below. Smaller drops are safer, and medium falls take less of your health.
 
 [size=4][b]Install[/b][/size]
 [list]
