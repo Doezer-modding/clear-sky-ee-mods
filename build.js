@@ -1,4 +1,4 @@
-// Builds the four Clear Sky mods from your own copy of the game into dist/, one zip each.
+// Builds the Clear Sky mods from your own copy of the game into dist/, one zip each.
 // Rerun after a game update:  node build.js ["path to the game folder"]
 const assert = require('assert')
 const { execFileSync } = require('child_process')
@@ -24,7 +24,7 @@ function write (mod, name, text) {
   fs.writeFileSync(built(mod, name), text, 'latin1')
 }
 // only this script's mods: build-last-save.js owns the others under mods/ and dist/
-const OWN = ['Faster-Crouching', 'No-Exclusive-Upgrades', 'Faster-Bolt-Throw', 'Faster-Pistol-Draw']
+const OWN = ['Faster-Crouching', 'No-Exclusive-Upgrades', 'Faster-Bolt-Throw', 'Faster-Pistol-Draw', 'Forgiving-Falls']
 for (const mod of OWN) {
   fs.rmSync(path.join(mods, mod), { recursive: true, force: true })
   fs.rmSync(path.join(dist, `${mod}-${VERSION}.zip`), { force: true })
@@ -32,9 +32,14 @@ for (const mod of OWN) {
 fs.mkdirSync(dist, { recursive: true })
 
 const actor = 'gamedata/configs/creatures/actor.ltx'
+const vanillaActor = read(actor)
 const coef = /^(crouch_coef\s*=\s*)[\d.]+/m
-assert(coef.test(read(actor)))
-write('Faster-Crouching', actor, read(actor).replace(coef, `$1${CROUCH}`))
+assert(coef.test(vanillaActor))
+write('Faster-Crouching', actor, vanillaActor.replace(coef, `$1${CROUCH}`))
+
+const fallThreshold = /^(ph_crash_speed_min[ \t]*=[ \t]*)14(?=[ \t]*(?:;|\r?$))/gm
+assert.strictEqual([...vanillaActor.matchAll(fallThreshold)].length, 1, 'Expected exactly one vanilla fall-damage threshold of 14')
+write('Forgiving-Falls', actor, vanillaActor.replace(fallThreshold, (_, key) => `${key}18`))
 
 // Each motion definition in the .omf: name\0, u32 flags, u16 bone part, u16 motion, f32 speed, power, accrue, falloff,
 // then its marks. "Left" is when the bolt leaves the hand, in real seconds: the speed does not move it,

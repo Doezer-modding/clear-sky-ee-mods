@@ -8,6 +8,7 @@
 - **Camp Names**: a marker on the PDA map for every named camp, with the name on hover. Built by `node build-camp-names.js`; check: `python -I tests/test_camp_names.py`.
 - **Teleport**: F7 opens a map of the area, a click moves you there, with 10 seconds of protection. A list beside the map takes you to other areas you have visited (the others are greyed out). Built by `node build-teleport.js`; check: `python -I tests/test_teleport.py`.
 - **Unload All Weapons**: an inventory button (and the U key) that unloads every weapon you have not equipped. Built by `node build-unload-all.js`; check: `python -I tests/test_unload_all.py`.
+- **Forgiving Falls**: makes smaller drops safer and medium falls less punishing. It replaces `actor.ltx`; enable the Clear Sky EE extension's optional `.ltx` merging to combine it with Faster Crouching or other mods that change different settings in that file.
 
 ## Last Save Main Menu (Clear Sky, Shadow of Chornobyl, Call of Prypiat EE)
 

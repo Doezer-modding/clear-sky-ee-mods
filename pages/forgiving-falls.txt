@@ -1,0 +1,35 @@
+NAME
+Forgiving Falls
+
+SHORT DESCRIPTION
+Small drops are safer and medium falls hurt less in Clear Sky Enhanced Edition. Big falls are still dangerous.
+
+CATEGORY
+Gameplay
+
+FILE
+Forgiving-Falls-1.0.0.zip (version 1.0.0)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Forgiving Falls[/b][/size]
+
+Drop off a ledge without taking as much damage. Smaller drops are safer and medium falls are less punishing, but a big fall can still kill you.
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the zip, enable the mod, then deploy.
+[*]Manual: extract the zip into your Clear Sky Enhanced Edition game folder.
+[/list]
+
+[size=4][b]Compatibility[/b][/size]
+This mod replaces gamedata\configs\creatures\actor.ltx. To use it with Faster Crouching or another mod that changes different settings in the same file, enable .ltx merging in the Clear Sky EE Vortex extension. For a manual install, back up any existing copy before installing.
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: remove the mod's gamedata\configs\creatures\actor.ltx and restore your backup if you made one.
+[/list]
+
+[size=4][b]Acknowledgements[/b][/size]
+GSC Game World for the game and its artwork. Mod and banner made with AI assistance (Claude and GitHub Copilot).
+Source: https://github.com/Doezer-modding/clear-sky-ee-mods

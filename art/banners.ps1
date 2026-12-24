@@ -32,4 +32,5 @@ New-Banner 'unload-all-weapons-banner.jpg' 'Unload All Weapons' 'One click to em
 New-Banner 'fix-pack-banner.jpg' "Doezer's CS Zone Kit" 'Bug fixes, crash fixes and optional tweaks'
 New-Banner 'teleport-banner.jpg' 'Teleport' 'Click the map and you are there'
 New-Banner 'camp-names-banner.jpg' 'Camp Names' 'Every camp named on your PDA map'
+New-Banner 'forgiving-falls-banner.jpg' 'Forgiving Falls' 'Safer drops, dangerous heights'
 $art.Dispose()
