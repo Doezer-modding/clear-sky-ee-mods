@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape, quoteattr
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, '..', '..', '..', 'extensions', 'csee_vortex_extension', 'stalker-clear-sky-ee', 'lib')
 CONFIGS = r'C:\Games\GOG Galaxy\Games\STALKER Clear Sky - EE\resources\configs.db'
-VERSION = '1.3.0'
+VERSION = '1.2.0'
 OUT = os.path.join(HERE, 'Clear Sky EE Fix Pack.zip')  # committed: the publish workflow uploads it
 
 
@@ -48,24 +48,19 @@ console.log(JSON.stringify(out))
 '''
 
 
-def merge(*zip_names):
-    """Merges the files that the options share, one option after the other (the last wins)"""
+def merge(first, second):
     import base64
-    contents = [files(z) for z in zip_names]
-    shared = {n for i, a in enumerate(contents) for b in contents[:i] for n in a.keys() & b.keys() if a[n] != b[n]}
-    acc = dict(contents[0])
-    for second, b in zip(zip_names[1:], contents[1:]):
-        jobs = [[n, base64.b64encode(acc[n]).decode(), base64.b64encode(b[n]).decode()]
-                for n in sorted(acc.keys() & b.keys()) if acc[n] != b[n]]
-        r = subprocess.run(['node', '-e', MERGE, LIB, CONFIGS], input=json.dumps(jobs),
-                           capture_output=True, text=True, check=True)
-        for n in b.keys() - acc.keys():
-            acc[n] = b[n]
-        for name, m in json.loads(r.stdout).items():
-            if m['clash']:
-                print(f'{name}: {second} wins for {m["clash"]}')
-            acc[name] = base64.b64decode(m['data'])
-    return {n: acc[n] for n in sorted(shared)}
+    a, b = files(first), files(second)
+    jobs = [[n, base64.b64encode(a[n]).decode(), base64.b64encode(b[n]).decode()]
+            for n in sorted(a.keys() & b.keys()) if a[n] != b[n]]
+    r = subprocess.run(['node', '-e', MERGE, LIB, CONFIGS], input=json.dumps(jobs),
+                       capture_output=True, text=True, check=True)
+    out = {}
+    for name, m in json.loads(r.stdout).items():
+        if m['clash']:
+            print(f'{name}: {second} wins for {m["clash"]}')
+        out[name] = base64.b64decode(m['data'])
+    return out
 
 
 def opt(name, text, zip_name=None, flag=None, default=False, priority=0):
@@ -117,7 +112,6 @@ STEPS = [
         opt('Faster Crouching', 'Crouch movement speed 0.30 -> 0.60 (the game has 0.30). Changes gameplay slightly. Safe: can be added or removed mid-game.', 'Faster Crouching.zip', 'crouch'),
         opt('Faster Pistol Draw', 'Switch from your main weapon to your pistol three times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Pistol-Draw'),
         opt('Faster Bolt Throw', 'The bolt is thrown four times faster. Safe: can be added or removed mid-game.', 'mods/Faster-Bolt-Throw'),
-        opt('Forgiving Falls', 'Take less fall damage from small and medium drops; big falls stay dangerous. Changes gameplay slightly. Safe: can be added or removed mid-game.', 'mods/Forgiving-Falls', 'falls'),
         opt('Sleeping bag', 'Sleep anywhere from your inventory. ADDS A NEW ITEM TO YOUR SAVE: once you have played with it, keep it installed. You get the bag as soon as you load.', 'Sleeping bag.zip', 'bag'),
         opt('Unload All Weapons', 'An inventory button and the U key unload every weapon you have not equipped. Safe: can be added or removed mid-game; clashes with mods that change actor_menu.script.', 'mods/Unload-All-Weapons'),
         opt('Teleport', 'F7 opens a map of the area with its camps named: click to move there, or pick another area you have visited. Safe: can be added or removed mid-game; clashes with mods that change level_weathers.script.', 'mods/Teleport'),
@@ -131,15 +125,11 @@ PREBUILT = [
     (('drag', 'crosshair'), 'drag corpses with smaller crosshair.zip'),
 ]
 
-# (flags that must all be on, options in order: later wins). A combo with more flags installs
-# with a higher priority, over the smaller combos it contains
+# (flags that must all be on, later option wins)
 COMBOS = [
     (('ballistics', 'pistols'), 'Alternative ballistics.zip', 'Restored pistol ironsights.zip'),
     (('ballistics', 'stealth'), 'Alternative ballistics.zip', 'Easier stealth.zip'),
     (('ballistics', 'crouch'), 'Alternative ballistics.zip', 'Faster Crouching.zip'),
-    (('ballistics', 'falls'), 'Alternative ballistics.zip', 'mods/Forgiving-Falls'),
-    (('crouch', 'falls'), 'Faster Crouching.zip', 'mods/Forgiving-Falls'),
-    (('ballistics', 'crouch', 'falls'), 'Alternative ballistics.zip', 'Faster Crouching.zip', 'mods/Forgiving-Falls'),
 ]
 
 
@@ -182,9 +172,9 @@ def build():
         steps += f'<installStep name={quoteattr(step)}><optionalFileGroups order="Explicit">{xml}</optionalFileGroups></installStep>'
 
     patterns = ''
-    for flags, *zips in COMBOS:
+    for i, (flags, first, second) in enumerate(COMBOS):
         deps = ''.join(f'<flagDependency flag="{f}" value="on"/>' for f in flags)
-        patterns += f'<pattern><dependencies operator="And">{deps}</dependencies>{folder("merged/" + "+".join(flags), merge(*zips), len(flags))}</pattern>'
+        patterns += f'<pattern><dependencies operator="And">{deps}</dependencies>{folder("merged/" + "+".join(flags), merge(first, second), 2)}</pattern>'
 
     for flags, zip_name in PREBUILT:
         deps = ''.join(f'<flagDependency flag="{f}" value="on"/>' for f in flags)
@@ -194,14 +184,11 @@ def build():
         deps = ''.join(f'<flagDependency flag="{f}" value="on"/>' for f in (flag, 'bag'))
         patterns += f'<pattern><dependencies operator="And">{deps}</dependencies>{folder("merged/" + flag + "+bag", content, 2)}</pattern>'
 
-    # two combos may touch the same file only if a bigger combo covers both (e.g. ballistics+stealth and
-    # ballistics+pistols must not, or all three would clash)
+    # ballistics+stealth and ballistics+pistols must not touch the same file, or all three would clash
     merged = [set(n.split('/', 2)[2] for n in archive if n.startswith(f'merged/{"+".join(f)}/')) for f, *_ in COMBOS]
     for i in range(len(merged)):
         for j in range(i):
-            both = set(COMBOS[i][0]) | set(COMBOS[j][0])
-            covered = [m for (f, *_), m in zip(COMBOS, merged) if set(f) == both]
-            assert not merged[i] & merged[j] or (covered and merged[i] & merged[j] <= covered[0]), merged[i] & merged[j]
+            assert not merged[i] & merged[j], merged[i] & merged[j]
 
     archive['fomod/info.xml'] = ('<fomod><Name>Doezer\'s CS Zone Kit</Name><Author>Doezer</Author>'
                                  '<Version>' + VERSION + '</Version></fomod>').encode()

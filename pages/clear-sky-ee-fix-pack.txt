@@ -99,7 +99,6 @@ EXTRAS (off by default)
 - Faster Pistol Draw: switch from your main weapon to your pistol three times faster (safe mid-game)
 - Unload All Weapons: an inventory button and the U key unload every weapon you have not equipped (safe mid-game)
 - Faster Bolt Throw: the bolt is thrown four times faster (safe mid-game)
-- Forgiving Falls: less fall damage from small and medium drops (small gameplay change; safe mid-game)
 - Sleeping bag: sleep anywhere from your inventory (adds an item to your save: once you have played with it, keep it ticked)
 
 Installation
@@ -113,5 +112,5 @@ The Sleeping bag stays in saves made with it: keep that option ticked.
 
 Credits
 Many of these fixes and tweaks are inspired by the Sky Reclamation Project (SRP) by Decane and its contributors, used with permission. This is a separate port for the Enhanced Edition: report problems here, not to the SRP team.
-Last Save button, Faster Crouching, Faster Pistol Draw, Faster Bolt Throw, Forgiving Falls and Unload All Weapons are also available as standalone mods: use one or the other, not both.
+Last Save button, Faster Crouching, Faster Pistol Draw, Faster Bolt Throw and Unload All Weapons are also available as standalone mods: use one or the other, not both.
 The banner was made with AI assistance.
