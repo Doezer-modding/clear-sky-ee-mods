@@ -1,0 +1,227 @@
+if jit then jit.off(true, true) end
+
+local FILE = "runtime_weight_limits.txt"
+local F32, U64, U32 = "float[1]", "uint64_t[1]", "uint32_t[1]"
+local ffi, win, query, region, process, count
+local original
+
+local function windows()
+	if ffi then return end
+	local f = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+	assert(f.sizeof("void*") == 8, "Weight Limits needs 64-bit Clear Sky EE")
+	-- LuaJIT shares its declarations with other mods.
+	for _, declaration in ipairs({
+		"typedef struct { uint64_t base, allocation_base; uint32_t allocation_protect; uint16_t partition; size_t size; uint32_t state, protect, type; } weight_limits_region;",
+		"size_t VirtualQuery(const void*, void*, size_t);",
+		"void* GetCurrentProcess(void);",
+		"void* GetModuleHandleA(const char*);",
+		"int ReadProcessMemory(void*, const void*, void*, size_t, size_t*);",
+		"int WriteProcessMemory(void*, void*, const void*, size_t, size_t*);",
+		"void* CreateFileA(const char*, unsigned long, unsigned long, void*, unsigned long, unsigned long, void*);",
+		"int ReadFile(void*, void*, unsigned long, unsigned long*, void*);",
+		"int WriteFile(void*, const void*, unsigned long, unsigned long*, void*);",
+		"int CloseHandle(void*);",
+		"unsigned long GetLastError(void);",
+		"int MoveFileExA(const char*, const char*, unsigned long);",
+		"int DeleteFileA(const char*);",
+	}) do pcall(f.cdef, declaration) end
+	win = f.load("kernel32")
+	query = f.cast("size_t (*)(const void*, void*, size_t)", win.VirtualQuery)
+	region, process, count = f.new("weight_limits_region"), win.GetCurrentProcess(), f.new("size_t[1]")
+	ffi = f
+end
+
+local function pointer(address)
+	return ffi.cast("void*", address)
+end
+
+local function accessible(address, size, write)
+	if not address or address < 0x10000 or address >= 0x7fffffff0000 then return false end
+	if query(pointer(address), region, ffi.sizeof(region)) == 0 or region.state ~= 0x1000
+		or region.protect % 0x200 >= 0x100 or tonumber(region.base + region.size) - address < size then
+		return false
+	end
+	local protection = region.protect % 0x100
+	if protection == 0x04 or protection == 0x40 then return true end
+	return not write and (protection == 0x02 or protection == 0x08 or protection == 0x20 or protection == 0x80)
+end
+
+local function read(address, kind)
+	local value = ffi.new(kind)
+	local size = ffi.sizeof(value)
+	if accessible(address, size, false)
+		and win.ReadProcessMemory(process, pointer(address), value, size, count) ~= 0 and count[0] == size then
+		return tonumber(value[0])
+	end
+end
+
+local function write(address, value)
+	return accessible(address, 4, true)
+		and win.WriteProcessMemory(process, pointer(address), ffi.new(F32, value), 4, count) ~= 0
+		and count[0] == 4 and read(address, F32) == value
+end
+
+local function check_build()
+	local base = tonumber(ffi.cast("uint64_t", win.GetModuleHandleA(nil)))
+	-- GOG 1.10.3+68-42: DOS/PE signatures, timestamp, image size and checksum.
+	assert(read(base, "uint16_t[1]") == 0x5a4d and read(base + 0x3c, U32) == 0x190
+		and read(base + 0x190, U32) == 0x4550 and read(base + 0x194, "uint16_t[1]") == 0x8664
+		and read(base + 0x198, U32) == 0x6a4a42f9 and read(base + 0x1e0, U32) == 0x14c8000
+		and read(base + 0x1e8, U32) == 0x1315579, "Unsupported build: expected Clear Sky EE GOG 1.10.3+68-42")
+end
+
+local function native_pointer(address)
+	local value = read(address, U64)
+	assert(value and value >= 0x10000 and value < 0x7fffffff0000 and value % 8 == 0,
+		"Could not verify the live actor")
+	return value
+end
+
+local function configured_walk()
+	local ini = system_ini()
+	local section = ini:r_string("actor", "condition_sect")
+	return ini:r_float(section, "max_walk_weight")
+end
+
+local function locate()
+	local actor = assert(db.actor, "Load a save first")
+	windows()
+	check_build()
+	assert(type(actor) == "userdata", "Could not verify the script actor")
+	local object = tonumber(ffi.cast("uint64_t", ffi.cast("void*", actor)))
+	local native = native_pointer(native_pointer(object) + 0x48)
+	local inventory = native_pointer(native + 0x4d8)
+	local carry_at = inventory + 0x9c
+	local carry = read(carry_at, F32)
+	assert(carry and carry >= 0 and carry < math.huge and carry == actor:get_max_weight()
+		and read(inventory + 0xa0, F32) == actor:get_current_weight(), "Inventory fields do not match the game getters")
+	local condition = native_pointer(native + 0x398)
+	local walk_at = condition + 0x168
+	local walk = read(walk_at, F32)
+	local same_actor = original and original.object == object and original.native == native
+		and original.carry_at == carry_at and original.walk_at == walk_at
+	local configured = configured_walk()
+	assert(walk and walk >= 0 and walk < math.huge
+		and (walk == configured or (same_actor and walk == original.last_walk)), "Could not verify the walk limit")
+	if not same_actor then
+		original = { object = object, native = native, carry_at = carry_at, walk_at = walk_at, carry = carry, walk = walk }
+	end
+	return actor, carry_at, walk_at, carry, walk
+end
+
+local function valid(value)
+	return type(value) == "number" and value >= 1 and value <= 10000 and value % 1 == 0
+end
+
+local function settings_path()
+	return getFS():update_path("$app_data_root$", FILE)
+end
+
+local function invalid_handle(file)
+	return tonumber(ffi.cast("intptr_t", file)) == -1
+end
+
+local function read_settings()
+	windows()
+	local file = win.CreateFileA(settings_path(), 0x80000000, 1, nil, 3, 0x80, nil)
+	if invalid_handle(file) then
+		local code = win.GetLastError()
+		if code == 2 then return end
+		error("Could not open weight settings (Windows error " .. tonumber(code) .. ")", 0)
+	end
+	local buf, read_count = ffi.new("char[64]"), ffi.new("unsigned long[1]")
+	local ok = win.ReadFile(file, buf, 64, read_count, nil) ~= 0
+	local closed = win.CloseHandle(file) ~= 0
+	assert(ok and closed, "Could not read weight settings")
+	local text = ffi.string(buf, read_count[0])
+	local carry = text:match("^(%d+)\r?\n$")
+	if not carry then
+		-- 0.1.0 stored both limits; only keep the carry preference.
+		local old_carry, old_walk = text:match("^(%d+) (%d+)\r?\n$")
+		if valid(tonumber(old_walk)) then carry = old_carry end
+	end
+	carry = tonumber(carry)
+	assert(read_count[0] < 64 and valid(carry), "Invalid saved weight settings")
+	return carry
+end
+
+local function save_settings(carry)
+	local path = settings_path()
+	local tmp = path .. ".tmp"
+	local file = win.CreateFileA(tmp, 0x40000000, 0, nil, 2, 0x80, nil)
+	assert(not invalid_handle(file), "Could not open temporary weight settings")
+	local text, written = string.format("%d\n", carry), ffi.new("unsigned long[1]")
+	local ok = win.WriteFile(file, text, #text, written, nil) ~= 0 and written[0] == #text
+	local closed = win.CloseHandle(file) ~= 0
+	if not ok or not closed or win.MoveFileExA(tmp, path, 9) == 0 then
+		local removed = win.DeleteFileA(tmp) ~= 0
+		error(removed and "Could not save weight settings" or "Could not save settings or remove the temporary file", 0)
+	end
+end
+
+local function remove_settings()
+	if win.DeleteFileA(settings_path()) == 0 then
+		assert(win.GetLastError() == 2, "Could not remove weight settings")
+	end
+end
+
+local function apply(carry, save)
+	local actor, carry_at, walk_at, before_carry, before_walk = locate()
+	local walk = carry and carry + 20 or original.walk
+	carry = carry or original.carry
+	local change_carry, change_walk = carry ~= before_carry, walk ~= before_walk
+	assert((not change_carry or accessible(carry_at, 4, true)) and (not change_walk or accessible(walk_at, 4, true)),
+		"Weight fields are not writable")
+	local tried_carry, tried_walk
+	local ok, reason = pcall(function()
+		if change_carry then
+			tried_carry = true
+			assert(write(carry_at, carry) and actor:get_max_weight() == carry, "Could not verify the new carry limit")
+		end
+		if change_walk then
+			tried_walk = true
+			assert(write(walk_at, walk), "Could not verify the new walk limit")
+		end
+		if save then save(carry) end
+	end)
+	if not ok then
+		local carry_restored = not tried_carry or read(carry_at, F32) == before_carry or write(carry_at, before_carry)
+		local walk_restored = not tried_walk or read(walk_at, F32) == before_walk or write(walk_at, before_walk)
+		error(tostring(reason) .. (carry_restored and walk_restored and "" or "; rollback failed, reload your save"), 0)
+	end
+	original.last_walk = walk
+end
+
+function current()
+	local ok, carry, walk = pcall(function()
+		local _, _, _, current_carry, current_walk = locate()
+		return current_carry, current_walk
+	end)
+	if not ok then return nil, tostring(carry) end
+	return carry, walk
+end
+
+function set(carry)
+	if not valid(carry) then return false, "Enter a whole carry weight from 1 to 10000 kg" end
+	return pcall(apply, carry, save_settings)
+end
+
+function reset()
+	return pcall(apply, nil, remove_settings)
+end
+
+function restore()
+	original = nil
+	local ok, problem = pcall(function()
+		local carry = read_settings()
+		if carry then apply(carry) end
+	end)
+	if not ok then
+		printf("Weight Limits: %s", tostring(problem))
+		local notified, why = pcall(function()
+			db.actor:give_game_news("Weight Limits", tostring(problem), "ui_iconsTotal_grouping", 0, 10000)
+		end)
+		if not notified then printf("Weight Limits notification: %s", tostring(why)) end
+	end
+	return ok, problem
+end

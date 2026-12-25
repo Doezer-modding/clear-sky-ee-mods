@@ -1,0 +1,325 @@
+"""Test live reads, checked writes and persistence with the game's LuaJIT.
+Run: python -I tests/test_runtime_weight_limits.py ["path to the game folder"]
+"""
+import ctypes as C
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+GAME = Path(sys.argv[1] if len(sys.argv) > 1 else r"C:\Games\GOG Galaxy\Games\STALKER Clear Sky - EE")
+SOURCE = Path(__file__).resolve().parents[1] / "runtime-weight-limits"
+lua = C.WinDLL(str(GAME / "lua51.dll"))
+lua.luaL_newstate.restype = C.c_void_p
+lua.lua_newuserdata.argtypes = [C.c_void_p, C.c_size_t]
+lua.lua_newuserdata.restype = C.c_void_p
+lua.lua_setfield.argtypes = [C.c_void_p, C.c_int, C.c_char_p]
+lua.lua_tolstring.restype = C.c_char_p
+L = C.c_void_p(lua.luaL_newstate())
+lua.luaL_openlibs(L)
+
+k32 = C.WinDLL("kernel32")
+k32.VirtualAlloc.argtypes = [C.c_void_p, C.c_size_t, C.c_uint32, C.c_uint32]
+k32.VirtualAlloc.restype = C.c_void_p
+k32.VirtualFree.argtypes = [C.c_void_p, C.c_size_t, C.c_uint32]
+k32.VirtualProtect.argtypes = [C.c_void_p, C.c_size_t, C.c_uint32, C.POINTER(C.c_uint32)]
+pages = []
+
+
+def run(code):
+    data = code.encode("ascii")
+    if lua.luaL_loadbuffer(L, data, C.c_size_t(len(data)), b"weight_limits") or lua.lua_pcall(L, 0, 0, 0):
+        raise AssertionError(lua.lua_tolstring(L, -1, None).decode("utf-8"))
+
+
+def page():
+    address = k32.VirtualAlloc(None, 0x1000, 0x3000, 0x04)
+    assert address is not None
+    pages.append(address)
+    return address
+
+
+def store(address, value, kind=C.c_uint64):
+    kind.from_address(address).value = value
+
+
+def load_mod():
+    run("local env = setmetatable({}, { __index = _G }) mod = env setfenv(1, env)\n"
+        + (SOURCE / "runtime_weight_limits.script").read_text("ascii"))
+
+
+def check_inventory_ui():
+    run(r"""
+local ffi = require("ffi")
+local down = {}
+local windows = {
+  GetAsyncKeyState = function(key) return down[key] and -32768 or 0 end,
+  GetForegroundWindow = function() return nil end,
+  GetWindowThreadProcessId = function(_, pid) pid[0] = background and 666 or 42 return 1 end,
+  GetCurrentProcessId = function() return 42 end,
+}
+ffi.load = function(name)
+  assert(name == "kernel32" or name == "user32")
+  return windows
+end
+local calls = {}
+local time = 0
+function time_global() return time end
+function frame()
+  time = time + 17
+  local old = calls
+  calls = {}
+  for _, call in ipairs(old) do
+    if call[1]() then call[2]() else calls[#calls + 1] = call end
+  end
+end
+function key(code, pressed) down[code] = pressed frame() end
+
+level = {
+  add_call = function(cond, action) calls[#calls + 1] = { cond, action } end,
+  start_stop_menu = function(wnd, open)
+    assert(open and inventory_hidden and not modal and not busy)
+    modal = wnd
+  end,
+  main_input_receiver = function() return busy and {} end,
+}
+function get_hud()
+  return { HideActorMenu = function() inventory_hidden = true weight_limits_ui.menu_mode(0) end }
+end
+main_menu = { in_controller_mode = function() return controller end }
+ui_events = { BUTTON_CLICKED = 1, WINDOW_KEY_PRESSED = 2 }
+DIK_keys = { DIK_ESCAPE = 1 }
+CUIScriptWnd = {
+  SetWndRect = function() end,
+  IsShown = function(self) return modal == self end,
+  GetHolder = function()
+    return { start_stop_menu = function(_, wnd, toggle)
+      assert(modal == wnd and toggle) modal = nil
+    end }
+  end,
+  OnKeyboard = function() end,
+  Register = function() end,
+  AddCallback = function(self, name, event, action, arg)
+    assert(event == ui_events.BUTTON_CLICKED)
+    self.callbacks[name] = function() action(arg) end
+  end,
+}
+function class(name)
+  local cls = setmetatable({}, {
+    __index = CUIScriptWnd,
+    __call = function(c, ...)
+      local obj = setmetatable({ callbacks = {} }, { __index = c })
+      c.__init(obj, ...)
+      return obj
+    end,
+  })
+  _G[name] = cls
+  return function() end
+end
+function super() end
+function Frect() return { set = function() end } end
+function CScriptXmlInit()
+  local function widget()
+    return { SetText = function(self, text) self.text = text end, GetText = function(self) return self.text end }
+  end
+  return { ParseFile = function(_, file) assert(file == "weight_limits_ui.xml") end,
+    InitStatic = widget, Init3tButton = widget,
+    InitEditBox = function(_, name) assert(name == "form:carry") return widget() end }
+end
+local carry = 1000
+runtime_weight_limits = {
+  current = function() return carry end,
+  set = function(value, ...)
+    assert(select("#", ...) == 0)
+    if not value then return false, "Bad weight" end
+    carry = value
+    return true
+  end,
+  reset = function()
+    carry = 1000
+    return true
+  end,
+}
+""")
+    run("weight_limits_ui = _G\n" + (SOURCE / "weight_limits_ui.script").read_text("ascii"))
+    run(r"""
+local F11 = 0x7a
+controller = true
+menu_mode(1)
+key(F11, true) key(F11, false) assert(not modal)
+controller = false
+menu_mode(1)
+background = true
+key(F11, true) key(F11, false) assert(not modal)
+background = false
+key(1, true) key(F11, true) key(F11, false) key(1, false) assert(not modal)
+busy = true key(F11, true) frame() assert(not modal)
+busy = false frame() assert(modal)
+assert(modal.carry:GetText() == "1000")
+modal.carry:SetText("no")
+modal.callbacks.apply()
+assert(modal and modal.message:GetText() == "Bad weight")
+modal.carry:SetText("250")
+modal.callbacks.apply()
+assert(not modal)
+menu_mode(1) key(F11, true) frame() assert(not modal) -- held before opening
+key(F11, false) key(F11, true) frame()
+assert(modal.carry:GetText() == "250")
+modal.carry:SetText("900")
+modal.callbacks.cancel()
+assert(not modal)
+key(F11, false) menu_mode(1) key(F11, true) frame()
+assert(modal.carry:GetText() == "250")
+modal.carry:SetText("800")
+modal:OnKeyboard(DIK_keys.DIK_ESCAPE, ui_events.WINDOW_KEY_PRESSED)
+assert(not modal)
+key(F11, false) menu_mode(1) key(F11, true) frame()
+assert(modal.carry:GetText() == "250")
+modal.callbacks.reset() assert(not modal)
+key(F11, false) menu_mode(1) key(F11, true) frame()
+assert(modal.carry:GetText() == "1000")
+""")
+
+
+def world(carry=1000, walk=1500):
+    obj = lua.lua_newuserdata(L, 16)
+    assert obj
+    lua.lua_setfield(L, -10002, b"userdata")
+    wrapper, actor, inventory, condition = (page() for _ in range(4))
+    store(obj, wrapper)
+    store(wrapper + 0x48, actor)
+    store(actor + 0x4d8, inventory)
+    store(actor + 0x398, condition)
+    store(inventory + 0x9c, carry, C.c_float)
+    store(inventory + 0xa0, 141.55275, C.c_float)
+    store(condition + 0x168, walk, C.c_float)
+    run(f"inventory = {inventory} condition = {condition} attach(userdata)")
+    return inventory, condition
+
+
+try:
+    with TemporaryDirectory(prefix="cs-weight-limits-") as tmp:
+        prefs = Path(tmp) / "runtime_weight_limits.txt"
+        module = page()
+        with (GAME / "xrEngine.exe").open("rb") as f:
+            C.memmove(module, f.read(0x400), 0x400)
+        run(rf"""
+local ffi = require("ffi")
+ffi.cdef [[
+  typedef struct {{ unsigned char bytes[48]; }} previous_mbi;
+  size_t VirtualQuery(const void*, previous_mbi*, size_t);
+]]
+local windows = ffi.load("kernel32")
+local api = setmetatable({{
+  GetModuleHandleA = function() return ffi.cast("void*", {module}) end,
+}}, {{ __index = function(_, k) return windows[k] end }})
+real_write = function(...) return windows.WriteProcessMemory(...) end
+api.WriteProcessMemory = function(process, at, ...)
+  if tonumber(ffi.cast("uint64_t", at)) == fail_write_at then return 0 end
+  return real_write(process, at, ...)
+end
+api.MoveFileExA = function(...)
+  if fail_save then return 0 end
+  return windows.MoveFileExA(...)
+end
+package.loaded.ffi = setmetatable({{
+  load = function(name) assert(name == "kernel32") return api end,
+}}, {{ __index = ffi }})
+local function weight(at) return ffi.cast("float*", at)[0] end
+db = {{}}
+messages = {{}}
+local methods = {{
+  get_max_weight = function() return weight(inventory + 0x9c) end,
+  get_current_weight = function() return claimed_current or weight(inventory + 0xa0) end,
+  give_game_news = function(_, _, text) messages[#messages + 1] = text end,
+}}
+function printf(f, ...) last_log = string.format(f, ...) end
+function attach(ud) debug.setmetatable(ud, {{ __index = methods }}) db.actor = ud end
+function system_ini() return {{
+  r_string = function(_, s, k) assert(s == "actor" and k == "condition_sect") return "actor_condition" end,
+  r_float = function(_, s, k) assert(s == "actor_condition" and k == "max_walk_weight") return 1500 end,
+}} end
+function getFS() return {{ update_path = function(_, alias, name)
+  assert(alias == "$app_data_root$" and name == "runtime_weight_limits.txt")
+  return [[{prefs}]]
+end }} end
+function live(carry, walk)
+  assert(weight(inventory + 0x9c) == carry and weight(condition + 0x168) == walk, "unexpected native values")
+end
+function limits(carry, walk)
+  local a, b = mod.current()
+  assert(a == carry and b == walk, tostring(a) .. " / " .. tostring(b))
+  live(carry, walk)
+end
+function rejects(ok, why, text)
+  assert(not ok and why:find(text, 1, true), tostring(why))
+end
+""")
+        world()
+        load_mod()
+        run("""
+assert(mod.restore()) limits(1000, 1500)
+assert(mod.set(1000)) limits(1000, 1020)
+assert(mod.set(1)) limits(1, 21)
+assert(mod.set(10000)) limits(10000, 10020)
+assert(mod.set(250)) limits(250, 270)
+assert(mod.set(140)) limits(140, 160)
+for _, value in ipairs({0, -1, 2.5, 10001, math.huge, 0/0, "5"}) do
+  local ok, problem = mod.set(value) rejects(ok, problem, "Enter a whole carry weight")
+end
+limits(140, 160)
+""")
+        assert prefs.read_bytes() == b"140\n"
+
+        # Reopen the module as on restart, and restore again with a new actor as on a save load.
+        world()
+        load_mod()
+        run("assert(mod.restore()) limits(140, 160)")
+        world()
+        run("assert(mod.restore()) limits(140, 160)")
+
+        # Preserve an older carry setting, but ignore its separate walk limit.
+        prefs.write_bytes(b"250 900\r\n")
+        inventory, condition = world()
+        run("assert(mod.restore()) limits(250, 270) assert(mod.set(250))")
+        assert prefs.read_bytes() == b"250\n"
+        run("assert(mod.reset()) limits(1000, 1500)")
+        assert not prefs.exists()
+
+        # No writes if the second field cannot be trusted or written.
+        run("""
+claimed_current = 99
+local ok, why = mod.set(200) rejects(ok, why, "getters") live(1000, 1500)
+claimed_current = nil
+""")
+        store(condition + 0x168, 99, C.c_float)
+        run('local ok, why = mod.set(200) rejects(ok, why, "walk limit") live(1000, 99)')
+        store(condition + 0x168, 1500, C.c_float)
+        old = C.c_uint32()
+        assert k32.VirtualProtect(condition, 0x1000, 0x02, C.byref(old))
+        run('local ok, why = mod.set(200) rejects(ok, why, "not writable") limits(1000, 1500)')
+        assert k32.VirtualProtect(condition, 0x1000, 0x04, C.byref(old))
+        run(f'fail_write_at = {condition + 0x168}')
+        run('local ok, why = mod.set(200) rejects(ok, why, "new walk limit") limits(1000, 1500) fail_write_at = nil')
+        assert not prefs.exists()
+
+        # A failed settings replacement must leave both live fields and the last good values alone.
+        run("assert(mod.set(140))")
+        run('fail_save = true local ok, why = mod.set(200) '
+            'rejects(ok, why, "Could not save weight settings") limits(140, 160) fail_save = nil')
+        assert prefs.read_bytes() == b"140\n"
+        assert not prefs.with_suffix(".txt.tmp").exists()
+        store(module + 0x198, 0, C.c_uint32)
+        run('local ok, why = mod.set(200) rejects(ok, why, "Unsupported build") live(140, 160)')
+        assert prefs.read_bytes() == b"140\n"
+
+        prefs.write_bytes(b"200 invalid\n")
+        world()
+        run('local ok, why = mod.restore() rejects(ok, why, "Invalid saved weight settings") live(1000, 1500)')
+        run('assert(#messages == 1 and last_log:find("Invalid saved weight settings", 1, true))')
+        check_inventory_ui()
+finally:
+    lua.lua_close(L)
+    for address in pages:
+        assert k32.VirtualFree(address, 0, 0x8000)
+
+print("ok")
