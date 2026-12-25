@@ -11,7 +11,7 @@ const VERSION = '1.0.0'
 const NAME = 'Unload-All-Weapons'
 
 const out = path.join(__dirname, 'mods', NAME)
-const source = name => fs.readFileSync(path.join(__dirname, 'unload-all', name), 'utf8')
+const source = name => fs.readFileSync(path.join(__dirname, 'unload-all', name), 'utf8').replace(/\r\n/g, '\n')
 fs.rmSync(out, { recursive: true, force: true })
 function write (name, data) {
   const file = path.join(out, 'gamedata', name)
