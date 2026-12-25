@@ -1,0 +1,161 @@
+local F32, U32, PTR = "float[1]", "uint32_t[1]", "uint64_t[1]"
+local ffi = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+assert(ffi.sizeof("void*") == 8, "Weight Limits requires 64-bit Enhanced Edition")
+
+for _, declaration in ipairs({
+    "typedef struct { uint64_t base, allocation_base; uint32_t allocation_protect; uint16_t partition; size_t size; uint32_t state, protect, type; } ee_weight_limits_region;",
+    "size_t VirtualQuery(const void*, void*, size_t);",
+    "void* GetModuleHandleA(const char*);",
+    "void* GetCurrentProcess(void);",
+    "int ReadProcessMemory(void*, const void*, void*, size_t, size_t*);",
+    "int WriteProcessMemory(void*, void*, const void*, size_t, size_t*);",
+}) do pcall(ffi.cdef, declaration) end
+
+local win = ffi.load("kernel32")
+local process = win.GetCurrentProcess()
+local count = ffi.new("size_t[1]")
+local region = ffi.new("ee_weight_limits_region")
+local original
+
+local function address(value)
+    return tonumber(ffi.cast("uint64_t", ffi.cast("void*", value)))
+end
+
+local function pointer(value)
+    return ffi.cast("void*", value)
+end
+
+local function read(at, kind)
+    local buffer = ffi.new(kind)
+    local size = ffi.sizeof(buffer)
+    if win.ReadProcessMemory(process, pointer(at), buffer, size, count) ~= 0 and count[0] == size then
+        return tonumber(buffer[0])
+    end
+end
+
+local function write(at, value)
+    return win.WriteProcessMemory(process, pointer(at), ffi.new(F32, value), 4, count) ~= 0
+        and count[0] == 4 and read(at, F32) == value
+end
+
+local function writable(at)
+    return win.VirtualQuery(pointer(at), region, ffi.sizeof(region)) ~= 0
+        and region.state == 0x1000 and (region.protect == 4 or region.protect == 8)
+        and tonumber(region.base + region.size) - at >= 4
+end
+
+local function check_build()
+    local base = address(win.GetModuleHandleA(nil))
+    local pe = base + BUILD.pe
+    assert(base ~= 0 and read(base, "uint16_t[1]") == 0x5a4d and read(base + 0x3c, U32) == BUILD.pe
+        and read(pe, U32) == 0x4550 and read(pe + 4, "uint16_t[1]") == 0x8664
+        and read(pe + 8, U32) == BUILD.timestamp and read(pe + 0x50, U32) == BUILD.image_size
+        and read(pe + 0x58, U32) == BUILD.checksum, "Unsupported build: expected " .. BUILD.name .. " EE GOG 1.10.3+68-42")
+    return base
+end
+
+local function follow(at)
+    local value = read(at, PTR)
+    assert(value and value >= 0x10000 and value < 0x7fffffff0000 and value % 8 == 0,
+        "Could not verify the live actor or its inventory and condition")
+    return value
+end
+
+local function kg(value)
+    return type(value) == "number" and value >= 0 and value < math.huge
+end
+
+local function locate()
+    local actor = assert(db.actor, "Load a save first")
+    local base = check_build()
+    assert(type(actor) == "userdata", "Could not verify the Lua actor")
+    local object = address(actor)
+    local wrapper = follow(object + BUILD.wrapper)
+    local native = follow(wrapper + BUILD.native)
+    assert(read(native, PTR) == base + BUILD.actor_vtable, "Live object is not the supported player actor")
+    local inventory = follow(native + BUILD.inventory)
+    local condition = follow(native + BUILD.condition)
+    assert(read(condition + BUILD.condition_actor, PTR) == native, "Actor condition has a different owner")
+    local carry_at, walk_at = inventory + BUILD.carry, condition + BUILD.walk
+    local carry, walk = read(carry_at, F32), read(walk_at, F32)
+    assert(kg(carry) and kg(walk), "Could not verify both live limits")
+    if original and (original.object ~= object or original.native ~= native
+        or original.carry_at ~= carry_at or original.walk_at ~= walk_at) then
+        original = nil
+    end
+    return object, native, carry_at, walk_at, carry, walk
+end
+
+local function apply(carry_at, walk_at, before_carry, before_walk, carry, walk)
+    assert((carry == before_carry or writable(carry_at)) and (walk == before_walk or writable(walk_at)),
+        "Live weight fields are not writable")
+    local tried_carry, tried_walk
+    local ok, problem = pcall(function()
+        if carry ~= before_carry then
+            tried_carry = true
+            assert(write(carry_at, carry), "Could not verify the new carry limit")
+        end
+        if walk ~= before_walk then
+            tried_walk = true
+            assert(write(walk_at, walk), "Could not verify the new walk limit")
+        end
+    end)
+    if not ok then
+        local carry_restored = not tried_carry or read(carry_at, F32) == before_carry or write(carry_at, before_carry)
+        local walk_restored = not tried_walk or read(walk_at, F32) == before_walk or write(walk_at, before_walk)
+        error(tostring(problem) .. (carry_restored and walk_restored and "" or "; rollback failed, reload without saving"), 0)
+    end
+end
+
+local function report(operation, carry)
+    local ok, message = pcall(operation, carry)
+    if db.actor then
+        local notified, problem = pcall(function()
+            db.actor:give_game_news("Runtime Weight Limits", tostring(message), "ui_iconsTotal_grouping", 0, 10000)
+        end)
+        if not notified then error(tostring(message) .. "; notification failed: " .. tostring(problem), 0) end
+    elseif not ok then
+        error(message, 0)
+    end
+    return ok, message
+end
+
+local function describe(carry, walk)
+    return ("Base carry: %g kg; base walk: %g kg"):format(carry, walk)
+end
+
+function current()
+    return report(function()
+        local _, _, _, _, carry, walk = locate()
+        return describe(carry, walk)
+    end)
+end
+
+function set(carry)
+    return report(function()
+        assert(kg(carry) and carry >= 1 and carry <= 10000 and carry % 1 == 0,
+            "Enter a whole carry weight from 1 to 10000 kg")
+        local object, native, carry_at, walk_at, before_carry, before_walk = locate()
+        local walk = carry + 20
+        apply(carry_at, walk_at, before_carry, before_walk, carry, walk)
+        -- CoP can add or remove outfit upgrade weight while the mod is active.
+        local restore_carry = original and original.carry + (before_carry - original.last_carry) or before_carry
+        local restore_walk = original and original.walk + (before_walk - original.last_walk) or before_walk
+        original = { object = object, native = native, carry_at = carry_at, walk_at = walk_at,
+            carry = restore_carry, walk = restore_walk, last_carry = carry, last_walk = walk }
+        return describe(carry, walk)
+    end)
+end
+
+function reset()
+    return report(function()
+        local _, _, carry_at, walk_at, before_carry, before_walk = locate()
+        assert(original, "No limit change to reset for this actor")
+        local carry = tonumber(ffi.new(F32, original.carry + (before_carry - original.last_carry))[0])
+        local walk = tonumber(ffi.new(F32, original.walk + (before_walk - original.last_walk))[0])
+        assert(kg(carry) and kg(walk), "Could not verify the original limits; reload without saving")
+        apply(carry_at, walk_at, before_carry, before_walk, carry, walk)
+        original = nil
+        return describe(carry, walk)
+    end)
+end
