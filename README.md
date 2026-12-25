@@ -59,5 +59,7 @@ Checks for Last Save: `node tools/test_build.js`, and `python tools/luacheck.py 
 One Nexus page per mod, under the Enhanced Edition. Texts are in `pages/`, banners in `art/`
 (redraw with `art\banners.ps1` and `art\banners-last-save.ps1`). Test each mod in game before uploading. New versions go up through
 the "Publish to Nexus Mods" workflow in the Actions tab; the Last Save mods need their `NEXUS_FILE_ID_LAST_SAVE_*` variables first (see the workflow header).
+Runtime Weight Limits is updated manually on [Nexus Mods](https://www.nexusmods.com/stalkerclearskyenhancededition/mods/33):
+build its ZIP locally with `node build-runtime-weight-limits.js` and upload it from the mod's Files tab. The Actions runner has no copy of the game.
 
 Game files and artwork belong to GSC Game World. Banners and the Last Save code were made with AI assistance.

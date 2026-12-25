@@ -2,7 +2,7 @@ NAME
 Unload All Weapons
 
 SHORT DESCRIPTION
-One button to get the ammo out of every weapon you are not using.
+Unload the ammo out of every weapon in your inventory (except the equipped ones).
 
 CATEGORY
 Gameplay
