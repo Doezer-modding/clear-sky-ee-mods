@@ -31,4 +31,13 @@
 			<text font="graffiti22" align="c"/>
 		</cancel>
 	</form>
+	<!-- weight_limits_ui.script sets the position and size -->
+	<button x="790" y="753" width="100" height="15" stretch="1">
+		<texture>ui_inGame2_big_inventory_button_e</texture>
+		<text align="c" vert_align="c" font="letterica16" color="ui_6"/>
+	</button>
+	<button_hover x="790" y="753" width="100" height="15" stretch="1">
+		<texture>ui_inGame2_big_inventory_button_h</texture>
+		<text align="c" vert_align="c" font="letterica16" color="ui_black"/>
+	</button_hover>
 </w>

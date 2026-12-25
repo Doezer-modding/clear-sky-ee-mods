@@ -1,8 +1,11 @@
 if jit then jit.off(true, true) end
 
 local F11, LEFT, RIGHT = 0x7a, 0x01, 0x02
+-- x, y, width, height on the 1024x768 canvas, under the weight row of actor_menu_16.xml and actor_menu.xml
+local WIDE, NORMAL = { 743, 753, 84, 15 }, { 790, 753, 100, 15 }
 local mode, generation = 0, 0
-local dialog, user32, kernel32, pid
+local dialog, user32, kernel32, pid, ffi
+local button, rect = nil, WIDE
 
 local function report(message)
 	printf("Weight Limits UI: %s", tostring(message))
@@ -19,12 +22,15 @@ end
 
 local function load_windows()
 	if user32 then return end
-	local ffi = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+	ffi = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
 	for _, declaration in ipairs({
 		"short GetAsyncKeyState(int);",
 		"void* GetForegroundWindow(void);",
 		"unsigned long GetWindowThreadProcessId(void*, unsigned long*);",
 		"unsigned long GetCurrentProcessId(void);",
+		"int GetCursorPos(int*);",
+		"int ScreenToClient(void*, int*);",
+		"int GetClientRect(void*, int*);",
 	}) do pcall(ffi.cdef, declaration) end
 	kernel32, pid = ffi.load("kernel32"), ffi.new("unsigned long[1]")
 	user32 = ffi.load("user32")
@@ -33,6 +39,72 @@ end
 local function focused()
 	return user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), pid) ~= 0
 		and pid[0] == kernel32.GetCurrentProcessId()
+end
+
+-- mouse position on the 1024x768 canvas and the client aspect ratio; nil when the game is not the active window
+local function cursor()
+	if not focused() then return end
+	local window, point, client = user32.GetForegroundWindow(), ffi.new("int[2]"), ffi.new("int[4]")
+	if user32.GetCursorPos(point) == 0 or user32.ScreenToClient(window, point) == 0
+		or user32.GetClientRect(window, client) == 0 or client[2] == 0 or client[3] == 0 then return end
+	return point[0] * 1024 / client[2], point[1] * 768 / client[3], client[2] / client[3]
+end
+
+-- The inventory window belongs to the engine and takes every click, so the button is drawn in a separate window
+-- and clicks are read from Windows.
+class "runtime_weight_limits_button" (CUIScriptWnd)
+
+function runtime_weight_limits_button:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("weight_limits_ui.xml")
+	self.normal = xml:InitStatic("button", self)
+	self.hover = xml:InitStatic("button_hover", self)
+	self.normal:SetText("Set limit")
+	self.hover:SetText("Set limit")
+	self.hover:Show(false)
+	self.shown = false
+	self:place()
+end
+
+function runtime_weight_limits_button:__finalize()
+end
+
+function runtime_weight_limits_button:place()
+	for _, static in ipairs({ self.normal, self.hover }) do
+		static:SetWndPos(vector2():set(rect[1], rect[2]))
+		static:SetWndSize(vector2():set(rect[3], rect[4]))
+	end
+end
+
+local function show_button()
+	if not button then button = runtime_weight_limits_button() end
+	if not button.shown then
+		button.hover:Show(false)
+		level.add_dialog_to_render(button)
+		button.shown = true
+	end
+end
+
+local function hide_button()
+	if button and button.shown then
+		level.remove_dialog_to_render(button)
+		button.shown = false
+	end
+end
+
+-- true when the left button goes down over the button
+local function button_clicked(click)
+	local x, y, ratio = cursor()
+	if not x then return false end
+	local layout = ratio > 1024 / 768 + 0.01 and WIDE or NORMAL
+	if layout ~= rect then
+		rect = layout
+		button:place()
+	end
+	local over = x >= rect[1] and x < rect[1] + rect[3] and y >= rect[2] and y < rect[2] + rect[4]
+	button.hover:Show(over)
+	return click and over
 end
 
 class "runtime_weight_limits_dialog" (CUIScriptWnd)
@@ -110,25 +182,37 @@ end
 function menu_mode(value)
 	mode = value
 	generation = generation + 1
-	if mode ~= 1 then return end
+	if mode ~= 1 then
+		guarded(hide_button)
+		return
+	end
 	guarded(function()
 		if dialog and dialog:IsShown() then return end
 		dialog = nil
 		if main_menu.in_controller_mode() then return end
 		load_windows()
-		local token, held, launch, finished = generation, user32.GetAsyncKeyState(F11) < 0, false, false
+		local token, launch, finished, shown = generation, false, false, false
+		local held, clicked = user32.GetAsyncKeyState(F11) < 0, user32.GetAsyncKeyState(LEFT) < 0
 		level.add_call(function()
 			if token ~= generation then return true end
 			local ok, problem = pcall(function()
-				local down = user32.GetAsyncKeyState(F11) < 0
-				launch = down and not held and focused()
-					and user32.GetAsyncKeyState(LEFT) >= 0 and user32.GetAsyncKeyState(RIGHT) >= 0
-				held = down
+				-- from the next frame, so that the button is drawn over the inventory
+				if not shown then
+					shown = true
+					show_button()
+				end
+				local down, left = user32.GetAsyncKeyState(F11) < 0, user32.GetAsyncKeyState(LEFT) < 0
+				local key = down and not held and focused()
+					and not left and user32.GetAsyncKeyState(RIGHT) >= 0
+				launch = button_clicked(left and not clicked) or key
+				held, clicked = down, left
 			end)
 			if not ok then report(problem) finished = true end
 			return launch or finished
 		end, function()
-			if token == generation and launch then guarded(open) end
+			if token ~= generation then return end
+			guarded(hide_button)
+			if launch then guarded(open) end
 		end)
 	end)
 end

@@ -7,7 +7,7 @@ const { openArchive } = require('./lib/xrdb')
 const game = process.argv[2] || 'C:\\Games\\GOG Galaxy\\Games\\STALKER Clear Sky - EE'
 const source = path.join(__dirname, 'runtime-weight-limits')
 const dist = path.join(__dirname, 'dist')
-const VERSION = '0.2.0'
+const VERSION = '0.3.0'
 const zip = path.join(dist, `Runtime-Weight-Limits-${VERSION}.zip`)
 const archive = openArchive(path.join(game, 'resources', 'configs.db'))
 

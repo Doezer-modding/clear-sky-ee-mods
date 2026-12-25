@@ -8,12 +8,12 @@ CATEGORY
 Gameplay
 
 FILE
-Runtime-Weight-Limits-0.2.0.zip (version 0.2.0; Main Files)
+Runtime-Weight-Limits-0.3.0.zip (version 0.3.0; Main Files)
 
 LONG DESCRIPTION (BBCode)
 [size=5][b]Runtime Weight Limits[/b][/size]
 
-Open the inventory and press [b]F11[/b]. Enter a carry limit between 1 and 10,000 kg and select [b]Apply[/b]. The walk limit is always 20 kg higher, so a 250 kg carry limit lets you walk with up to 270 kg. Your setting carries over between saves and game restarts. Select [b]Reset[/b] to restore your original limits.
+Open the inventory and click [b]Set limit[/b] under your weight, or press [b]F11[/b]. Enter a carry limit between 1 and 10,000 kg and select [b]Apply[/b]. The walk limit is always 20 kg higher, so a 250 kg carry limit lets you walk with up to 270 kg. Your setting carries over between saves and game restarts. Select [b]Reset[/b] to restore your original limits.
 
 [size=4][b]Requirements and compatibility[/b][/size]
 Clear Sky Enhanced Edition, [b]GOG 1.10.3+68-42[/b], with keyboard and mouse. If you also use Zone Kit, Unload All Weapons, or another mod that changes the inventory or player scripts, enable [b].script merging[/b] in the [url=https://www.nexusmods.com/site/mods/2734]Clear Sky EE Vortex extension[/url]. Disable the old Weight Probe or earlier Runtime Weight Limits version if installed.
