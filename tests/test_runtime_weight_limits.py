@@ -56,7 +56,12 @@ local windows = {
   GetForegroundWindow = function() return nil end,
   GetWindowThreadProcessId = function(_, pid) pid[0] = background and 666 or 42 return 1 end,
   GetCurrentProcessId = function() return 42 end,
+  GetCursorPos = function(point) point[0], point[1] = mouse[1], mouse[2] return 1 end,
+  ScreenToClient = function() return 1 end,
+  GetClientRect = function(_, rect) rect[0], rect[1], rect[2], rect[3] = 0, 0, screen[1], screen[2] return 1 end,
 }
+mouse, screen = { 0, 0 }, { 1920, 1080 }
+rendered = {}
 ffi.load = function(name)
   assert(name == "kernel32" or name == "user32")
   return windows
@@ -81,7 +86,13 @@ level = {
     modal = wnd
   end,
   main_input_receiver = function() return busy and {} end,
+  add_dialog_to_render = function(wnd) assert(not rendered[wnd]) rendered[wnd] = true end,
+  remove_dialog_to_render = function(wnd) assert(rendered[wnd]) rendered[wnd] = nil end,
 }
+function button_shown()
+  for wnd in pairs(rendered) do return wnd end
+end
+function vector2() return { set = function(v, x, y) v.x, v.y = x, y return v end } end
 function get_hud()
   return { HideActorMenu = function() inventory_hidden = true weight_limits_ui.menu_mode(0) end }
 end
@@ -119,7 +130,9 @@ function super() end
 function Frect() return { set = function() end } end
 function CScriptXmlInit()
   local function widget()
-    return { SetText = function(self, text) self.text = text end, GetText = function(self) return self.text end }
+    return { SetText = function(self, text) self.text = text end, GetText = function(self) return self.text end,
+      Show = function(self, on) self.visible = on end,
+      SetWndPos = function(self, pos) self.pos = pos end, SetWndSize = function(self, size) self.size = size end }
   end
   return { ParseFile = function(_, file) assert(file == "weight_limits_ui.xml") end,
     InitStatic = widget, Init3tButton = widget,
@@ -177,6 +190,43 @@ assert(modal.carry:GetText() == "250")
 modal.callbacks.reset() assert(not modal)
 key(F11, false) menu_mode(1) key(F11, true) frame()
 assert(modal.carry:GetText() == "1000")
+modal.callbacks.cancel() key(F11, false)
+
+-- the button under the weight row
+local LEFT = 1
+menu_mode(1) frame()
+local wnd = button_shown()
+assert(wnd and wnd.normal.text == "Set limit")
+assert(wnd.normal.pos.x == 743 and wnd.normal.pos.y == 753 and wnd.normal.size.x == 84)
+mouse = { 700 * 1920 / 1024, 760 * 1080 / 768 } -- beside it
+key(LEFT, true) key(LEFT, false) frame()
+assert(not modal and button_shown() == wnd and not wnd.hover.visible)
+mouse = { 780 * 1920 / 1024, 760 * 1080 / 768 }
+frame() assert(wnd.hover.visible)
+background = true key(LEFT, true) key(LEFT, false) frame() assert(not modal)
+background = false
+key(LEFT, true) frame()
+assert(modal and modal.carry:GetText() == "1000" and not button_shown())
+key(LEFT, false) modal.callbacks.cancel()
+
+-- held before the inventory opens: not a click
+key(LEFT, true) menu_mode(1) frame() frame()
+assert(not modal and button_shown())
+menu_mode(0) assert(not button_shown())
+key(LEFT, false)
+
+-- 4:3 layout
+screen = { 1024, 768 }
+mouse = { 795, 760 }
+menu_mode(1) frame()
+assert(button_shown().normal.pos.x == 790 and button_shown().normal.size.x == 100)
+key(LEFT, true) frame()
+assert(modal and not button_shown())
+key(LEFT, false) modal.callbacks.cancel()
+
+-- controller mode: no button
+controller = true menu_mode(1) frame() assert(not button_shown())
+controller = false menu_mode(0)
 """)
 
 
