@@ -59,6 +59,7 @@ jobs:
           [ "$MOD" = "Camp-Names" ] && echo "mod_id=33324651249695" >> "$GITHUB_OUTPUT"
           [ "$MOD" = "Forgiving-Falls" ] && echo "mod_id=33324651249696" >> "$GITHUB_OUTPUT"
           [ "$MOD" = "Unload-All-Weapons" ] && echo "mod_id=33324651249698" >> "$GITHUB_OUTPUT"
+          [ "$MOD" = "Artifact-Loadouts" ] && echo "mod_id=33324651249699" >> "$GITHUB_OUTPUT"
           case "$MOD" in
             "Faster-Crouching"|"No-Exclusive-Upgrades"|"Faster-Bolt-Throw"|"Faster-Pistol-Draw"|"Forgiving-Falls") var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')" ;;
             "Unload-All-Weapons") script=build-unload-all.js; var=NEXUS_FILE_ID_UNLOAD_ALL_WEAPONS ;;
