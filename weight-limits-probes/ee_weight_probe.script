@@ -61,6 +61,13 @@ local function method(object, name)
     return value
 end
 
+local function value_string(value)
+    local kind = type(value)
+    if kind == "userdata" or kind == "table" then return "<" .. kind .. ">" end
+    local ok, text = pcall(tostring, value)
+    return ok and text or "<unprintable " .. kind .. ">"
+end
+
 local function read(object, label, name)
     local getter, reason = method(object, name)
     if not getter then
@@ -68,7 +75,7 @@ local function read(object, label, name)
         return
     end
     local ok, value = pcall(getter, object)
-    emit("GET " .. label .. "." .. name .. (ok and " value=" or " call-error=") .. tostring(value))
+    emit("GET " .. label .. "." .. name .. (ok and " value=" or " call-error=") .. value_string(value))
     if ok then return value, getter end
 end
 

@@ -39,7 +39,9 @@ function getFS()
         return name
     end }
 end
-local outfit = { section = function() return "probe_outfit" end }
+local outfit = newproxy(true)
+getmetatable(outfit).__index = { section = function() return "probe_outfit" end }
+getmetatable(outfit).__tostring = function() error("No such operator defined") end
 local artifact = { section = function() return "probe_artifact" end }
 db = { actor = {
     give_game_news = function(_, title, text)
@@ -67,8 +69,10 @@ run(string.rep("a", 64), 32.7)
 assert(#calls == 0 and reports[1]:find("skipped=unrecognized-build", 1, true))
 assert(reports[1]:find("current_kg=32.7 source=inventory-ui-transcribed", 1, true))
 assert(reports[1]:find("[actor_condition] max_walk_weight=60", 1, true))
+assert(reports[1]:find("GET actor.get_current_outfit value=<userdata>", 1, true))
 assert(reports[1]:find("GET outfit[probe_outfit].get_additional_inventory_weight missing", 1, true))
 assert(reports[1]:find("GET belt#1[probe_artifact].get_additional_weight missing", 1, true))
+assert(reports[1]:find("END status=complete", 1, true))
 assert(news[1][1] == "Weight probe"
     and news[1][2] == "Report saved: " .. string.lower(TARGET) .. "_ee_weight_probe.txt")
 
