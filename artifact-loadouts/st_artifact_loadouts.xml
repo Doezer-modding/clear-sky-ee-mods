@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="st_artifact_loadouts_title"><text>Artifact Loadouts</text></string>
+	<string id="st_artifact_loadouts_button"><text>L\nO\nA\nD\nO\nU\nT\nS</text></string>
+	<string id="st_artifact_loadouts_save"><text>Save</text></string>
+	<string id="st_artifact_loadouts_apply"><text>Apply</text></string>
+	<string id="st_artifact_loadouts_close"><text>Close</text></string>
+	<string id="st_artifact_loadouts_slot"><text>Slot %d</text></string>
+	<string id="st_artifact_loadouts_empty"><text>empty</text></string>
+	<string id="st_artifact_loadouts_hint"><text>Save stores the artifacts on your belt. Apply shows a preview first; click Apply again to equip.</text></string>
+	<string id="st_artifact_loadouts_saved"><text>Slot %d saved: %s</text></string>
+	<string id="st_artifact_loadouts_empty_slot"><text>Slot %d is empty. Use Save first.</text></string>
+	<string id="st_artifact_loadouts_preview"><text>Slot %d preview. Click Apply again to equip.</text></string>
+	<string id="st_artifact_loadouts_applied"><text>Slot %d applied.</text></string>
+	<string id="st_artifact_loadouts_no_change"><text>No stat changes.</text></string>
+	<string id="st_artifact_loadouts_missing"><text>Missing: %s</text></string>
+	<string id="st_artifact_loadouts_no_room"><text>No room on belt: %s</text></string>
+	<string id="st_artifact_loadouts_refused"><text>The game refused to move %s. Stopped.</text></string>
+	<string id="st_artifact_loadouts_no_outfit"><text>Wear an outfit with artifact slots first.</text></string>
+	<string id="st_artifact_loadouts_error"><text>Stopped, artifact moves disabled until the game is restarted: %s</text></string>
+	<string id="st_artifact_loadouts_stat_health"><text>Health regen</text></string>
+	<string id="st_artifact_loadouts_stat_radiation"><text>Radiation removal</text></string>
+	<string id="st_artifact_loadouts_stat_satiety"><text>Satiety</text></string>
+	<string id="st_artifact_loadouts_stat_power"><text>Stamina regen</text></string>
+	<string id="st_artifact_loadouts_stat_bleeding"><text>Bleeding heal</text></string>
+	<string id="st_artifact_loadouts_stat_weight"><text>Carry weight (kg)</text></string>
+	<string id="st_artifact_loadouts_stat_burn"><text>Burn protection</text></string>
+	<string id="st_artifact_loadouts_stat_strike"><text>Strike protection</text></string>
+	<string id="st_artifact_loadouts_stat_shock"><text>Shock protection</text></string>
+	<string id="st_artifact_loadouts_stat_wound"><text>Wound protection</text></string>
+	<string id="st_artifact_loadouts_stat_radiation_immunity"><text>Radiation protection</text></string>
+	<string id="st_artifact_loadouts_stat_telepatic"><text>Psy protection</text></string>
+	<string id="st_artifact_loadouts_stat_chemical_burn"><text>Chemical protection</text></string>
+	<string id="st_artifact_loadouts_stat_explosion"><text>Explosion protection</text></string>
+	<string id="st_artifact_loadouts_stat_fire_wound"><text>Bullet protection</text></string>
+</string_table>
