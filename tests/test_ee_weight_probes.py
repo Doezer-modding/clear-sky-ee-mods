@@ -9,14 +9,42 @@ from zipfile import ZipFile
 DIST = Path(__file__).resolve().parents[1] / "dist"
 GAMES = Path(sys.argv[1] if len(sys.argv) > 1 else r"C:\Games\GOG Galaxy\Games")
 CASES = """
-local calls, lines, value, behavior = {}, {}, 50
-function CPPLog(line) lines[#lines + 1] = line end
-local function logged(text)
-    return table.concat(lines, "\\n"):find(text, 1, true) ~= nil
+local calls, value, behavior, reports, news, fail_write = {}, 50, nil, {}, {}, false
+package.loaded.ffi = {
+    cdef = function() end,
+    cast = function(_, value) return value end,
+    new = function() return { [0] = 0 } end,
+    load = function(name)
+        assert(name == "kernel32")
+        return {
+            CreateFileA = function(path, access, share, security, disposition, flags, template)
+                assert(path == string.lower(TARGET) .. "_ee_weight_probe.txt"
+                    and access == 4 and disposition == 4)
+                return 123
+            end,
+            WriteFile = function(file, text, size, written)
+                assert(file == 123 and #text == size)
+                if fail_write then return 0 end
+                reports[#reports + 1] = text
+                written[0] = size
+                return 1
+            end,
+            CloseHandle = function(file) assert(file == 123) return 1 end,
+        }
+    end,
+}
+function getFS()
+    return { update_path = function(_, alias, name)
+        assert(alias == "$logs$")
+        return name
+    end }
 end
 local outfit = { section = function() return "probe_outfit" end }
 local artifact = { section = function() return "probe_artifact" end }
 db = { actor = {
+    give_game_news = function(_, title, text)
+        news[#news + 1] = { title, text }
+    end,
     get_current_outfit = function() return outfit end,
     iterate_belt = function(_, visit, context) visit(context, artifact) end,
     get_actor_max_weight = function() return value end,
@@ -36,29 +64,37 @@ function system_ini()
 end
 
 run(string.rep("a", 64), 32.7)
-assert(#calls == 0 and logged("skipped=unrecognized-build"))
-assert(logged("current_kg=32.7 source=inventory-ui-transcribed"))
-assert(logged("[actor_condition] max_walk_weight=60"))
-assert(logged("GET outfit[probe_outfit].get_additional_inventory_weight missing"))
-assert(logged("GET belt#1[probe_artifact].get_additional_weight missing"))
+assert(#calls == 0 and reports[1]:find("skipped=unrecognized-build", 1, true))
+assert(reports[1]:find("current_kg=32.7 source=inventory-ui-transcribed", 1, true))
+assert(reports[1]:find("[actor_condition] max_walk_weight=60", 1, true))
+assert(reports[1]:find("GET outfit[probe_outfit].get_additional_inventory_weight missing", 1, true))
+assert(reports[1]:find("GET belt#1[probe_artifact].get_additional_weight missing", 1, true))
+assert(news[1][1] == "Weight probe"
+    and news[1][2] == "Report saved: " .. string.lower(TARGET) .. "_ee_weight_probe.txt")
 
-lines = {}
+reports, news = {}, {}
 db.actor.get_current_weight = function() return 32.73 end
 run(ACTUAL_SHA256, 32.7)
 assert(#calls == 2 and calls[1] == 51 and calls[2] == 50 and value == 50)
-assert(logged("current_kg=32.73 source=lua-getter hud_kg=32.7"))
-assert(logged("after=51 final=50 round-trip=matched restore=verified"))
-assert(logged("END status=complete"))
+assert(reports[1]:find("current_kg=32.73 source=lua-getter hud_kg=32.7", 1, true))
+assert(reports[1]:find("after=51 final=50 round-trip=matched restore=verified", 1, true))
+assert(reports[1]:find("END status=complete", 1, true))
+assert(news[1][2] == "Report saved: " .. string.lower(TARGET) .. "_ee_weight_probe.txt")
 
-lines, behavior = {}, "write-error"
+reports, behavior = {}, "write-error"
 run(ACTUAL_SHA256, 32.7)
-assert(value == 50 and logged("write-error=") and logged("restore=verified"))
-assert(logged("round-trip=not-matched"))
+assert(value == 50 and reports[1]:find("write-error=", 1, true) and reports[1]:find("restore=verified", 1, true))
+assert(reports[1]:find("round-trip=not-matched", 1, true))
 
-lines, behavior = {}, "failed-restore"
+reports, behavior = {}, "failed-restore"
 run(ACTUAL_SHA256, 32.7)
-assert(logged("restore=FAILED") and logged("END status=aborted"))
-assert(not logged("GET actor.get_max_weight"))
+assert(reports[1]:find("restore=FAILED", 1, true) and reports[1]:find("END status=aborted", 1, true))
+assert(not reports[1]:find("GET actor.get_max_weight", 1, true))
+
+reports, news, fail_write = {}, {}, true
+local saved, report_error = pcall(run, ACTUAL_SHA256, 32.7)
+assert(not saved and tostring(report_error):find("could not write complete report file", 1, true))
+assert(news[1][2]:find("Report write FAILED:", 1, true))
 """
 
 
@@ -83,7 +119,8 @@ def check(label, game_name):
     assert state
     try:
         lua.luaL_openlibs(state)
-        for code in (source, (f'local ACTUAL_SHA256 = "{digest}"\n' + CASES).encode("ascii")):
+        prefix = f'local ACTUAL_SHA256 = "{digest}"\nlocal TARGET = "{label}"\n'
+        for code in (source, (prefix + CASES).encode("ascii")):
             if lua.luaL_loadbuffer(state, code, len(code), b"weight_probe") or lua.lua_pcall(state, 0, 0, 0):
                 raise AssertionError(lua.lua_tolstring(state, -1, None).decode())
     finally:

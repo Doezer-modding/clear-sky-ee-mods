@@ -15,9 +15,39 @@ local gear_pairs = {
     {"get_additional_inventory_weight2", "set_additional_inventory_weight2"},
     {"get_additional_weight", "set_additional_weight"},
 }
+local report_lines
 
 local function emit(text)
-    CPPLog(prefix .. text)
+    report_lines[#report_lines + 1] = prefix .. text
+end
+
+local function write_report()
+    local ffi = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+    for _, declaration in ipairs({
+        "void* CreateFileA(const char*, unsigned long, unsigned long, void*, unsigned long, unsigned long, void*);",
+        "int WriteFile(void*, const void*, unsigned long, unsigned long*, void*);",
+        "int CloseHandle(void*);",
+    }) do
+        pcall(ffi.cdef, declaration)
+    end
+
+    local name = TARGET:lower() .. "_ee_weight_probe.txt"
+    local path = getFS():update_path("$logs$", name)
+    local kernel32 = ffi.load("kernel32")
+    local file = kernel32.CreateFileA(path, 4, 1, nil, 4, 0x80, nil)
+    if tonumber(ffi.cast("intptr_t", file)) == -1 then
+        error("could not open report file: " .. path, 0)
+    end
+
+    local text = "== " .. TARGET .. " EE weight probe ==\r\n"
+        .. table.concat(report_lines, "\r\n") .. "\r\n\r\n"
+    local written = ffi.new("unsigned long[1]")
+    local ok = kernel32.WriteFile(file, text, #text, written, nil) ~= 0
+        and tonumber(written[0]) == #text
+    local closed = kernel32.CloseHandle(file) ~= 0
+    if not ok then error("could not write complete report file: " .. path, 0) end
+    if not closed then error("could not close report file: " .. path, 0) end
+    return path, name
 end
 
 local function number(value)
@@ -142,13 +172,28 @@ local function probe(hash, hud_kg)
 end
 
 function run(sha256, hud_kg)
-    assert(type(CPPLog) == "function", "EE weight probe requires the engine CPPLog binding")
+    report_lines = {}
     if type(sha256) ~= "string" or #sha256 ~= 64 or not sha256:match("^%x+$")
         or not number(hud_kg) or hud_kg < 0 then
         emit("ERROR usage: run(\"<xrEngine.exe SHA-256>\", <inventory UI kg>)")
-        return
+        emit("END status=aborted")
+    else
+        local ok, err = pcall(probe, sha256:upper(), hud_kg)
+        if not ok then emit("ERROR " .. tostring(err)) end
+        emit("END status=" .. (ok and "complete" or "aborted"))
     end
-    local ok, err = pcall(probe, sha256:upper(), hud_kg)
-    if not ok then emit("ERROR " .. tostring(err)) end
-    emit("END status=" .. (ok and "complete" or "aborted"))
+
+    local ok, path, name = pcall(write_report)
+    local notification = ok and ("Report saved: " .. name)
+        or ("Report write FAILED: " .. tostring(path))
+    local actor = db.actor
+    local notified, notify_error = true, nil
+    if actor then
+        notified, notify_error = pcall(function()
+            actor:give_game_news("Weight probe", notification, "ui_iconsTotal_grouping", 0, 10000)
+        end)
+    end
+    if not ok then error(tostring(path), 0) end
+    if not notified then error("report saved to " .. path .. "; notification failed: " .. tostring(notify_error), 0) end
+    return path
 end

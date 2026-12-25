@@ -3,7 +3,8 @@
 Build with `python weight-limits-probes/build.py`. This produces one script-only
 ZIP per game in `dist/`. See [SoC run instructions](soc/RUN-ME.md) and
 [CoP run instructions](cop/RUN-ME.md). The console triggers the probe directly;
-no vanilla script or input binding is replaced.
+no vanilla script or input binding is replaced. Reports append to the game's
+`$logs$` folder, and an in-game message confirms the report filename.
 
 ## Offline findings
 
