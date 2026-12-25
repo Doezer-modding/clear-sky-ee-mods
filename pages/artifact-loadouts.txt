@@ -1,0 +1,42 @@
+NAME
+Artifact Loadouts
+
+SHORT DESCRIPTION
+Three artifact loadout slots in the inventory. Save your belt, preview the stat changes, and swap artifacts in one click.
+
+CATEGORY
+Gameplay
+
+FILE
+Artifact-Loadouts-1.0.0.zip (version 1.0.0; Main Files)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Artifact Loadouts[/b][/size]
+
+Open the inventory and click the [b]LOADOUTS[/b] button to the left of the artifact slots, or press [b]F10[/b]. A panel with three loadout slots appears.
+[list]
+[*][b]Save[/b] stores the artifacts currently on your belt in that slot.
+[*][b]Apply[/b] first shows how your stats will change. Click [b]Apply[/b] again to equip the loadout.
+[*]If some artifacts of the loadout are no longer in your backpack, they are listed and the rest is equipped.
+[*]A loadout never uses more artifact slots than your suit has.
+[/list]
+Loadouts are kept in your save. A save made with the mod still loads without it.
+
+[size=4][b]Requirements and compatibility[/b][/size]
+Clear Sky Enhanced Edition, [b]GOG 1.10.3+68-42[/b], with keyboard and mouse. If you also use Zone Kit, Unload All Weapons, or another mod that changes the inventory scripts, enable [b].script merging[/b] in the [url=https://www.nexusmods.com/site/mods/2734]Clear Sky EE Vortex extension[/url].
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the ZIP, enable the mod, then deploy.
+[*]Manual: check for conflicts before extracting the ZIP into the game folder. Back up files that would be replaced. If actor_menu.script overlaps with another mod, merge it instead of overwriting.
+[/list]
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: delete gamedata\scripts\artifact_loadouts.script, and delete the modified gamedata\scripts\actor_menu.script or restore your backup of it. Also delete the other files listed in the ZIP. If you merged actor_menu.script manually, remove only this mod's line from it.
+[/list]
+
+[size=4][b]Acknowledgements[/b][/size]
+Thanks to GSC Game World for Clear Sky. Mod and banner made with AI assistance (Claude and GitHub Copilot).
+[url=https://github.com/Doezer-modding/clear-sky-ee-mods]Source repository[/url]

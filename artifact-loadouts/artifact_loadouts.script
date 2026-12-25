@@ -1,0 +1,547 @@
+-- Artifact Loadouts 0.4 for Clear Sky EE GOG 1.10.3+68-42 only. Unload All keeps its own hook.
+if jit then jit.off(true, true) end
+
+local F10, SLOTS, MAX_CELLS = 0x79, 3, 512
+local INPUT_RECEIVER, TO_BELT, TO_BAG, REFRESH, BELT_WIDTH = 0x3f4fe0, 0x4fdd50, 0x4fe810, 0x4f96c0, 0x477060
+local HUD, MENU_VTABLE, CELL_VTABLE = 0x1104878, 0xce9708, 0xd88460
+local BELT, BAG = 0x178, 0x1a0
+-- Inventory icons: ui_icon_equipment cells are 50 px (the engine multiplies inv_grid_* by 50.0).
+local GRID, ICON_SIZE, ICONS, ROW_Y, LINE_BREAK = 50, 44, 5, {62, 172, 282}, "\\n"
+local PAD, ICON_STEP = 50, 48
+-- Vertical button between the inventory window's left frame and the belt column (x, y, width, height
+-- on the 1024x768 canvas), spanning belt_list_over y 94..412. Wide (actor_menu_16.xml, +85 offset):
+-- window 334 (frame to ~343), belt 383. 4:3 (actor_menu.xml): window 299 (frame to ~310), belt 358.
+local WIDE, NORMAL = {350, 94, 28, 318}, {320, 94, 30, 318}
+local PTR = "uint8_t *"
+local SIGNATURES = {
+	[INPUT_RECEIVER] = "4883ec28488b0d8df8d000488b01ff5060488bc84883c428e9a3dbfbff",
+	[TO_BELT] = "48895c242055574155415641574883ec20488baa38020000488bf9488b8940020000450fb6e84c8bfa",
+	[TO_BAG] = "48895c24204488442418488954241055565741544155415641574883ec20488bb238020000488bf9488b894002000045",
+	[REFRESH] = "4053 4883ec20 488bd9 8b89c0000000 83e902 741e 83e901 740f 83f901 751c 488bcb e8ead90000",
+	[BELT_WIDTH] = "4883ec28 488b8990000000 4885c9 7437 e8fb9bf6ff 4885c0 742d 488bc8 e8be9af6ff 4885c0 7420 488d88a0040000 488b",
+}
+-- Stat fields used by vanilla af_params.xml; sign and magnitude match the inventory display.
+local STATS = {
+	{"health_restore_speed", "health", 1000}, {"radiation_restore_speed", "radiation", -1000},
+	{"satiety_restore_speed", "satiety", 1000}, {"power_restore_speed", "power", 1000},
+	{"bleeding_restore_speed", "bleeding", 1000}, {"additional_inventory_weight", "weight", 1},
+	{"burn_immunity", "burn", 100, true}, {"strike_immunity", "strike", 100, true},
+	{"shock_immunity", "shock", 100, true}, {"wound_immunity", "wound", 100, true},
+	{"radiation_immunity", "radiation_immunity", 100, true}, {"telepatic_immunity", "telepatic", 100, true},
+	{"chemical_burn_immunity", "chemical_burn", 100, true}, {"explosion_immunity", "explosion", 100, true},
+	{"fire_wound_immunity", "fire_wound", 100, true},
+}
+
+local ffi, user32, kernel32, process, engine
+local receiver, to_belt, to_bag, refresh, belt_width
+local session, disabled, panel, last_panel, button, rendered
+
+local function log(message)
+	printf("artifact_loadouts: %s", message)
+end
+
+local function text(id, ...)
+	local value = game.translate_string("st_artifact_loadouts_" .. id)
+	if select("#", ...) > 0 then value = string.format(value, ...) end
+	return value
+end
+
+local function read(address, offset, ctype)
+	if address == nil then return nil end
+	local value = ffi.new(ctype .. "[1]")
+	if kernel32.ReadProcessMemory(process, address + offset, value, ffi.sizeof(value), nil) == 0 then return nil end
+	return value[0]
+end
+
+local function signature(base, rva, hex)
+	local expected = hex:gsub("%s", ""):gsub("%x%x", function(byte) return string.char(tonumber(byte, 16)) end)
+	local data = ffi.new("uint8_t[?]", #expected)
+	return kernel32.ReadProcessMemory(process, base + rva, data, #expected, nil) ~= 0
+		and ffi.string(data, #expected) == expected
+end
+
+local function init()
+	ffi = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+	assert(ffi.abi("win") and ffi.abi("64bit"), "expected 64-bit Windows")
+	ffi.cdef [[
+		void* GetModuleHandleW(const wchar_t* name);
+		void* GetCurrentProcess(void);
+		int ReadProcessMemory(void* process, const void* address, void* buffer, size_t size, size_t* bytes_read);
+		unsigned long GetCurrentProcessId(void);
+		unsigned long GetWindowThreadProcessId(void* window, unsigned long* process);
+		void* GetForegroundWindow(void);
+		short GetAsyncKeyState(int key);
+		int GetCursorPos(int* point);
+		int ScreenToClient(void* window, int* point);
+		int GetClientRect(void* window, int* rect);
+	]]
+	kernel32, user32 = ffi.load("kernel32"), ffi.load("user32")
+	process = kernel32.GetCurrentProcess()
+	local base = ffi.cast(PTR, kernel32.GetModuleHandleW(nil))
+	local pe = read(base, 0x3c, "uint32_t")
+	local ok = pe and pe >= 0x40 and pe < 0x1000
+		and read(base, pe, "uint32_t") == 0x4550
+		and read(base, pe + 8, "uint32_t") == 0x6a4a42f9
+		and read(base, pe + 0x50, "uint32_t") == 0x14c8000
+		and read(base, pe + 0x58, "uint32_t") == 0x1315579
+	for rva, hex in pairs(SIGNATURES) do ok = ok and signature(base, rva, hex) end
+	assert(ok, "unsupported engine; expected Clear Sky EE GOG 1.10.3+68-42")
+	receiver = ffi.cast("void *(*)(void)", base + INPUT_RECEIVER)
+	to_belt = ffi.cast("uint8_t (*)(void *, void *, uint8_t)", base + TO_BELT)
+	to_bag = ffi.cast("uint8_t (*)(void *, void *, uint8_t)", base + TO_BAG)
+	refresh = ffi.cast("void (*)(void *)", base + REFRESH)
+	belt_width = ffi.cast("uint32_t (*)(void *)", base + BELT_WIDTH)
+	engine = base
+end
+
+local function foreground()
+	local window = user32.GetForegroundWindow()
+	local owner = ffi.new("unsigned long[1]")
+	return window ~= nil and user32.GetWindowThreadProcessId(window, owner) ~= 0
+		and owner[0] == kernel32.GetCurrentProcessId()
+end
+
+-- Offsets come from the GOG CUIActorMenu, CUIDragDropListEx and CUICellItem code (see re-belt-notes.md).
+local function inventory(menu)
+	return read(read(menu, 0x240, PTR), 0x38, PTR)
+end
+
+local function menu_ready(menu)
+	return menu ~= nil and read(engine, HUD, PTR) ~= nil and read(menu, 0, PTR) == engine + MENU_VTABLE
+		and read(menu, 0xc0, "uint32_t") == 1 and read(menu, 0xc, "uint8_t") == 1
+		and inventory(menu) ~= nil and read(menu, BELT, PTR) ~= nil and read(menu, BAG, PTR) ~= nil
+end
+
+local function context_menu_shown(menu)
+	return (read(read(menu, 0x150, PTR), 0xc, "uint8_t") or 0) ~= 0
+end
+
+local function belt()
+	local ids, sections = {}, {}
+	db.actor:iterate_belt(function(_, item)
+		ids[item:id()] = item:section()
+		sections[#sections + 1] = item:section()
+	end, db.actor)
+	return ids, sections
+end
+
+local function owned_artifact(id)
+	local object = id and level.object_by_id(id)
+	local parent = object and object:parent()
+	if object and isArtefact(object) and parent and parent:id() == db.actor:id() then return object end
+end
+
+local function each_pointer(vector, offset, callback)
+	local first, last = read(vector, offset, PTR), read(vector, offset + 8, PTR)
+	if first == nil or last == nil then return end
+	local count = tonumber(last - first) / 8
+	assert(count >= 0 and count <= MAX_CELLS and count % 1 == 0, "unexpected cell list")
+	for i = 0, count - 1 do callback(read(first, i * 8, PTR)) end
+end
+
+-- Root cells and stacked child cells of one list, each with its owned artifact.
+local function cells(menu, offset)
+	local list, found = read(menu, offset, PTR), {}
+	local function add(cell)
+		if read(cell, 0, PTR) ~= engine + CELL_VTABLE or read(cell, 0x1e8, PTR) ~= list then return end
+		local id = read(read(read(cell, 0x238, PTR), 0x130, PTR), 0x140, "uint16_t")
+		local object = owned_artifact(id)
+		if object then found[#found + 1] = {cell = cell, id = id, section = object:section()} end
+	end
+	each_pointer(read(list, 0xc8, PTR), 0x30, function(root)
+		add(root)
+		each_pointer(root, 0x1d0, add)
+	end)
+	return found
+end
+
+local function artifact_name(section)
+	local ini = system_ini()
+	for _, key in ipairs({"inv_name_short", "inv_name"}) do
+		if ini:section_exist(section) and ini:line_exist(section, key) then
+			return game.translate_string(ini:r_string(section, key))
+		end
+	end
+	return section
+end
+
+local function count_list(sections)
+	local list, index = {}, {}
+	for _, section in ipairs(sections) do
+		if index[section] then
+			list[index[section]][2] = list[index[section]][2] + 1
+		else
+			list[#list + 1] = {section, 1}
+			index[section] = #list
+		end
+	end
+	return list
+end
+
+local function describe(list)
+	local parts = {}
+	for _, entry in ipairs(list) do
+		parts[#parts + 1] = artifact_name(entry[1]) .. (entry[2] > 1 and " x" .. entry[2] or "")
+	end
+	return #parts > 0 and table.concat(parts, ", ") or text("empty")
+end
+
+-- Texture rect (left, top, right, bottom) of the inventory icon, or nil without grid values.
+function icon_rect(section)
+	local ini = system_ini()
+	if not ini:section_exist(section) then return nil end
+	local function value(key, default)
+		if ini:line_exist(section, key) then return ini:r_float(section, key) end
+		return default
+	end
+	local x, y = value("inv_grid_x"), value("inv_grid_y")
+	if not x or not y then return nil end
+	local w, h = value("inv_grid_width", 1), value("inv_grid_height", 1)
+	return x * GRID, y * GRID, (x + w) * GRID, (y + h) * GRID
+end
+
+local function stats(sections)
+	local ini, total = system_ini(), {}
+	for _, section in ipairs(sections) do
+		local hit = ini:line_exist(section, "hit_absorbation_sect") and ini:r_string(section, "hit_absorbation_sect")
+		for _, stat in ipairs(STATS) do
+			local source = section
+			if stat[4] then source = hit end
+			if source and ini:section_exist(source) and ini:line_exist(source, stat[1]) then
+				total[stat[2]] = (total[stat[2]] or 0) + ini:r_float(source, stat[1]) * stat[3]
+			end
+		end
+	end
+	return total
+end
+
+local function stat_changes(old_sections, new_sections)
+	local old, new, lines = stats(old_sections), stats(new_sections), {}
+	for _, stat in ipairs(STATS) do
+		local before, after = old[stat[2]] or 0, new[stat[2]] or 0
+		if math.abs(after - before) > 0.005 then
+			lines[#lines + 1] = string.format("%s: %+.2f -> %+.2f", text("stat_" .. stat[2]), before, after)
+		end
+	end
+	return #lines > 0 and table.concat(lines, LINE_BREAK) or text("no_change")
+end
+
+local function load_slot(slot)
+	local list = {}
+	local stored = xr_logic.pstor_retrieve(db.actor, "artifact_loadouts_" .. slot, "")
+	for section, count in string.gmatch(stored, "([^,=]+)=(%d+)") do list[#list + 1] = {section, tonumber(count)} end
+	return list
+end
+
+local function save_slot(slot, sections)
+	local list, parts = count_list(sections), {}
+	for _, entry in ipairs(list) do parts[#parts + 1] = entry[1] .. "=" .. entry[2] end
+	xr_logic.pstor_store(db.actor, "artifact_loadouts_" .. slot, table.concat(parts, ","))
+	return list
+end
+
+-- Pure planning: which belt sections leave, which bag sections join, and what cannot be equipped.
+function plan(saved, belt_sections, bag_counts, width)
+	local owned, used, result = {}, {}, {target = {}, remove = {}, add = {}, missing = {}, no_room = {}}
+	for _, section in ipairs(belt_sections) do owned[section] = (owned[section] or 0) + 1 end
+	for section, count in pairs(bag_counts) do owned[section] = (owned[section] or 0) + count end
+	for _, entry in ipairs(saved) do
+		for _ = 1, entry[2] do
+			local section = entry[1]
+			if (used[section] or 0) >= (owned[section] or 0) then
+				result.missing[#result.missing + 1] = section
+			elseif #result.target >= width then
+				result.no_room[#result.no_room + 1] = section
+			else
+				used[section] = (used[section] or 0) + 1
+				result.target[#result.target + 1] = section
+			end
+		end
+	end
+	local kept = {}
+	for _, section in ipairs(belt_sections) do
+		if (kept[section] or 0) < (used[section] or 0) then
+			kept[section] = (kept[section] or 0) + 1
+		else
+			result.remove[#result.remove + 1] = section
+		end
+	end
+	for _, section in ipairs(result.target) do
+		if (kept[section] or 0) > 0 then
+			kept[section] = kept[section] - 1
+		else
+			result.add[#result.add + 1] = section
+		end
+	end
+	return result
+end
+
+local function scan(menu)
+	local ids, sections = belt()
+	local bag = {}
+	for _, entry in ipairs(cells(menu, BAG)) do
+		if not ids[entry.id] then bag[entry.section] = (bag[entry.section] or 0) + 1 end
+	end
+	return sections, bag, belt_width(inventory(menu))
+end
+
+-- One native move, then a belt diff that must show exactly this artifact changing place.
+local function move(state, equip, section)
+	assert(session == state.session and menu_ready(state.menu), "inventory changed while applying")
+	local before = belt()
+	local pick
+	for _, entry in ipairs(cells(state.menu, equip and BAG or BELT)) do
+		if entry.section == section and (before[entry.id] == nil) == equip then pick = entry break end
+	end
+	assert(pick, "artifact cell not found: " .. section)
+	local moved = (equip and to_belt or to_bag)(state.menu, pick.cell, 0) ~= 0
+	if moved then refresh(state.menu) end
+	local after = belt()
+	for id in pairs(before) do assert(after[id] or id == pick.id, "an equipped artifact was unexpectedly removed") end
+	for id in pairs(after) do assert(before[id] or id == pick.id, "an unexpected artifact was equipped") end
+	assert((after[pick.id] ~= nil) == (equip == moved), "native action and belt state disagree")
+	return moved
+end
+
+local function apply(state, slot, execute)
+	local saved = load_slot(slot)
+	if #saved == 0 then return text("empty_slot", slot) end
+	local belt_sections, bag, width = scan(state.menu)
+	if width == 0 then return text("no_outfit") end
+	local result = plan(saved, belt_sections, bag, width)
+	local lines = {text(execute and "applied" or "preview", slot)}
+	if execute then
+		for _, step in ipairs({{false, result.remove}, {true, result.add}}) do
+			for _, section in ipairs(step[2]) do
+				if not move(state, step[1], section) then
+					log("game refused to move " .. section)
+					return text("refused", artifact_name(section))
+				end
+			end
+		end
+		local _, final = belt()
+		table.sort(final)
+		local target = {unpack(result.target)}
+		table.sort(target)
+		assert(table.concat(final, ",") == table.concat(target, ","), "belt does not match the loadout")
+		log(string.format("slot %d applied: %d removed, %d added", slot, #result.remove, #result.add))
+	else
+		lines[#lines + 1] = stat_changes(belt_sections, result.target)
+	end
+	if #result.missing > 0 then lines[#lines + 1] = text("missing", describe(count_list(result.missing))) end
+	if #result.no_room > 0 then lines[#lines + 1] = text("no_room", describe(count_list(result.no_room))) end
+	return table.concat(lines, LINE_BREAK), true
+end
+
+local function close_panel()
+	local current = panel
+	panel = nil
+	if current and current:IsShown() then current:HideDialog() end
+end
+
+class "loadout_panel" (CUIScriptWnd)
+
+function loadout_panel:__init(menu, current) super()
+	self.state = {menu = menu, session = current}
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_artifact_loadouts.xml")
+	local form = xml:InitStatic("form", self)
+	xml:InitStatic("form:caption", form)
+	self.rows = {}
+	for slot = 1, SLOTS do
+		local row = {label = xml:InitStatic("form:slot_" .. slot, form), names = xml:InitStatic("form:names_" .. slot, form),
+			icons = {}, badges = {}}
+		for k = 1, ICONS do
+			local x, y = PAD + (k - 1) * ICON_STEP, ROW_Y[slot] + 24
+			row.icons[k] = xml:InitStatic("form:icon", form)
+			row.icons[k]:SetWndPos(vector2():set(x, y))
+			row.badges[k] = xml:InitStatic("form:badge", form)
+			row.badges[k]:SetWndPos(vector2():set(x + ICON_SIZE - 26, y + ICON_SIZE - 16))
+		end
+		self.rows[slot] = row
+		self:Register(xml:Init3tButton("form:save_" .. slot, form), "save_" .. slot)
+		self:Register(xml:Init3tButton("form:apply_" .. slot, form), "apply_" .. slot)
+		self:AddCallback("save_" .. slot, ui_events.BUTTON_CLICKED, function(wnd) wnd:guarded(wnd.save, slot) end, self)
+		self:AddCallback("apply_" .. slot, ui_events.BUTTON_CLICKED, function(wnd) wnd:guarded(wnd.apply, slot) end, self)
+	end
+	self.status = xml:InitStatic("form:status", form)
+	self:Register(xml:Init3tButton("form:close", form), "close")
+	self:AddCallback("close", ui_events.BUTTON_CLICKED, function() close_panel() end, self)
+	self:refresh_rows()
+	self.status:SetText(text("hint"))
+end
+
+function loadout_panel:refresh_rows()
+	for slot = 1, SLOTS do
+		local row, list = self.rows[slot], load_slot(slot)
+		for k = 1, ICONS do
+			local entry, icon, badge = list[k], self.rows[slot].icons[k], self.rows[slot].badges[k]
+			local x1, y1, x2, y2
+			if entry then x1, y1, x2, y2 = icon_rect(entry[1]) end
+			icon:Show(x1 ~= nil)
+			badge:Show(x1 ~= nil and entry[2] > 1)
+			if x1 then
+				local scale = ICON_SIZE / math.max(x2 - x1, y2 - y1)
+				icon:InitTexture("ui\\ui_icon_equipment")
+				icon:SetOriginalRect(Frect():set(x1, y1, x2, y2))
+				icon:SetStretchTexture(true)
+				icon:SetWndSize(vector2():set((x2 - x1) * scale, (y2 - y1) * scale))
+				badge:SetText("x" .. entry[2])
+			end
+		end
+		row.label:SetText(text("slot", slot))
+		row.names:SetText(describe(list))
+	end
+end
+
+function loadout_panel:guarded(action, slot)
+	local ok, result = pcall(action, self, slot)
+	if not ok then
+		disabled = true
+		self.pending = nil
+		log("disabled: " .. tostring(result))
+		result = text("error", tostring(result))
+	end
+	self.status:SetText(result)
+end
+
+function loadout_panel:save(slot)
+	self.pending = nil
+	local _, sections = belt()
+	local list = save_slot(slot, sections)
+	self:refresh_rows()
+	log(string.format("slot %d saved: %s", slot, xr_logic.pstor_retrieve(db.actor, "artifact_loadouts_" .. slot, "")))
+	return text("saved", slot, describe(list))
+end
+
+function loadout_panel:apply(slot)
+	assert(not disabled, "artifact moves are disabled after an earlier error")
+	local execute = self.pending == slot
+	self.pending = nil
+	local message, ready = apply(self.state, slot, execute)
+	if ready and not execute then self.pending = slot end
+	return message
+end
+
+function loadout_panel:OnKeyboard(dik, action)
+	CUIScriptWnd.OnKeyboard(self, dik, action)
+	if action == ui_events.WINDOW_KEY_PRESSED and dik == DIK_keys.DIK_ESCAPE then close_panel() end
+	return true
+end
+
+local function open_panel(current)
+	if not foreground() or user32.GetAsyncKeyState(1) < 0 or user32.GetAsyncKeyState(2) < 0 then return end
+	if not db.actor or not IsGameTypeSingle() then return end
+	local menu = ffi.cast(PTR, receiver())
+	if not menu_ready(menu) then return log("open the inventory screen first") end
+	if context_menu_shown(menu) then return log("close the item context menu first") end
+	panel = loadout_panel(menu, current)
+	last_panel = panel -- keeps the closed dialog alive until the next one replaces it
+	panel:ShowDialog(true)
+end
+
+-- Draw-only window over the inventory (level.add_dialog_to_render): it gets no input, so the
+-- mouse is read from Windows and the inventory underneath stays usable.
+class "loadout_button" (CUIScriptWnd)
+
+function loadout_button:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_artifact_loadouts.xml")
+	self.normal = xml:InitStatic("button", self)
+	self.hover = xml:InitStatic("button_hover", self)
+	self.hover:Show(false)
+end
+
+function loadout_button:place(rect)
+	for _, static in ipairs({self.normal, self.hover}) do
+		static:SetWndPos(vector2():set(rect[1], rect[2]))
+		static:SetWndSize(vector2():set(rect[3], rect[4]))
+	end
+end
+
+local function show_button(visible)
+	if visible == (rendered ~= nil) then return end
+	if visible then
+		button = button or loadout_button()
+		button.rect = nil
+		level.add_dialog_to_render(button)
+		rendered = true
+	else
+		rendered = nil
+		level.remove_dialog_to_render(button)
+	end
+end
+
+-- Mouse position on the 1024x768 canvas and the window aspect ratio, nil when the game is not focused.
+local function cursor()
+	if not foreground() then return end
+	local window, point, client = user32.GetForegroundWindow(), ffi.new("int[2]"), ffi.new("int[4]")
+	if user32.GetCursorPos(point) == 0 or user32.ScreenToClient(window, point) == 0
+		or user32.GetClientRect(window, client) == 0 or client[2] == 0 or client[3] == 0 then return end
+	return point[0] * 1024 / client[2], point[1] * 768 / client[3], client[2] / client[3]
+end
+
+-- A click opens the panel only if it was pressed and released over the button while the inventory
+-- was the top window without a context menu, so drags and context-menu clicks never trigger it.
+local function poll_button(current, mouse)
+	local down = user32.GetAsyncKeyState(1) < 0
+	local was = mouse.down
+	mouse.down = down
+	local x, y, ratio = cursor()
+	local over = false
+	if x then
+		local rect = ratio > 1024 / 768 + 0.01 and WIDE or NORMAL
+		if button.rect ~= rect then
+			button.rect = rect
+			button:place(rect)
+		end
+		over = x >= rect[1] and x < rect[1] + rect[3] and y >= rect[2] and y < rect[2] + rect[4]
+	end
+	button.hover:Show(over)
+	if down and was == false then
+		local menu = ffi.cast(PTR, receiver())
+		mouse.armed = over and menu_ready(menu) and not context_menu_shown(menu)
+	elseif not down and was then
+		local armed = mouse.armed
+		mouse.armed = nil
+		if armed and over then open_panel(current) end
+	end
+end
+
+function menu_mode(mode)
+	if mode ~= 1 then
+		session = nil
+		if rendered then show_button(false) end
+		return
+	end
+	if session or disabled or not IsGameTypeSingle() or main_menu.in_controller_mode() then return end
+	local current, mouse = {}, {}
+	session = current
+	local was_down
+	level.add_call(function()
+		if session ~= current then
+			if panel and panel.state.session == current then close_panel() end
+			return true
+		end
+		local ok, reason = pcall(function()
+			if not engine then init() end
+			local down = user32.GetAsyncKeyState(F10) < 0
+			local pressed = down and was_down == false
+			was_down = down
+			if pressed then
+				if panel then close_panel() elseif not disabled then open_panel(current) end
+			end
+			show_button(panel == nil)
+			if rendered then poll_button(current, mouse) end
+			show_button(panel == nil)
+		end)
+		if not ok then
+			disabled = true
+			log("disabled: " .. tostring(reason))
+		end
+		if disabled and rendered then pcall(show_button, false) end
+		return disabled == true and panel == nil
+	end, function() end)
+end

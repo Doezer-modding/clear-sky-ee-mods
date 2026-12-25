@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<w>
+	<!-- ui_menu_options_dlg (563x459 px) borders: left 38 px plus cable to 45, right 21, title 35, bottom 21.
+	     Stretched to 520x600, content keeps 50 px from the left/right edges. -->
+	<form x="232" y="64" width="520" height="600" stretch="1">
+		<texture>ui_menu_options_dlg</texture>
+
+		<caption x="50" y="16" width="420" height="25" complex_mode="0">
+			<text font="graffiti22" r="184" g="168" b="131">st_artifact_loadouts_title</text>
+		</caption>
+
+		<!-- artifact_loadouts.script places 5 icons and count badges per slot row -->
+		<icon x="0" y="0" width="44" height="44" stretch="1"/>
+		<badge x="0" y="0" width="26" height="16" complex_mode="0">
+			<text font="letterica16" align="r" r="240" g="217" b="182"/>
+		</badge>
+
+		<slot_1 x="50" y="62" width="230" height="20" complex_mode="0">
+			<text font="letterica18" r="216" g="186" b="140"/>
+		</slot_1>
+		<save_1 x="294" y="93" width="80" height="29">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica18">st_artifact_loadouts_save</text>
+		</save_1>
+		<apply_1 x="382" y="93" width="80" height="29">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica18">st_artifact_loadouts_apply</text>
+		</apply_1>
+		<names_1 x="50" y="134" width="420" height="18" complex_mode="0">
+			<text font="letterica16" r="170" g="160" b="140"/>
+		</names_1>
+		<slot_2 x="50" y="172" width="230" height="20" complex_mode="0">
+			<text font="letterica18" r="216" g="186" b="140"/>
+		</slot_2>
+		<save_2 x="294" y="203" width="80" height="29">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica18">st_artifact_loadouts_save</text>
+		</save_2>
+		<apply_2 x="382" y="203" width="80" height="29">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica18">st_artifact_loadouts_apply</text>
+		</apply_2>
+		<names_2 x="50" y="244" width="420" height="18" complex_mode="0">
+			<text font="letterica16" r="170" g="160" b="140"/>
+		</names_2>
+		<slot_3 x="50" y="282" width="230" height="20" complex_mode="0">
+			<text font="letterica18" r="216" g="186" b="140"/>
+		</slot_3>
+		<save_3 x="294" y="313" width="80" height="29">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica18">st_artifact_loadouts_save</text>
+		</save_3>
+		<apply_3 x="382" y="313" width="80" height="29">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica18">st_artifact_loadouts_apply</text>
+		</apply_3>
+		<names_3 x="50" y="354" width="420" height="18" complex_mode="0">
+			<text font="letterica16" r="170" g="160" b="140"/>
+		</names_3>
+
+		<status x="50" y="385" width="420" height="140" complex_mode="1">
+			<text font="letterica16" r="240" g="217" b="182"/>
+		</status>
+
+		<close x="370" y="535" width="100" height="29">
+			<texture>ui_button_ordinary</texture>
+			<text font="letterica18">st_artifact_loadouts_close</text>
+		</close>
+	</form>
+
+	<!-- inventory button; artifact_loadouts.script sets the position and size -->
+	<button x="320" y="94" width="30" height="318" stretch="1" complex_mode="1">
+		<texture>ui_inGame2_big_inventory_button_e</texture>
+		<text align="c" vert_align="c" font="letterica16" color="ui_6">st_artifact_loadouts_button</text>
+	</button>
+	<button_hover x="320" y="94" width="30" height="318" stretch="1" complex_mode="1">
+		<texture>ui_inGame2_big_inventory_button_h</texture>
+		<text align="c" vert_align="c" font="letterica16" color="ui_black">st_artifact_loadouts_button</text>
+	</button_hover>
+</w>
