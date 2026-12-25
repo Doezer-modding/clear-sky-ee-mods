@@ -1,0 +1,36 @@
+NAME
+Runtime Weight Limits
+
+SHORT DESCRIPTION
+Set your carry limit from the inventory. Keep walking with up to 20 kg extra.
+
+CATEGORY
+Gameplay
+
+FILE
+Runtime-Weight-Limits-0.2.0.zip (version 0.2.0; Main Files)
+
+LONG DESCRIPTION (BBCode)
+[size=5][b]Runtime Weight Limits[/b][/size]
+
+Open the inventory and press [b]F11[/b]. Enter a carry limit between 1 and 10,000 kg and select [b]Apply[/b]. The walk limit is always 20 kg higher, so a 250 kg carry limit lets you walk with up to 270 kg. Your setting carries over between saves and game restarts. Select [b]Reset[/b] to restore your original limits.
+
+[size=4][b]Requirements and compatibility[/b][/size]
+Clear Sky Enhanced Edition, [b]GOG 1.10.3+68-42[/b], with keyboard and mouse. If you also use Zone Kit, Unload All Weapons, or another mod that changes the inventory or player scripts, enable [b].script merging[/b] in the [url=https://www.nexusmods.com/site/mods/2734]Clear Sky EE Vortex extension[/url]. Disable the old Weight Probe or earlier Runtime Weight Limits version if installed.
+
+[size=4][b]Install[/b][/size]
+[list]
+[*]Vortex: install the ZIP, enable the mod, then deploy.
+[*]Manual: check for conflicts before extracting the ZIP into the game folder. Back up files that would be replaced. If the scripts overlap with another mod, merge them instead of overwriting.
+[/list]
+
+[size=4][b]Uninstall[/b][/size]
+[list]
+[*]Vortex: disable or remove the mod, then deploy.
+[*]Manual: remove the files listed in the ZIP and restore any files you backed up. If you merged scripts manually, remove only this mod's changes.
+[/list]
+Load a save after uninstalling. To forget the preference before a future install, delete runtime_weight_limits.txt from the game's user data folder.
+
+[size=4][b]Acknowledgements[/b][/size]
+Thanks to GSC Game World for Clear Sky. Mod and banner made with AI assistance (Claude and GitHub Copilot).
+[url=https://github.com/Doezer-modding/clear-sky-ee-mods]Source repository[/url]

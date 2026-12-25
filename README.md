@@ -10,6 +10,8 @@
 - **Unload All Weapons**: an inventory button (and the U key) that unloads every weapon you have not equipped. Built by `node build-unload-all.js`; check: `python -I tests/test_unload_all.py`.
 - **Forgiving Falls**: makes smaller drops safer and medium falls less punishing. It replaces `actor.ltx`; enable the Clear Sky EE extension's optional `.ltx` merging to combine it with Faster Crouching or other mods that change different settings in that file.
 
+- **Runtime Weight Limits**: F11 in the inventory sets a carry limit, with a 20 kg walking allowance. Clear Sky EE GOG 1.10.3+68-42 only. Build locally with `node build-runtime-weight-limits.js ["path to the game folder"]`; check with `python -I tests/test_runtime_weight_limits.py`. The build reads the base scripts from your game; the generated ZIP is not checked in.
+
 ## Last Save Main Menu (Clear Sky, Shadow of Chornobyl, Call of Prypiat EE)
 
 One mod per game, plus two variants for players of a menu-layout mod.

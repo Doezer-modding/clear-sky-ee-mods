@@ -1,0 +1,134 @@
+if jit then jit.off(true, true) end
+
+local F11, LEFT, RIGHT = 0x7a, 0x01, 0x02
+local mode, generation = 0, 0
+local dialog, user32, kernel32, pid
+
+local function report(message)
+	printf("Weight Limits UI: %s", tostring(message))
+	local notified, why = pcall(function()
+		db.actor:give_game_news("Weight Limits", tostring(message), "ui_iconsTotal_grouping", 0, 10000)
+	end)
+	if not notified then printf("Weight Limits UI notification: %s", tostring(why)) end
+end
+
+local function guarded(action)
+	local ok, reason = pcall(action)
+	if not ok then report(reason) end
+end
+
+local function load_windows()
+	if user32 then return end
+	local ffi = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+	for _, declaration in ipairs({
+		"short GetAsyncKeyState(int);",
+		"void* GetForegroundWindow(void);",
+		"unsigned long GetWindowThreadProcessId(void*, unsigned long*);",
+		"unsigned long GetCurrentProcessId(void);",
+	}) do pcall(ffi.cdef, declaration) end
+	kernel32, pid = ffi.load("kernel32"), ffi.new("unsigned long[1]")
+	user32 = ffi.load("user32")
+end
+
+local function focused()
+	return user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), pid) ~= 0
+		and pid[0] == kernel32.GetCurrentProcessId()
+end
+
+class "runtime_weight_limits_dialog" (CUIScriptWnd)
+
+function runtime_weight_limits_dialog:__init(carry) super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("weight_limits_ui.xml")
+	local form = xml:InitStatic("form", self)
+	xml:InitStatic("form:title", form):SetText("Weight limits")
+	xml:InitStatic("form:carry_label", form):SetText("Carry (kg)")
+	xml:InitStatic("form:walk_hint", form):SetText("Walk limit on Apply: carry + 20 kg")
+	self.message = xml:InitStatic("form:message", form)
+	self.carry = xml:InitEditBox("form:carry", form)
+	self.carry:SetText(tostring(carry))
+	for _, button in ipairs({
+		{ "apply", "Apply", self.apply },
+		{ "reset", "Reset", self.reset },
+		{ "cancel", "Cancel", self.close },
+	}) do
+		local widget = xml:Init3tButton("form:" .. button[1], form)
+		widget:SetText(button[2])
+		self:Register(widget, button[1])
+		self:AddCallback(button[1], ui_events.BUTTON_CLICKED, button[3], self)
+	end
+end
+
+function runtime_weight_limits_dialog:close()
+	if self:IsShown() then self:GetHolder():start_stop_menu(self, true) end
+	dialog = nil
+end
+
+function runtime_weight_limits_dialog:OnKeyboard(key, action)
+	if key == DIK_keys.DIK_ESCAPE and action == ui_events.WINDOW_KEY_PRESSED then
+		self:close()
+	else
+		CUIScriptWnd.OnKeyboard(self, key, action)
+	end
+	return true
+end
+
+function runtime_weight_limits_dialog:apply()
+	local ok, reason = runtime_weight_limits.set(tonumber(self.carry:GetText()))
+	if ok then self:close() else self.message:SetText(tostring(reason)) end
+end
+
+function runtime_weight_limits_dialog:reset()
+	local ok, reason = runtime_weight_limits.reset()
+	if ok then self:close() else self.message:SetText(tostring(reason)) end
+end
+
+local function open()
+	local carry, problem = runtime_weight_limits.current()
+	if not carry then report(problem) return end
+	local next_dialog = runtime_weight_limits_dialog(carry)
+	local deadline = time_global() + 1000
+	get_hud():HideActorMenu()
+	local function ready()
+		return mode == 0 and not level.main_input_receiver()
+	end
+	level.add_call(function()
+		return ready() or mode > 1 or time_global() >= deadline
+	end, function()
+		guarded(function()
+			if ready() then
+				level.start_stop_menu(next_dialog, true)
+				dialog = next_dialog
+			elseif mode <= 1 then
+				report("Could not open weight settings while another menu is active")
+			end
+		end)
+	end)
+end
+
+function menu_mode(value)
+	mode = value
+	generation = generation + 1
+	if mode ~= 1 then return end
+	guarded(function()
+		if dialog and dialog:IsShown() then return end
+		dialog = nil
+		if main_menu.in_controller_mode() then return end
+		load_windows()
+		local token, held, launch, finished = generation, user32.GetAsyncKeyState(F11) < 0, false, false
+		level.add_call(function()
+			if token ~= generation then return true end
+			local ok, problem = pcall(function()
+				local down = user32.GetAsyncKeyState(F11) < 0
+				launch = down and not held and focused()
+					and user32.GetAsyncKeyState(LEFT) >= 0 and user32.GetAsyncKeyState(RIGHT) >= 0
+				held = down
+			end)
+			if not ok then report(problem) finished = true end
+			return launch or finished
+		end, function()
+			if token == generation and launch then guarded(open) end
+		end)
+	end)
+end
