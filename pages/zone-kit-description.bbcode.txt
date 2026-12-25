@@ -115,6 +115,7 @@ I created the patch for Centered UI but if other mods change the main menu, they
 [*]Faster Crouching: crouch speed 0.30 to 0.60 (small gameplay change; safe mid-game). Inclusion of my other mod [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/24]Faster Crouching[/url].
 [*]Faster Pistol Draw: switch from your main weapon to your pistol three times faster (safe mid-game). Inclusion of my other mod [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/29]Faster Pistol Draw[/url].
 [*]Faster Bolt Throw: the bolt is thrown four times faster (safe mid-game). Inclusion of my other mod [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/28]Faster Bolt Throw[/url].
+[*]Forgiving Falls: take less fall damage from small and medium drops; big falls stay dangerous (small gameplay change; safe mid-game). Inclusion of my other mod Forgiving Falls.
 [*]Unload All Weapons: an inventory button and the U key unload every weapon you have not equipped (safe mid-game; clashes with mods that change actor_menu.script)
 [*]Teleport: press F7 for a map of the area with its camps named, and click to move there (10 seconds of protection), or travel to another area you have visited (safe mid-game; clashes with mods that change level_weathers.script)
 [*]Camp names on the PDA map: a marker for every named camp, with the name on hover (safe mid-game; clashes with mods that change smart_terrain.script)
