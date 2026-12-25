@@ -30,8 +30,10 @@ The button is greyed out when there is nothing to unload. It is translated into 
 [/list]
 
 [size=4][b]Compatibility[/b][/size]
-The mod replaces gamedata\scripts\actor_menu.script (the game's own script plus one line), so it conflicts with other mods that change that file.
+If you enabled Unload All Weapons in Doezer's CS Zone Kit, you do not need this standalone version.
+
+If another mod also changes gamedata\scripts\actor_menu.script, enable [b].script merging[/b] in the [url=https://www.nexusmods.com/site/mods/2734]Clear Sky EE Vortex extension[/url]. Without a merge, only one mod's copy of the script can load.
 
 [size=4][b]Acknowledgements[/b][/size]
-GSC Game World for the game and its artwork. Mod and banner made with AI assistance (Claude).
+GSC Game World for the game. Mod made with AI assistance (Claude); banner generated with AI.
 Source: https://github.com/Doezer-modding/clear-sky-ee-mods
