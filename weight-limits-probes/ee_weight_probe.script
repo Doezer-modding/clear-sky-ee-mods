@@ -1,0 +1,154 @@
+local prefix = "[ee-weight-probe " .. TARGET .. "] "
+local actor_pairs = {
+    {"get_actor_max_weight", "set_actor_max_weight"},
+    {"get_max_weight", "set_max_weight"},
+    {"get_base_max_weight", "set_base_max_weight"},
+    {"get_inventory_max_weight", "set_inventory_max_weight"},
+    {"get_max_walk_weight", "set_max_walk_weight"},
+    {"get_actor_max_walk_weight", "set_actor_max_walk_weight"},
+}
+local inventory_pairs = {
+    {"get_max_weight", "set_max_weight"},
+}
+local gear_pairs = {
+    {"get_additional_inventory_weight", "set_additional_inventory_weight"},
+    {"get_additional_inventory_weight2", "set_additional_inventory_weight2"},
+    {"get_additional_weight", "set_additional_weight"},
+}
+
+local function emit(text)
+    CPPLog(prefix .. text)
+end
+
+local function number(value)
+    return type(value) == "number" and value > -math.huge and value < math.huge
+end
+
+local function method(object, name)
+    local ok, value = pcall(function() return object[name] end)
+    if not ok then return nil, "lookup-error: " .. tostring(value) end
+    if type(value) ~= "function" then return nil, value == nil and "missing" or "not-callable" end
+    return value
+end
+
+local function read(object, label, name)
+    local getter, reason = method(object, name)
+    if not getter then
+        emit("GET " .. label .. "." .. name .. " " .. reason)
+        return
+    end
+    local ok, value = pcall(getter, object)
+    emit("GET " .. label .. "." .. name .. (ok and " value=" or " call-error=") .. tostring(value))
+    if ok then return value, getter end
+end
+
+local function pairs_for(object, label, candidates, allow_writes)
+    for _, pair in ipairs(candidates) do
+        local original, getter = read(object, label, pair[1])
+        local setter, reason = method(object, pair[2])
+        local name = "SET " .. label .. "." .. pair[2]
+        if not setter then
+            emit(name .. " skipped=" .. reason)
+        elseif not allow_writes then
+            emit(name .. " skipped=unrecognized-build")
+        elseif not getter or not number(original) or math.abs(original) > 10000 then
+            emit(name .. " skipped=no-safe-numeric-baseline")
+        else
+            local requested = original + 1
+            emit(name .. " begin before=" .. original .. " requested=" .. requested)
+            local wrote, write_error = pcall(setter, object, requested)
+            local sampled, after = pcall(getter, object)
+            -- A setter can change the value before raising an error.
+            local restored, restore_error = pcall(setter, object, original)
+            local checked, final = pcall(getter, object)
+            if not wrote then emit(name .. " write-error=" .. tostring(write_error)) end
+            if not restored then emit(name .. " restore-error=" .. tostring(restore_error)) end
+            local changed = wrote and sampled and number(after) and math.abs(after - requested) < 0.0001
+            local verified = restored and checked and final == original
+            emit(name .. " after=" .. tostring(after) .. " final=" .. tostring(final)
+                .. " round-trip=" .. (changed and "matched" or "not-matched")
+                .. " restore=" .. (verified and "verified" or "FAILED"))
+            if not verified then error("restore not verified; quit without saving", 0) end
+        end
+    end
+end
+
+local function config(section, key, is_string)
+    local ini = system_ini()
+    local value
+    if ini:section_exist(section) and ini:line_exist(section, key) then
+        if is_string then value = ini:r_string(section, key)
+        else value = ini:r_float(section, key) end
+    end
+    emit("CONFIG [" .. section .. "] " .. key .. "=" .. (value == nil and "missing" or tostring(value)))
+    return value
+end
+
+local function gear(item, label, allow_writes)
+    local section = item:section()
+    label = label .. "[" .. section .. "]"
+    config(section, "additional_inventory_weight")
+    config(section, "additional_inventory_weight2")
+    config(section, "additional_weight")
+    pairs_for(item, label, gear_pairs, allow_writes)
+end
+
+local function probe(hash, hud_kg)
+    local allow_writes = hash == EXPECTED_SHA256
+    emit("BEGIN engine-sha256=" .. hash .. " source=launcher-input expected=" .. EXPECTED_SHA256
+        .. " match=" .. tostring(allow_writes) .. " analyzed-file-version=1.10.3+68-42")
+    local actor = db.actor
+    if not actor then error("load a save before running the probe", 0) end
+
+    local current = read(actor, "actor", "get_current_weight")
+    local alternate = read(actor, "actor", "get_inventory_weight")
+    if not number(current) then current = alternate end
+    local inventory = read(actor, "actor", "get_inventory")
+    local has_inventory = type(inventory) == "userdata" or type(inventory) == "table"
+    if has_inventory then
+        local total = read(inventory, "inventory", "get_current_weight")
+        if not number(current) then current = total end
+    end
+    if number(current) then
+        emit("INVENTORY current_kg=" .. current .. " source=lua-getter hud_kg=" .. hud_kg)
+    else
+        emit("INVENTORY current_kg=" .. hud_kg .. " source=inventory-ui-transcribed")
+    end
+
+    config("inventory", "max_weight")
+    config("actor", "inv_max_weight")
+    local condition = config("actor", "condition_sect", true)
+    config(condition or "actor_condition", "max_walk_weight")
+    if condition ~= "actor" then config("actor", "max_walk_weight") end
+
+    pairs_for(actor, "actor", actor_pairs, allow_writes)
+    if has_inventory then
+        pairs_for(inventory, "inventory", inventory_pairs, allow_writes)
+    else
+        emit("INVENTORY max-weight methods skipped=no-inventory-object")
+    end
+
+    local outfit = read(actor, "actor", "get_current_outfit")
+    if outfit then gear(outfit, "outfit", allow_writes) end
+    local iterate, reason = method(actor, "iterate_belt")
+    if not iterate then
+        emit("BELT skipped=" .. reason)
+    else
+        local items = {}
+        iterate(actor, function(_, item) items[#items + 1] = item end, actor)
+        emit("BELT items=" .. #items)
+        for i, item in ipairs(items) do gear(item, "belt#" .. i, allow_writes) end
+    end
+end
+
+function run(sha256, hud_kg)
+    assert(type(CPPLog) == "function", "EE weight probe requires the engine CPPLog binding")
+    if type(sha256) ~= "string" or #sha256 ~= 64 or not sha256:match("^%x+$")
+        or not number(hud_kg) or hud_kg < 0 then
+        emit("ERROR usage: run(\"<xrEngine.exe SHA-256>\", <inventory UI kg>)")
+        return
+    end
+    local ok, err = pcall(probe, sha256:upper(), hud_kg)
+    if not ok then emit("ERROR " .. tostring(err)) end
+    emit("END status=" .. (ok and "complete" or "aborted"))
+end
