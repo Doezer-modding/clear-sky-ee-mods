@@ -7,7 +7,7 @@ const path = require('path')
 const { openArchive } = require('./lib/xrdb')
 
 const GAME = process.argv[2] || 'C:/Games/GOG Galaxy/Games/STALKER Clear Sky - EE'
-const VERSION = '1.1.0'
+const VERSION = '1.1.1'
 const NAME = 'Teleport'
 
 const out = path.join(__dirname, 'mods', NAME)

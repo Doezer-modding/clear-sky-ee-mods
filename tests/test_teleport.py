@@ -1,6 +1,11 @@
 """Runs mods/Teleport in the game's own Lua, with stand-ins for the game and the mouse.
 python -I tests/test_teleport.py ["path to the game folder"]"""
-import ctypes as C, pathlib, sys
+import ctypes as C, os, pathlib, sys, threading
+
+# a hang (e.g. a loop that never ends) fails instead of waiting forever
+watchdog = threading.Timer(60, lambda: (print('timed out: the script never returned', flush=True), os._exit(1)))
+watchdog.daemon = True
+watchdog.start()
 
 GAME = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'C:/Games/GOG Galaxy/Games/STALKER Clear Sky - EE')
 MOD = pathlib.Path(__file__).parent.parent / 'mods/Teleport/gamedata/scripts'
@@ -92,6 +97,25 @@ frame()
 press(F7) eq(statics.camp.shown, true, "camp named") assert(dialog, "F7 opens")
 eq(dialog.names[1].text, "st_a", "first camp") eq(dialog.names[2].text, "st_b", "second camp") eq(#dialog.names, 2, "only camps that exist")
 assert(dialog.names[2].pos[2] - dialog.names[1].pos[2] >= 12, "names do not overlap")
+press(F7)
+-- many camps on one spot: pushing names down must end even when rounding makes a gap of 12 look like 11.99
+local stack, positions = {}, {}
+for c = 0, 6 do for i = 1, 40 do
+  local name = "esc_s" .. c .. "_" .. i
+  stack[name], positions[name] = "st", { position = { x = -335 + (c + 0.5) * 750 / 7, z = 870 - (c + 1) * 0.0137 * 1500 - i * 1e-3 } }
+end end
+local camps, board = smart_names.smart_names_table.escape, sim_board.get_sim_board
+smart_names.smart_names_table.escape = stack
+sim_board.get_sim_board = function() return { smarts_by_names = positions } end
+press(F7) assert(dialog, "F7 opens with stacked camps")
+for i = 2, #dialog.names do
+  for j = 1, i - 1 do
+    local a, b = dialog.names[i].pos, dialog.names[j].pos
+    assert(math.abs(a[1] - b[1]) >= 100 or math.abs(a[2] - b[2]) > 11, "stacked names do not overlap")
+  end
+end
+press(F7) smart_names.smart_names_table.escape, sim_board.get_sim_board = camps, board
+press(F7)
 assert(dialog, "F7 opens") eq(statics.map.texture, "map\\map_escape", "picture")
 press(F7) eq(dialog, nil, "F7 closes")
 press(F7) press(RIGHT) eq(dialog, nil, "right click closes")

@@ -159,7 +159,8 @@ local function camps(map, x, y, w, h)
 		while moved do
 			moved = false
 			for j = 1, i - 1 do
-				if math.abs(list[j][1] - camp[1]) < 100 and math.abs(list[j][2] - camp[2]) < 12 then
+				-- 11.99, not 12: rounding can make a name already 12 below another look 11.999 away, forever
+				if math.abs(list[j][1] - camp[1]) < 100 and camp[2] > list[j][2] - 12 and camp[2] < list[j][2] + 11.99 then
 					camp[2], moved = list[j][2] + 12, true
 				end
 			end
