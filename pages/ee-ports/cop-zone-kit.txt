@@ -1,0 +1,52 @@
+NAME
+Doezer's CoP Zone Kit
+
+GAME
+S.T.A.L.K.E.R.: Call of Prypiat - Enhanced Edition
+
+CATEGORY
+Miscellaneous
+
+SHORT DESCRIPTION
+Optional tweaks for Call of Prypiat EE
+
+MAIN FILE
+Zone Kit - Call of Prypiat EE-0.4.0.zip (0.4.0)
+
+LONG DESCRIPTION (BBCode)
+[size=4][b]Description[/b][/size]
+A small set of optional tweaks for Call of Prypiat EE, ported from my [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/27]CS Zone Kit[/url] and rebuilt from Call of Prypiat's own files. Pick what you want in the installer; nothing is ticked by default.
+
+[list]
+[*][b]No Intro Videos[/b]: skips the GSC logo video at startup. The story intro still plays when you start a new game.
+[*][b]No Weapon Sway When Strafing[/b]: the camera no longer rolls when you move sideways.
+[*][b]Box Loot Fix[/b]: PKM ammo can drop from ordinary boxes (not NATO ones), and science boxes stop giving army medkits.
+[*][b]Only Allies on Map[/b]: neutral squads are no longer marked on the PDA map. Friendly squads, traders, technicians and quest markers still are. The game already hides enemies and mutants. Makes the game harder.
+[*][b]Weapons Stay in Inventory on Death[/b]: dead characters keep their pistol and rifle in their inventory instead of dropping them on the ground. Not 100% reliable, and other stalkers can still loot the body.
+[*][b]Easier Stealth[/b]: characters are slower to spot you, see less far and through less cover, more so in the dark, and hear your footsteps less. Helps with sneaking quests such as the mercenary camp in Zaton. Changes difficulty.
+[/list]
+All six are safe to add or remove mid-game.
+
+[size=4][b]Installation[/b][/size]
+[list]
+[*]With Vortex: click "Mod Manager Download" or download manually and install, then pick your options in the installer and deploy.
+[*]Manually: use a mod manager that supports FOMOD installers, or copy the gamedata folder of each option you want from the archive's "options" folder into the game folder. Back up any files it replaces.
+[/list]
+
+[size=4][b]Uninstallation[/b][/size]
+[list]
+[*]With Vortex: remove the mod and deploy.
+[*]Manually: delete the files the mod added to gamedata and restore any files you backed up.
+[/list]
+
+[size=4][b]Compatibility[/b][/size]
+Each option replaces one game file: game_tutorials.xml (No Intro Videos), the two strafe animations (No Weapon Sway), ph_box_items_by_communities.ltx (Box Loot Fix), sim_squad_scripted.script (Only Allies on Map), death_manager.script (Weapons Stay in Inventory on Death) and m_stalker.ltx (Easier Stealth). Mods that change the same file will conflict; let the one you prefer win in Vortex. No conflict with my other Call of Prypiat EE mods.
+
+[size=4][b]Test my other mods[/b][/size]
+[list]
+[*][url=https://www.nexusmods.com/stalkercallofprypiatenhancededition/mods/31]Last Save Main Menu[/url]
+[*][url=https://www.nexusmods.com/site/mods/2798]S.T.A.L.K.E.R. Call of Prypiat - Enhanced Edition Vortex Extension[/url], with conflict management
+[/list]
+
+[size=4][b]Credits[/b][/size]
+The ideas come from the Sky Reclamation Project (SRP) by Decane and its contributors, through my CS Zone Kit; this is a separate implementation for Call of Prypiat EE, so report problems here. Thanks to GSC Game World. Mod made with AI assistance.
