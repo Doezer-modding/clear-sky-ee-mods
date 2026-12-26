@@ -4,9 +4,11 @@ name: Publish to Nexus Mods
 # build-unload-all.js (Unload All), build-artifact-loadouts.js (Artifact Loadouts) or build-last-save.js (Last Save mods),
 # run that script, commit mods/.
 # Fix Pack: bump VERSION in fix-pack/build_fomod.py, run it, commit fix-pack/Clear Sky EE Fix Pack.zip.
+# CoP Zone Kit: bump VERSION in build-zone-kit.js, run it, copy dist/Zone Kit - Call of Prypiat EE-<version>.zip
+#   to zone-kit-ee/Zone Kit - Call of Prypiat EE.zip and commit it.
 #   secret    NEXUSMODS_API_KEY              organization secret
 #   variables NEXUS_FILE_ID_FASTER_CROUCHING, NEXUS_FILE_ID_NO_EXCLUSIVE_UPGRADES, NEXUS_FILE_ID_FASTER_BOLT_THROW, NEXUS_FILE_ID_FASTER_PISTOL_DRAW, NEXUS_FILE_ID_UNLOAD_ALL_WEAPONS, NEXUS_FILE_ID_ARTIFACT_LOADOUTS, NEXUS_FILE_ID_TELEPORT, NEXUS_FILE_ID_CAMP_NAMES, NEXUS_FILE_ID_LAST_SAVE_{CS,CS_CENTERED_UI,SOC,COP,COP_UNOFFICIAL},
-#             NEXUS_FILE_ID_FIX_PACK, NEXUS_FILE_ID_FORGIVING_FALLS
+#             NEXUS_FILE_ID_FIX_PACK, NEXUS_FILE_ID_FORGIVING_FALLS, NEXUS_FILE_ID_COP_ZONE_KIT
 #             the File ID under "Advanced" on each mod's Files tab
 
 on:
@@ -31,6 +33,7 @@ on:
           - Last Save Main Menu (Call of Prypiat EE)
           - Last Save Main Menu (Call of Prypiat EE) - Unofficial Patch version
           - Doezer's CS Zone Kit
+          - Doezer's CoP Zone Kit
       changelog:
         description: Changelog for this version (optional; only used for mods with a known mod ID)
         type: string
@@ -76,6 +79,12 @@ jobs:
               test -n "$version" || { echo "::error::No VERSION in fix-pack/build_fomod.py"; exit 1; }
               src="fix-pack/Clear Sky EE Fix Pack.zip"; var=NEXUS_FILE_ID_FIX_PACK; echo "mod_id=33324651249691" >> "$GITHUB_OUTPUT"
               zip="$(echo "$MOD-$version" | tr ' ' '-' | tr -d "'").zip"; cp "$src" "$zip"
+              { echo "zip=$zip"; echo "version=$version"; echo "var=$var"; } >> "$GITHUB_OUTPUT"; exit 0 ;;
+            "Doezer's CoP Zone Kit")
+              version=$(sed -n "s/^const VERSION = '\(.*\)'.*/\1/p" build-zone-kit.js)
+              test -n "$version" || { echo "::error::No VERSION in build-zone-kit.js"; exit 1; }
+              var=NEXUS_FILE_ID_COP_ZONE_KIT; echo "mod_id=33328946216999" >> "$GITHUB_OUTPUT"
+              zip="$(echo "$MOD-$version" | tr ' ' '-' | tr -d "'").zip"; cp "zone-kit-ee/Zone Kit - Call of Prypiat EE.zip" "$zip"
               { echo "zip=$zip"; echo "version=$version"; echo "var=$var"; } >> "$GITHUB_OUTPUT"; exit 0 ;;
             *) echo "::error::Unknown mod"; exit 1 ;;
           esac
