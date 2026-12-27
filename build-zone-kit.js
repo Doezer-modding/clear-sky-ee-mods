@@ -17,7 +17,7 @@ const GAME = args[2] || path.join('C:\\Games\\GOG Galaxy\\Games',
   `STALKER ${game === 'soc' ? 'Shadow of Chornobyl' : 'Call of Prypiat'} - EE`)
 // VERSION is the CoP kit version (publish-nexus.yml reads this line); SoC has its own.
 const VERSION = '0.4.0'
-const SOC_VERSION = '0.7.2'
+const SOC_VERSION = '0.7.3'
 const TARGETS = {
   soc: { label: 'Shadow of Chornobyl EE', intro: 'gamedata/config/ui/ui_movies.xml', version: SOC_VERSION },
   cop: {
@@ -486,22 +486,24 @@ const STEALTH = {
 
 // Detection grows with light ^ luminocity_factor and light is at most 1, so a high factor leaves daylight
 // dangerous while making shadows nearly safe. Only calm NPCs get it: NPCs fire only at enemies they see,
-// so the same factor on alerted NPCs left them aiming at you in the dark without ever shooting.
+// and any reduced alerted vision (even factor 1.5) left them aiming at you in dark rooms without shooting,
+// so alerted vision stays vanilla.
 function strongStealth (base) {
   const changes = JSON.parse(JSON.stringify(base))
   changes.stalker_vision_free.luminocity_factor[1] = '4.0'
-  changes.stalker_vision_danger.luminocity_factor[1] = '1.5'
+  delete changes.stalker_vision_danger
   changes.stalker_sound_perceive.npc[1] = '0.2'
   return changes
 }
+
+const VANILLA_ALERTED_VISION = ['stalker_vision_danger', 'stalker_zombied_vision_danger']
 
 // Zombified stalkers have their own vision sections; every other human NPC (bandits, military, Monolith,
 // outcasts, traders) uses the stalker ones. m_bandit/m_army/m_fraction.ltx are never #included, so unused.
 const STRONG_STEALTH_ZOMBIED = {
   file: 'gamedata/config/creatures/m_stalker_zombied.ltx',
   changes: {
-    stalker_zombied_vision_free: { luminocity_factor: ['0.5', '4.0'] },
-    stalker_zombied_vision_danger: { luminocity_factor: ['0.5', '1.5'] }
+    stalker_zombied_vision_free: { luminocity_factor: ['0.5', '4.0'] }
   }
 }
 
@@ -560,14 +562,15 @@ function buildStealth (configs, strong = false) {
   if (strong) {
     const zombied = STRONG_STEALTH_ZOMBIED
     files[zombied.file] = patchLtx(configs, zombied.file, zombied.changes)
-    assertVisionCoverage(configs, new Set([...Object.keys(changes), ...Object.keys(zombied.changes)]))
+    assertVisionCoverage(configs,
+      new Set([...Object.keys(changes), ...Object.keys(zombied.changes), ...VANILLA_ALERTED_VISION]))
     Object.assign(files, patchNoticeScripts(configs))
     return option('Strong Stealth: Darkness Hides You',
       'Splinter Cell style: in the dark, people (stalkers, bandits, soldiers, Monolith and zombified ' +
       'stalkers) who are not alerted can stand a few meters from you without noticing you. Light matters ' +
       'far more (your own flashlight and their torches give you away) and footsteps are quieter. ' +
       'Friendly and neutral people still notice you nearby, so quests and greetings work in the dark. Once ' +
-      'alerted, they can still find and shoot you in the dark, just slower than vanilla. Mutants are ' +
+      'alerted, they see and shoot you like in vanilla, so break line of sight to lose them. Mutants are ' +
       'unchanged. Much easier than vanilla.',
       'strong-stealth', files, 'Stealth')
   }

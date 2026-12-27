@@ -15,7 +15,7 @@ COP = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else
                    r'C:\Games\GOG Galaxy\Games\STALKER Call of Prypiat - EE')
 DIST = ROOT / 'dist'
 VERSION = '0.4.0'
-SOC_VERSION = '0.7.2'
+SOC_VERSION = '0.7.3'
 SOC_ZIP = DIST / f'Zone Kit - Shadow of Chornobyl EE-{SOC_VERSION}.zip'
 COP_ZIP = DIST / f'Zone Kit - Call of Prypiat EE-{VERSION}.zip'
 
@@ -116,14 +116,15 @@ with zipfile.ZipFile(SOC_ZIP) as archive:
     strong = ltx_sections(archive.read(
         'options/strong-stealth/gamedata/config/creatures/m_stalker.ltx').decode('latin1'))
     assert strong['stalker_vision_free']['luminocity_factor'] == '4.0'
-    assert strong['stalker_vision_danger']['luminocity_factor'] == '1.5'
-    assert strong['stalker_vision_danger']['time_quant'] == '0.001'
+    assert strong['stalker_vision_danger']['luminocity_factor'] == '0.5'
+    assert strong['stalker_vision_danger']['visibility_threshold'] == '120.0'
+    assert strong['stalker_vision_danger']['max_view_distance'] == '1.0'
     assert strong['stalker_vision_free']['visibility_threshold'] == '225.0'
     assert strong['stalker_sound_perceive']['npc'] == '0.2'
     zombied = ltx_sections(archive.read(
         'options/strong-stealth/gamedata/config/creatures/m_stalker_zombied.ltx').decode('latin1'))
     assert zombied['stalker_zombied_vision_free']['luminocity_factor'] == '4.0'
-    assert zombied['stalker_zombied_vision_danger']['luminocity_factor'] == '1.5'
+    assert zombied['stalker_zombied_vision_danger']['luminocity_factor'] == '0.5'
     assert zombied['stalker_zombied_vision_danger']['time_quant'] == '0.005'
     assert not any(n.startswith('options/easier-stealth/') and 'zombied' in n for n in archive.namelist())
     logic = archive.read('options/strong-stealth/gamedata/scripts/xr_logic.script').decode('latin1')
