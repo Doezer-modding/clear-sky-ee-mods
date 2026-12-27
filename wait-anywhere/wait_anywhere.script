@@ -1,0 +1,242 @@
+-- Wait Anywhere (Shadow of Chornobyl EE): F6 opens a small window to let 1 to 12 hours pass.
+-- The screen fades to black while the clock runs fast, then stamina is back to full.
+-- Refused with enemies near, while bleeding or irradiated, or during a scripted effect.
+-- The key is read from Windows (same method as Teleport Anywhere).
+
+local KEY_F6 = 0x75
+local MIN_HOURS, MAX_HOURS = 1, 12
+local FAST = 6000     -- clock speed while waiting (the game's own _g.set_current_time uses 10000)
+local FADE = 1000     -- milliseconds of fade to and from black
+local RADIUS = 50     -- metres: no waiting with a live enemy this close
+local RADIATION = 0.05
+
+local ffi, user32, kernel32
+local was_down = false
+local hours = 1
+local window, overlay
+local wait -- the wait in progress
+local broken
+
+local function load_windows()
+	local lib = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+	lib.cdef [[
+		short GetAsyncKeyState(int key);
+		void* GetForegroundWindow(void);
+		unsigned long GetWindowThreadProcessId(void* window, unsigned long* process);
+		unsigned long GetCurrentProcessId(void);
+	]]
+	user32, kernel32 = lib.load("user32"), lib.load("kernel32")
+	ffi = lib
+end
+
+-- true once per press, and only while the game is the active window
+local function pressed()
+	local down = user32.GetAsyncKeyState(KEY_F6) < 0
+	local result = down and not was_down
+	was_down = down
+	if not result then return false end
+	local process = ffi.new("unsigned long[1]")
+	user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), process)
+	return process[0] == kernel32.GetCurrentProcessId()
+end
+
+local function tell(id, extra)
+	local texture, rect = get_texture_info("ui_iconsTotal_locations")
+	db.actor:give_game_news("%c[255,160,160,160]#st_wait_anywhere#\\n%c[default]#" .. id .. "#" .. (extra or ""), texture, rect, 0, 4000)
+end
+
+-- another window, a conversation or a scripted scene has the controls
+local function busy(actor)
+	if level.main_input_receiver() ~= nil or actor:is_talking() then return true end
+	local st = db.storage[actor:id()]
+	return st ~= nil and (st.disable_input_time ~= nil or st.sleep_relocate_time ~= nil)
+end
+
+local function enemy_near(actor)
+	local here, me = actor:position(), actor:id()
+	for id in pairs(db.storage) do
+		local obj = id ~= me and level.object_by_id(id)
+		if obj and (IsMonster(obj) or IsStalker(obj) and obj:relation(actor) == game_object.enemy)
+			and obj:alive() and obj:position():distance_to(here) < RADIUS then
+			return true
+		end
+	end
+	return false
+end
+
+-- why the actor cannot wait now, or nil
+local function refusal(actor)
+	if level.is_wfx_playing() then return "st_wait_anywhere_not_now" end
+	if actor:get_bleeding() > 0 then return "st_wait_anywhere_bleeding" end
+	if actor.radiation > RADIATION then return "st_wait_anywhere_radiation" end
+	if enemy_near(actor) then return "st_wait_anywhere_enemies" end
+end
+
+class "wait_anywhere_black" (CUIScriptWnd)
+
+function wait_anywhere_black:__init() super()
+	self:Init(0, 0, 1024, 768)
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_wait_anywhere.xml")
+	self.black = xml:InitStatic("black", self)
+end
+
+function wait_anywhere_black:__finalize()
+end
+
+-- 0 removes the black screen, 255 is fully black
+local function shade(alpha)
+	if alpha <= 0 then
+		if overlay and overlay.shown then
+			level.remove_dialog_to_render(overlay)
+			overlay.shown = false
+		end
+		return
+	end
+	if not overlay then overlay = wait_anywhere_black() end
+	overlay.black:SetColor(GetARGB(math.min(255, math.floor(alpha)), 255, 255, 255))
+	if not overlay.shown then
+		level.add_dialog_to_render(overlay)
+		overlay.shown = true
+	end
+end
+
+local function start(count)
+	local actor = db.actor
+	local reason = refusal(actor)
+	if reason then
+		tell(reason)
+		return
+	end
+	wait = { phase = "out", at = time_global(), hours = count, health = actor.health }
+	level.disable_input()
+	level.hide_indicators()
+	shade(1)
+end
+
+local function finish(woken)
+	level.set_time_factor(wait.factor)
+	wait.phase, wait.at, wait.woken = "in", time_global(), woken
+	if not woken then db.actor.power = 1 end -- adds to stamina, capped at full
+end
+
+class "wait_anywhere_wnd" (CUIScriptWnd)
+
+function wait_anywhere_wnd:__init() super()
+	self:Init(0, 0, 1024, 768)
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_wait_anywhere.xml")
+	self.form = xml:InitStatic("form", self)
+	xml:InitStatic("form:caption", self.form)
+	self.amount = xml:InitStatic("form:amount", self.form)
+	for _, name in ipairs({ "minus", "plus", "ok", "cancel" }) do
+		self:Register(xml:Init3tButton("form:btn_" .. name, self.form), "btn_" .. name)
+	end
+	self:AddCallback("btn_minus", ui_events.BUTTON_CLICKED, function() self:change(-1) end, self)
+	self:AddCallback("btn_plus", ui_events.BUTTON_CLICKED, function() self:change(1) end, self)
+	self:AddCallback("btn_ok", ui_events.BUTTON_CLICKED, self.confirm, self)
+	self:AddCallback("btn_cancel", ui_events.BUTTON_CLICKED, self.close, self)
+end
+
+function wait_anywhere_wnd:__finalize()
+end
+
+function wait_anywhere_wnd:show_amount()
+	self.amount:SetText(hours .. " " .. game.translate_string("st_wait_anywhere_hours"))
+end
+
+function wait_anywhere_wnd:change(step)
+	hours = math.max(MIN_HOURS, math.min(MAX_HOURS, hours + step))
+	self:show_amount()
+end
+
+function wait_anywhere_wnd:close()
+	self:GetHolder():start_stop_menu(self, true)
+end
+
+function wait_anywhere_wnd:confirm()
+	self:close()
+	start(hours)
+end
+
+function wait_anywhere_wnd:OnKeyboard(key, action)
+	if action == ui_events.WINDOW_KEY_PRESSED then
+		if key == DIK_keys.DIK_ESCAPE then self:close() return true
+		elseif key == DIK_keys.DIK_RETURN or key == DIK_keys.DIK_NUMPADENTER then self:confirm() return true
+		elseif key == DIK_keys.DIK_LEFT or key == DIK_keys.DIK_SUBTRACT then self:change(-1)
+		elseif key == DIK_keys.DIK_RIGHT or key == DIK_keys.DIK_ADD then self:change(1)
+		end
+	end
+	CUIScriptWnd.OnKeyboard(self, key, action)
+	return true
+end
+
+local function step()
+	local actor = db.actor
+	if not actor then return end
+	if not ffi then
+		load_windows()
+		-- a save made while waiting would keep the fast clock
+		if level.get_time_factor() == FAST then level.set_time_factor(system_ini():r_float("alife", "time_factor")) end
+	end
+	local key = pressed()
+	if not wait then
+		if key and actor:alive() and not busy(actor) then
+			local reason = refusal(actor)
+			if reason then
+				tell(reason)
+				return
+			end
+			if not window then window = wait_anywhere_wnd() end
+			window:show_amount()
+			level.start_stop_menu(window, true)
+		end
+		return
+	end
+
+	local now = time_global()
+	local alive = actor:alive()
+	if wait.phase == "out" then
+		shade(255 * (now - wait.at) / FADE)
+		if now - wait.at >= FADE then
+			wait.phase, wait.factor = "wait", level.get_time_factor()
+			wait.target = game.time() + wait.hours * 3600000
+			level.set_time_factor(FAST)
+		end
+	elseif wait.phase == "wait" then
+		if not alive or actor.health < wait.health - 0.005 then finish(true)
+		elseif game.time() >= wait.target then finish(false) end
+	elseif wait.phase == "in" then
+		shade(255 * (1 - (now - wait.at) / FADE))
+		if now - wait.at >= FADE then
+			shade(0)
+			level.enable_input()
+			level.show_indicators()
+			if alive then
+				if wait.woken then tell("st_wait_anywhere_woken")
+				else tell("st_wait_anywhere_done", " " .. wait.hours .. " " .. game.translate_string("st_wait_anywhere_hours")) end
+			end
+			wait = nil
+		end
+	end
+end
+
+-- puts the game back the way it was, then stays off for this session
+local function fail(err)
+	broken = true
+	if wait then
+		if wait.factor then pcall(level.set_time_factor, wait.factor) end
+		wait = nil
+		pcall(level.enable_input)
+		pcall(level.show_indicators)
+	end
+	pcall(shade, 0)
+	printf("wait_anywhere: %s", tostring(err))
+end
+
+-- called every frame from bind_stalker.script
+function update()
+	if broken then return end
+	local ok, err = pcall(step)
+	if not ok then fail(err) end
+end
