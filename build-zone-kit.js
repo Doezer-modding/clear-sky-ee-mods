@@ -15,14 +15,17 @@ assert(args[0] === '--game' && ['soc', 'cop'].includes(args[1]) && args.length <
 const game = args[1]
 const GAME = args[2] || path.join('C:\\Games\\GOG Galaxy\\Games',
   `STALKER ${game === 'soc' ? 'Shadow of Chornobyl' : 'Call of Prypiat'} - EE`)
+// VERSION is the CoP kit version (publish-nexus.yml reads this line); SoC has its own.
 const VERSION = '0.4.0'
+const SOC_VERSION = '0.7.2'
 const TARGETS = {
-  soc: { label: 'Shadow of Chornobyl EE', intro: 'gamedata/config/ui/ui_movies.xml' },
+  soc: { label: 'Shadow of Chornobyl EE', intro: 'gamedata/config/ui/ui_movies.xml', version: SOC_VERSION },
   cop: {
     label: 'Call of Prypiat EE',
     loot: 'gamedata/configs/misc/ph_box_items_by_communities.ltx',
     intro: 'gamedata/configs/ui/game_tutorials.xml',
-    squads: 'gamedata/scripts/sim_squad_scripted.script'
+    squads: 'gamedata/scripts/sim_squad_scripted.script',
+    version: VERSION
   }
 }
 const target = TARGETS[game]
@@ -74,8 +77,8 @@ function replaceSectionValue (text, section, key, expected, value) {
   return output
 }
 
-function option (name, description, id, files) {
-  return { name, description, id, files }
+function option (name, description, id, files, group) {
+  return { name, description, id, files, group }
 }
 
 function makeFomod (options) {
@@ -84,23 +87,29 @@ function makeFomod (options) {
     archive[destination] = data
     return destination
   }
-  const plugins = options.map(o => {
+  const plugins = list => list.map(o => {
     const files = Object.entries(o.files).map(([file, data]) => folder(o, file, data))
     assert(files.length > 0, `${o.name} has no files`)
     return `<plugin name="${escapeXml(o.name)}"><description>${escapeXml(o.description)}</description>` +
       `<files><folder source="options/${escapeXml(o.id)}/gamedata" destination="gamedata" priority="0"/></files>` +
       '<typeDescriptor><type name="Optional"/></typeDescriptor></plugin>'
   }).join('')
+  // Options that replace the same file share a pick-one group.
+  const groups = [['Optional changes', 'SelectAny', options.filter(o => !o.group)]]
+  for (const name of new Set(options.filter(o => o.group).map(o => o.group))) {
+    groups.push([name, 'SelectAtMostOne', options.filter(o => o.group === name)])
+  }
+  const groupXml = groups.map(([name, type, list]) =>
+    `<group name="${escapeXml(name)}" type="${type}"><plugins order="Explicit">${plugins(list)}</plugins></group>`).join('')
   archive['fomod/info.xml'] = Buffer.from(
-    `<fomod><Name>Doezer's ${target.label} Zone Kit</Name><Author>Doezer</Author><Version>${VERSION}</Version></fomod>`,
+    `<fomod><Name>Doezer's ${target.label} Zone Kit</Name><Author>Doezer</Author><Version>${target.version}</Version></fomod>`,
     'utf8')
   archive['fomod/ModuleConfig.xml'] = Buffer.from(
     '<?xml version="1.0" encoding="UTF-8"?>' +
     '<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ' +
     'xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">' +
     `<moduleName>Doezer's ${target.label} Zone Kit</moduleName><installSteps order="Explicit">` +
-    '<installStep name="Gameplay tweaks"><optionalFileGroups order="Explicit">' +
-    `<group name="Optional changes" type="SelectAny"><plugins order="Explicit">${plugins}</plugins></group>` +
+    `<installStep name="Gameplay tweaks"><optionalFileGroups order="Explicit">${groupXml}` +
     '</optionalFileGroups></installStep></installSteps></config>', 'utf8')
 }
 
@@ -176,6 +185,219 @@ function buildSoc (configs, resources) {
     'no-intro-videos', { [file]: Buffer.from(output, 'latin1') })
 }
 
+// Same 0.6x scale as the CS option (25/49 -> 15/29); the texture crop stays 60x60 and is stretched down.
+function buildSocPlayerIcon (configs) {
+  const file = 'gamedata/config/ui/map_spots.xml'
+  const original = configs.read(file).toString('latin1')
+  let output = original
+  for (const spot of ['actor_level_spot', 'actor_level_spot_p']) {
+    const tag = new RegExp(`<${spot} x="0" y="0" width="60" height="60" `, 'g')
+    assert.strictEqual((original.match(tag) || []).length, 1, `Expected one 60x60 <${spot}>`)
+    output = output.replace(tag, `<${spot} x="0" y="0" width="36" height="36" stretch="1" `)
+  }
+  assert.strictEqual((output.match(/width="36" height="36" stretch="1"/g) || []).length, 2)
+  return option('Smaller Player Icon', 'A smaller arrow for you on the PDA map. Interface only; safe to add or remove mid-game.',
+    'smaller-player-icon', { [file]: Buffer.from(output, 'latin1') })
+}
+
+// Zero-size dots instead of empty nodes, so the minimap still loads a valid texture for each relation.
+function buildSocMinimap (configs) {
+  const file = 'gamedata/config/ui/map_spots_relations.xml'
+  const original = configs.read(file).toString('latin1')
+  let output = original
+  for (const spot of ['enemy_mini_spot', 'neutral_mini_spot']) {
+    const tag = new RegExp(`<${spot} width="4" height="4" `, 'g')
+    assert.strictEqual((original.match(tag) || []).length, 1, `Expected one 4x4 <${spot}>`)
+    output = output.replace(tag, `<${spot} width="0" height="0" `)
+  }
+  assert(/<friend_mini_spot width="4" height="4" /.test(output) && /<deadbody_mini_spot width="4" height="4" /.test(output))
+  return option('Only Allies on Minimap',
+    'Enemy and neutral characters are no longer shown as dots on the minimap; allies and bodies still are. ' +
+    'Makes the game harder. Interface only; safe to add or remove mid-game.',
+    'only-allies-on-minimap', { [file]: Buffer.from(output, 'latin1') })
+}
+
+// The flotation factor of the water material scales your speed in water. CS's option sets 0.80 -> 0.92.
+function buildSocWater () {
+  const file = 'gamedata/gamemtl.xr'
+  const db = openArchive(path.join(GAME, 'resources', 'resources.db2'))
+  let data
+  try {
+    data = Buffer.from(db.read(file))
+  } finally {
+    db.close()
+  }
+  const chunks = (start, end) => {
+    const list = []
+    for (let at = start; at + 8 <= end; at += 8 + data.readUInt32LE(at + 4)) {
+      list.push({ id: data.readUInt32LE(at), start: at + 8, size: data.readUInt32LE(at + 4) })
+    }
+    return list
+  }
+  const materials = chunks(0, data.length).filter(c => c.id === 0x1002)
+  assert.strictEqual(materials.length, 1, 'Expected one material list in gamemtl.xr')
+  const water = chunks(materials[0].start, materials[0].start + materials[0].size).map(m => {
+    const sub = chunks(m.start, m.start + m.size)
+    const main = sub.find(c => c.id === 0x1000)
+    return { name: data.toString('latin1', main.start + 4, data.indexOf(0, main.start + 4)), sub }
+  }).filter(m => m.name === 'materials\\water')
+  assert.strictEqual(water.length, 1, 'Expected one materials\\water')
+  const flotation = water[0].sub.filter(c => c.id === 0x1004)
+  assert(flotation.length === 1 && flotation[0].size === 4, 'Expected one flotation factor')
+  assert.strictEqual(data.readFloatLE(flotation[0].start).toFixed(2), '0.80', 'Unexpected vanilla water factor')
+  data.writeFloatLE(0.92, flotation[0].start)
+  return option('Move Faster Through Water',
+    'Water slows you down less (speed factor 0.80 -> 0.92). Safe to add or remove; replaces gamemtl.xr, ' +
+    'so it clashes with other mods that change it.',
+    'faster-water', { [file]: data })
+}
+
+// SoC text files are Windows-1251.
+function cp1251 (text) {
+  return Buffer.from([...text].map(c => {
+    const code = c.charCodeAt(0)
+    if (code < 0x80) return code
+    if (code >= 0x410 && code <= 0x44f) return code - 0x350
+    if (c === '\u0401') return 0xa8
+    if (c === '\u0451') return 0xb8
+    if (c === '\u00ab') return 0xab
+    if (c === '\u00bb') return 0xbb
+    throw new Error(`No Windows-1251 byte for ${c}`)
+  }))
+}
+
+// [English, Russian] real names by string id; addons and the Gauss gun already have real names.
+const REAL_WEAPON_NAMES = {
+  'wpn-abakan': ['AN-94 Abakan', 'АН-94 Абакан'],
+  'wpn-abakan_m1': ['Sniper AN-94 Abakan', 'АН-94 Абакан снайперский'],
+  'wpn-abakan_m2': ['Assault AN-94 Abakan', 'АН-94 Абакан штурмовой'],
+  'wpn-ak74': ['AK-74', 'АК-74'],
+  'wpn-ak74_m1': ['Rapid-fire AK-74', 'АК-74 скорострельный'],
+  'wpn-ak74u': ['AKS-74U', 'АКС-74У'],
+  'wpn-ak74u_m1': ['AKS-74U Spetsnaz', 'АКС-74У спецназ'],
+  'wpn-beretta': ['Beretta 92FS', 'Беретта 92FS'],
+  'wpn-bm16': ['BM-16 sawn-off', 'Обрез БМ-16'],
+  'wpn-colt1911': ['Colt M1911', 'Кольт M1911'],
+  'wpn-colt_m1': ['Silenced Colt M1911', 'Бесшумный Кольт M1911'],
+  'wpn-eagle_m1': ['Desert Eagle', 'Дезерт Игл'],
+  'wpn-fn2000': ['FN F2000', 'FN F2000'],
+  'wpn-fort': ['Fort-12', 'Форт-12'],
+  'wpn-g36': ['HK G36', 'HK G36'],
+  'wpn-groza': ['OTs-14 Groza', 'ОЦ-14 Гроза'],
+  'wpn-groza_m1': ['OTs-14 Groza 5.45', 'ОЦ-14 Гроза 5.45'],
+  'wpn-l85': ['L85', 'L85'],
+  'wpn-l85_m1': ['Balanced L85', 'L85 Баланс'],
+  'wpn-l85_m2': ['Lightened L85', 'Облегчённая L85'],
+  'wpn-lr300': ['LR-300', 'LR-300'],
+  'wpn-lr300_m1': ['Sniper LR-300', 'LR-300 снайперская'],
+  'wpn-mp5': ['MP5', 'MP5'],
+  'wpn-mp5_m1': ['MP5 9x18', 'MP5 9х18'],
+  'wpn-mp5_m2': ['Silenced MP5', 'Бесшумный MP5'],
+  'wpn-pb': ['PB silenced pistol', 'ПБ'],
+  'wpn-pm': ['PM', 'ПМ'],
+  'wpn-rg-6': ['RG-6', 'РГ-6'],
+  'wpn-rg6_m1': ['RG-6 m209', 'РГ-6 м209'],
+  'wpn-rpg7': ['RPG-7', 'РПГ-7'],
+  'wpn-sig220': ['SIG P220', 'SIG P220'],
+  'wpn-sig550': ['SIG SG 550', 'SIG SG 550'],
+  'wpn-sig_m1': ['Assault SIG SG 550', 'SIG SG 550 штурмовой'],
+  'wpn-sig_m2': ['Sniper SIG SG 550', 'SIG SG 550 снайперский'],
+  'wpn-spas12': ['SPAS-12', 'SPAS-12'],
+  'wpn-spas12_m1': ['Rifled SPAS-12', 'SPAS-12 нарезной'],
+  'wpn-svd': ['SVD sniper rifle', 'СВД'],
+  'wpn-svd_m1': ['"Long Shot" SVD', 'СВД "Дальнобойщик"'],
+  'wpn-svu': ['SVU', 'СВУ'],
+  'wpn-toz34': ['TOZ-34', 'ТОЗ-34'],
+  'wpn-val': ['AS Val special assault rifle', 'Спецавтомат АС "Вал"'],
+  'wpn-val_m1': ['Sniper AS Val', 'Снайперский АС "Вал"'],
+  'wpn-vintorez': ['VSS Vintorez', 'ВСС Винторез'],
+  'wpn-walther': ['Walther P99', 'Вальтер P99'],
+  'wpn-walther_m1': ['Walther P99 9x18', 'Вальтер P99 9х18'],
+  'wpn-wincheaster1300': ['Winchester 1300', 'Винчестер 1300'],
+  'wpn-winchester_m1': ['Combat Winchester 1300', 'Боевой Винчестер 1300'],
+  wpn_hpsa: ['Browning Hi-Power', 'Браунинг Хай-Пауэр'],
+  wpn_usp: ['HK USP Compact', 'HK USP Compact']
+}
+
+function buildSocWeaponNames (configs) {
+  const files = {}
+  const done = { eng: new Set(), rus: new Set() }
+  for (const [lang, index] of [['eng', 0], ['rus', 1]]) {
+    for (const name of ['string_table_enc_weapons.xml', 'string_table_tasks_bar.xml']) {
+      const file = `gamedata/config/text/${lang}/${name}`
+      let text = configs.read(file).toString('latin1')
+      for (const [id, names] of Object.entries(REAL_WEAPON_NAMES)) {
+        const entry = new RegExp(`(<string id="${id.replace(/[-.]/g, '\\$&')}">\\s*<text>)[^<]*(</text>)`, 'g')
+        const found = (text.match(entry) || []).length
+        assert(found <= 1, `Duplicate ${id} in ${file}`)
+        if (!found) continue
+        text = text.replace(entry, (all, open, close) => open + cp1251(names[index]).toString('latin1') + close)
+        done[lang].add(id)
+      }
+      files[file] = Buffer.from(text, 'latin1')
+    }
+    assert.strictEqual(done[lang].size, Object.keys(REAL_WEAPON_NAMES).length, `Missing ${lang} weapon names`)
+  }
+  return option('Real Weapon Names',
+    'Real names for weapons, e.g. AK-74 instead of Akm 74/2. English and Russian only; descriptions are unchanged. ' +
+    'Text only; safe to add or remove mid-game.',
+    'real-weapon-names', files)
+}
+
+// Repeatable jobs: when a trader lists jobs, each one also shows its money and item reward.
+function buildSocJobReward (configs) {
+  const file = 'gamedata/scripts/task_manager.script'
+  const original = configs.read(file).toString('latin1')
+  const nl = eol(original)
+  const show = 'db.actor:give_talk_message(game.translate_string(self.task_info[v].name), task_texture, task_rect,"iconed_trade_info")'
+  assert.strictEqual(original.split(show).length - 1, 1, 'Expected one job list message')
+  assert.strictEqual(original.split('function CRandomTask:action_task_show(npc, actor)').length - 1, 1)
+  assert(/curr_task_info\.reward_item = se_respawn\.parse_names\(sss\)/.test(original))
+  assert(/dialogs\.relocate_money\(npc, task_desc\.reward_money, "in"\)/.test(original))
+  const helper = [
+    '-- Zone Kit: reward shown next to each offered job',
+    'local function zone_kit_reward_text(task)',
+    '\tlocal parts, counts, order = {}, {}, {}',
+    '\tif task.reward_money ~= nil and task.reward_money > 0 then',
+    '\t\ttable.insert(parts, game.translate_string("ui_inv_money") .. ": " .. task.reward_money .. " RU")',
+    '\tend',
+    '\tif type(task.reward_item) == "table" then',
+    '\t\tfor _, section in ipairs(task.reward_item) do',
+    '\t\t\tif counts[section] == nil then',
+    '\t\t\t\tcounts[section] = 0',
+    '\t\t\t\ttable.insert(order, section)',
+    '\t\t\tend',
+    '\t\t\tcounts[section] = counts[section] + 1',
+    '\t\tend',
+    '\tend',
+    '\tfor _, section in ipairs(order) do',
+    '\t\tlocal name = section',
+    '\t\tif system_ini():section_exist(section) and system_ini():line_exist(section, "inv_name") then',
+    '\t\t\tname = game.translate_string(system_ini():r_string(section, "inv_name"))',
+    '\t\tend',
+    '\t\tif counts[section] > 1 then',
+    '\t\t\tname = name .. " x" .. counts[section]',
+    '\t\tend',
+    '\t\ttable.insert(parts, name)',
+    '\tend',
+    '\tif #parts == 0 then',
+    '\t\treturn ""',
+    '\tend',
+    '\treturn " (" .. table.concat(parts, ", ") .. ")"',
+    'end',
+    ''
+  ].join(nl)
+  const output = original
+    .replace('function CRandomTask:action_task_show(npc, actor)', helper + 'function CRandomTask:action_task_show(npc, actor)')
+    .replace(show, show.replace('game.translate_string(self.task_info[v].name)',
+      'game.translate_string(self.task_info[v].name) .. zone_kit_reward_text(self.task_info[v])'))
+  assert.strictEqual(output.split('zone_kit_reward_text(').length - 1, 2)
+  return option('Job Rewards in Job List',
+    'When a trader or faction leader lists repeatable jobs, each job shows its money and item reward. ' +
+    'Display only; safe to add or remove mid-game.',
+    'job-rewards', { [file]: Buffer.from(output, 'latin1') })
+}
+
 // CoP keeps its startup sequence in game_tutorials.xml. Only the GSC logo video is replaced;
 // the console-only "press any key" item and every other sequence stay as they are.
 function buildCopIntro (configs, resources) {
@@ -215,36 +437,144 @@ function buildCopOnlyAllies (configs) {
     'only-allies-on-map', { [file]: Buffer.from(output, 'latin1') })
 }
 
-// Scales CoP's own vision and hearing values the way the CS option scales CS's: higher spotting thresholds,
-// shorter sight, more benefit from darkness and cover, quieter footsteps. Scripted camps such as the Zaton
-// mercs use npc:see(actor), so they follow these values too.
-function buildCopStealth (configs) {
-  const file = 'gamedata/configs/creatures/m_stalker.ltx'
-  let text = configs.read(file).toString('latin1')
-  const changes = {
-    stalker_vision_free: {
-      min_view_distance: ['0.4', '0.3'],
-      max_view_distance: ['0.8', '0.6'],
-      visibility_threshold: ['80.0', '120.0'],
-      luminocity_factor: ['0.8', '1.0'],
-      transparency_threshold: ['0.4', '0.7']
-    },
-    stalker_vision_danger: {
-      min_view_distance: ['0.7', '0.55'],
-      max_view_distance: ['1.0', '0.8'],
-      visibility_threshold: ['40.0', '60.0'],
-      luminocity_factor: ['0.8', '1.0'],
-      transparency_threshold: ['0.4', '0.6']
-    },
-    stalker_sound_perceive: { npc: ['1', '0.37'] }
+// Scales each game's own vision and hearing values the way the CS option scales CS's: higher spotting
+// thresholds, shorter sight, more benefit from darkness and cover, quieter footsteps. Scripted camps such as
+// the Zaton mercs use npc:see(actor), so they follow these values too. The engine multiplies spotting by
+// light ^ luminocity_factor, so SoC's vanilla 0.5 is why its NPCs see you so well at night.
+const STEALTH = {
+  soc: {
+    file: 'gamedata/config/creatures/m_stalker.ltx',
+    changes: {
+      stalker_vision_free: {
+        min_view_distance: ['0.4', '0.3'],
+        max_view_distance: ['0.8', '0.6'],
+        visibility_threshold: ['150.0', '225.0'],
+        luminocity_factor: ['0.5', '1.0'],
+        transparency_threshold: ['0.4', '0.7']
+      },
+      stalker_vision_danger: {
+        min_view_distance: ['0.7', '0.55'],
+        max_view_distance: ['1.0', '0.8'],
+        visibility_threshold: ['120.0', '180.0'],
+        luminocity_factor: ['0.5', '1.0'],
+        transparency_threshold: ['0.4', '0.6']
+      },
+      stalker_sound_perceive: { npc: ['1', '0.37'] }
+    }
+  },
+  cop: {
+    file: 'gamedata/configs/creatures/m_stalker.ltx',
+    changes: {
+      stalker_vision_free: {
+        min_view_distance: ['0.4', '0.3'],
+        max_view_distance: ['0.8', '0.6'],
+        visibility_threshold: ['80.0', '120.0'],
+        luminocity_factor: ['0.8', '1.0'],
+        transparency_threshold: ['0.4', '0.7']
+      },
+      stalker_vision_danger: {
+        min_view_distance: ['0.7', '0.55'],
+        max_view_distance: ['1.0', '0.8'],
+        visibility_threshold: ['40.0', '60.0'],
+        luminocity_factor: ['0.8', '1.0'],
+        transparency_threshold: ['0.4', '0.6']
+      },
+      stalker_sound_perceive: { npc: ['1', '0.37'] }
+    }
   }
+}
+
+// Detection grows with light ^ luminocity_factor and light is at most 1, so a high factor leaves daylight
+// dangerous while making shadows nearly safe. Only calm NPCs get it: NPCs fire only at enemies they see,
+// so the same factor on alerted NPCs left them aiming at you in the dark without ever shooting.
+function strongStealth (base) {
+  const changes = JSON.parse(JSON.stringify(base))
+  changes.stalker_vision_free.luminocity_factor[1] = '4.0'
+  changes.stalker_vision_danger.luminocity_factor[1] = '1.5'
+  changes.stalker_sound_perceive.npc[1] = '0.2'
+  return changes
+}
+
+// Zombified stalkers have their own vision sections; every other human NPC (bandits, military, Monolith,
+// outcasts, traders) uses the stalker ones. m_bandit/m_army/m_fraction.ltx are never #included, so unused.
+const STRONG_STEALTH_ZOMBIED = {
+  file: 'gamedata/config/creatures/m_stalker_zombied.ltx',
+  changes: {
+    stalker_zombied_vision_free: { luminocity_factor: ['0.5', '4.0'] },
+    stalker_zombied_vision_danger: { luminocity_factor: ['0.5', '1.5'] }
+  }
+}
+
+// Story triggers (Nimble's thanks, Wolf's briefing, greetings, wounded calls for help) wait until the NPC
+// sees you. Strong Stealth blinds calm NPCs in the dark, so non-hostile humans within 30 m (the longest
+// on_actor_dist_le in SoC) count as seeing you. Enemies and mutants still need to see you.
+const NOTICE_ACTOR = [
+  '-- Zone Kit Strong Stealth: non-hostile people nearby notice you even in the dark.',
+  'function see_actor(npc)',
+  '\treturn npc:alive() and (npc:see(db.actor) or (IsStalker(npc) and',
+  '\t\tnpc:relation(db.actor) ~= game_object.enemy and distance_between(npc, db.actor) <= 30))',
+  'end'
+]
+
+function patchNoticeScripts (configs) {
+  const patch = (file, from, to) => {
+    const text = configs.read(file).toString('latin1')
+    assert.strictEqual(text.split(from).length - 1, 1, `Expected one "${from}" in ${file}`)
+    return Buffer.from(text.replace(from, typeof to === 'function' ? to(eol(text)) : to), 'latin1')
+  }
+  return {
+    'gamedata/scripts/xr_logic.script': patch('gamedata/scripts/xr_logic.script',
+      'function see_actor(npc)\r\n\treturn npc:alive() and npc:see(db.actor)\r\nend', nl => NOTICE_ACTOR.join(nl)),
+    'gamedata/scripts/xr_meet.script': patch('gamedata/scripts/xr_meet.script',
+      'not self.npc:see(db.actor) and not self.npc:is_talking()',
+      'not xr_logic.see_actor(self.npc) and not self.npc:is_talking()'),
+    'gamedata/scripts/xr_wounded.script': patch('gamedata/scripts/xr_wounded.script',
+      'if self.npc:see(db.actor) then', 'if xr_logic.see_actor(self.npc) then')
+  }
+}
+
+function patchLtx (configs, file, changes) {
+  let text = configs.read(file).toString('latin1')
   for (const [section, keys] of Object.entries(changes)) {
     for (const [key, [from, to]] of Object.entries(keys)) text = replaceSectionValue(text, section, key, from, to)
+  }
+  return Buffer.from(text, 'latin1')
+}
+
+// Fails the build if a game config points an NPC at vision sections that Strong Stealth does not patch.
+function assertVisionCoverage (configs, patched) {
+  const used = new Set()
+  for (const name of configs.names()) {
+    if (!name.endsWith('.ltx')) continue
+    const text = configs.read(name).toString('latin1')
+    for (const m of text.matchAll(/^\s*vision_(?:free|danger)_section\s*=\s*([^;\s]+)/gm)) used.add(m[1])
+  }
+  const missing = [...used].filter(section => !patched.has(section))
+  assert.deepStrictEqual(missing, [], `Strong Stealth misses vision sections: ${missing.join(', ')}`)
+}
+
+function buildStealth (configs, strong = false) {
+  const { file, changes: base } = STEALTH[game]
+  const changes = strong ? strongStealth(base) : base
+  const files = { [file]: patchLtx(configs, file, changes) }
+  if (strong) {
+    const zombied = STRONG_STEALTH_ZOMBIED
+    files[zombied.file] = patchLtx(configs, zombied.file, zombied.changes)
+    assertVisionCoverage(configs, new Set([...Object.keys(changes), ...Object.keys(zombied.changes)]))
+    Object.assign(files, patchNoticeScripts(configs))
+    return option('Strong Stealth: Darkness Hides You',
+      'Splinter Cell style: in the dark, people (stalkers, bandits, soldiers, Monolith and zombified ' +
+      'stalkers) who are not alerted can stand a few meters from you without noticing you. Light matters ' +
+      'far more (your own flashlight and their torches give you away) and footsteps are quieter. ' +
+      'Friendly and neutral people still notice you nearby, so quests and greetings work in the dark. Once ' +
+      'alerted, they can still find and shoot you in the dark, just slower than vanilla. Mutants are ' +
+      'unchanged. Much easier than vanilla.',
+      'strong-stealth', files, 'Stealth')
   }
   return option('Easier Stealth',
     'Characters are slower to spot you, see less far and through less cover, more so in the dark, ' +
     'and hear your footsteps less. Changes difficulty.',
-    'easier-stealth', { [file]: Buffer.from(text, 'latin1') })
+    'easier-stealth', files, game === 'soc' ? 'Stealth' : undefined)
 }
 
 function buildCop (configs, stage, resources) {
@@ -302,7 +632,7 @@ function buildCop (configs, stage, resources) {
       'box-loot-fix', { [ltxPath]: Buffer.from(loot, 'latin1') }),
     buildCopOnlyAllies(configs),
     buildKeepWeapons(configs),
-    buildCopStealth(configs)
+    buildStealth(configs)
   ]
 }
 
@@ -314,14 +644,18 @@ try {
     let options
     try {
       options = game === 'soc'
-        ? [buildSoc(configs, resources), buildKeepWeapons(configs)]
+        ? [buildSoc(configs, resources), buildKeepWeapons(configs), buildSocPlayerIcon(configs),
+            buildSocMinimap(configs), buildSocWeaponNames(configs), buildSocJobReward(configs), buildSocWater(),
+            buildStealth(configs), buildStealth(configs, true)]
         : buildCop(configs, stage, resources)
     } finally {
       resources.close()
     }
     for (const o of options) {
-      for (const file of Object.keys(o.files)) assert(configs.has(file) || game === 'soc' && file === target.intro,
-        `Target file missing from vanilla archive: ${file}`)
+      for (const file of Object.keys(o.files)) {
+        assert(configs.has(file) || game === 'soc' && [target.intro, 'gamedata/gamemtl.xr'].includes(file),
+          `Target file missing from vanilla archive: ${file}`)
+      }
     }
     makeFomod(options)
   } finally {
@@ -333,7 +667,7 @@ try {
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, data)
   }
-  const zip = path.join(__dirname, 'dist', `Zone Kit - ${target.label}-${VERSION}.zip`)
+  const zip = path.join(__dirname, 'dist', `Zone Kit - ${target.label}-${target.version}.zip`)
   fs.mkdirSync(path.dirname(zip), { recursive: true })
   fs.rmSync(zip, { force: true })
   execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'),

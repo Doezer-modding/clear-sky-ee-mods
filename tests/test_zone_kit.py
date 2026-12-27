@@ -1,6 +1,8 @@
 """Builds and checks the initial target-specific Zone Kit FOMODs.
 python -I tests/test_zone_kit.py ["SoC game folder" ["CoP game folder"]]"""
+import base64
 import pathlib
+import struct
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -13,7 +15,8 @@ COP = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else
                    r'C:\Games\GOG Galaxy\Games\STALKER Call of Prypiat - EE')
 DIST = ROOT / 'dist'
 VERSION = '0.4.0'
-SOC_ZIP = DIST / f'Zone Kit - Shadow of Chornobyl EE-{VERSION}.zip'
+SOC_VERSION = '0.7.2'
+SOC_ZIP = DIST / f'Zone Kit - Shadow of Chornobyl EE-{SOC_VERSION}.zip'
 COP_ZIP = DIST / f'Zone Kit - Call of Prypiat EE-{VERSION}.zip'
 
 
@@ -47,9 +50,17 @@ build('cop', COP)
 with zipfile.ZipFile(SOC_ZIP) as archive:
     assert archive.testzip() is None
     info = ET.fromstring(archive.read('fomod/info.xml'))
-    assert info.findtext('Version') == VERSION
+    assert info.findtext('Version') == SOC_VERSION
     plugins = ET.fromstring(archive.read('fomod/ModuleConfig.xml')).findall('.//plugin')
-    assert {p.attrib['name'] for p in plugins} == {'No Intro Videos', 'Weapons Stay in Inventory on Death'}
+    assert {p.attrib['name'] for p in plugins} == {
+        'No Intro Videos', 'Weapons Stay in Inventory on Death', 'Smaller Player Icon',
+        'Only Allies on Minimap', 'Move Faster Through Water', 'Real Weapon Names',
+        'Job Rewards in Job List', 'Easier Stealth', 'Strong Stealth: Darkness Hides You'}
+    groups = ET.fromstring(archive.read('fomod/ModuleConfig.xml')).findall('.//group')
+    stealth_group = next(g for g in groups if g.attrib['name'] == 'Stealth')
+    assert stealth_group.attrib['type'] == 'SelectAtMostOne'
+    assert {p.attrib['name'] for p in stealth_group.findall('.//plugin')} == {
+        'Easier Stealth', 'Strong Stealth: Darkness Hides You'}
     assert all(p.find('typeDescriptor/type').attrib['name'] == 'Optional' for p in plugins)
     raw_xml = archive.read(
         'options/no-intro-videos/gamedata/config/ui/ui_movies.xml').decode('latin1')
@@ -62,6 +73,66 @@ with zipfile.ZipFile(SOC_ZIP) as archive:
     keep = keep_item(archive)
     assert keep.count('npc:transfer_item(item, npc)') == 2
     assert keep.count('item:unload_magazine()') == 2
+    spots = archive.read(
+        'options/smaller-player-icon/gamedata/config/ui/map_spots.xml').decode('latin1')
+    assert '<actor_level_spot x="0" y="0" width="36" height="36" stretch="1"' in spots
+    assert '<actor_level_spot_p x="0" y="0" width="36" height="36" stretch="1"' in spots
+    relations = archive.read(
+        'options/only-allies-on-minimap/gamedata/config/ui/map_spots_relations.xml').decode('latin1')
+    assert '<enemy_mini_spot width="0" height="0"' in relations
+    assert '<neutral_mini_spot width="0" height="0"' in relations
+    assert '<friend_mini_spot width="4" height="4"' in relations
+    vanilla_mtl = None
+    for name in (SOC / 'resources').glob('resources.db*'):
+        mtl = subprocess.run(['node', '-e', (
+            "const a=require('./lib/xrdb').openArchive(process.argv[1]);"
+            "if(a.has('gamedata/gamemtl.xr'))process.stdout.write(a.read('gamedata/gamemtl.xr').toString('base64'))")
+            , str(name)], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+        if mtl:
+            vanilla_mtl = base64.b64decode(mtl)
+            break
+    patched_mtl = archive.read('options/faster-water/gamedata/gamemtl.xr')
+    diff = [i for i, (a, b) in enumerate(zip(vanilla_mtl, patched_mtl)) if a != b]
+    assert len(vanilla_mtl) == len(patched_mtl) and diff and diff[-1] - diff[0] < 4
+    assert abs(struct.unpack_from('<f', vanilla_mtl, diff[0])[0] - 0.8) < 1e-6
+    assert abs(struct.unpack_from('<f', patched_mtl, diff[0])[0] - 0.92) < 1e-6
+    weapons = archive.read(
+        'options/real-weapon-names/gamedata/config/text/eng/string_table_enc_weapons.xml').decode('latin1')
+    assert '<string id="wpn-ak74">' in weapons and 'AK-74' in weapons
+    rus = archive.read(
+        'options/real-weapon-names/gamedata/config/text/rus/string_table_enc_weapons.xml').decode('cp1251')
+    assert 'АК-74' in rus
+    tasks = archive.read(
+        'options/job-rewards/gamedata/scripts/task_manager.script').decode('latin1')
+    assert tasks.count('zone_kit_reward_text(') == 2
+    stealth = ltx_sections(archive.read(
+        'options/easier-stealth/gamedata/config/creatures/m_stalker.ltx').decode('latin1'))
+    assert stealth['stalker_vision_free']['visibility_threshold'] == '225.0'
+    assert stealth['stalker_vision_free']['luminocity_factor'] == '1.0'
+    assert stealth['stalker_vision_danger']['visibility_threshold'] == '180.0'
+    assert stealth['stalker_vision_danger']['luminocity_factor'] == '1.0'
+    assert stealth['stalker_sound_perceive']['npc'] == '0.37'
+    assert stealth['stalker']['eye_range'] == '80'
+    strong = ltx_sections(archive.read(
+        'options/strong-stealth/gamedata/config/creatures/m_stalker.ltx').decode('latin1'))
+    assert strong['stalker_vision_free']['luminocity_factor'] == '4.0'
+    assert strong['stalker_vision_danger']['luminocity_factor'] == '1.5'
+    assert strong['stalker_vision_danger']['time_quant'] == '0.001'
+    assert strong['stalker_vision_free']['visibility_threshold'] == '225.0'
+    assert strong['stalker_sound_perceive']['npc'] == '0.2'
+    zombied = ltx_sections(archive.read(
+        'options/strong-stealth/gamedata/config/creatures/m_stalker_zombied.ltx').decode('latin1'))
+    assert zombied['stalker_zombied_vision_free']['luminocity_factor'] == '4.0'
+    assert zombied['stalker_zombied_vision_danger']['luminocity_factor'] == '1.5'
+    assert zombied['stalker_zombied_vision_danger']['time_quant'] == '0.005'
+    assert not any(n.startswith('options/easier-stealth/') and 'zombied' in n for n in archive.namelist())
+    logic = archive.read('options/strong-stealth/gamedata/scripts/xr_logic.script').decode('latin1')
+    assert 'npc:relation(db.actor) ~= game_object.enemy and distance_between(npc, db.actor) <= 30' in logic
+    assert 'xr_logic.see_actor(self.npc)' in archive.read(
+        'options/strong-stealth/gamedata/scripts/xr_meet.script').decode('latin1')
+    assert 'xr_logic.see_actor(self.npc)' in archive.read(
+        'options/strong-stealth/gamedata/scripts/xr_wounded.script').decode('latin1')
+    assert not any(n.startswith('options/easier-stealth/gamedata/scripts/') for n in archive.namelist())
 
 with zipfile.ZipFile(COP_ZIP) as archive:
     assert archive.testzip() is None
