@@ -1,11 +1,12 @@
 """Builds and checks Wait Anywhere: the script runs in the game's own Lua with stand-ins for the game and the keyboard,
 and the packaged bind_stalker.script differs from the game's by one line.
 node build-wait-anywhere.js && python -I tests/test_wait_anywhere.py ["path to the game folder"]"""
-import ctypes as C, difflib, json, pathlib, subprocess, sys, xml.etree.ElementTree as ET, zipfile
+import ctypes as C, difflib, json, os, pathlib, subprocess, sys, tempfile, xml.etree.ElementTree as ET, zipfile
 
 ROOT = pathlib.Path(__file__).parent.parent
 GAME = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'C:/Games/GOG Galaxy/Games/STALKER Shadow of Chornobyl - EE')
-ZIP = zipfile.ZipFile(ROOT / 'dist/Wait-Anywhere-SOC-EE-1.0.0.zip')
+ZIP = zipfile.ZipFile(ROOT / 'dist/Wait-Anywhere-SOC-EE-1.0.1.zip')
+NOTES = pathlib.Path(tempfile.gettempdir()) / f'wait_anywhere_test_{os.getpid()}.log'
 
 # The package: one added line in the actor update, readable layout and string tables, a black texture.
 vanilla = subprocess.run(['node', '-e', 'const a = require("./lib/xrdb").openArchive(process.argv[1]); process.stdout.write(a.read("gamedata/scripts/bind_stalker.script")); a.close()',
@@ -35,6 +36,7 @@ def run(code, name):
     if lua.luaL_loadbuffer(L, data, C.c_size_t(len(data)), name.encode()) or lua.lua_pcall(L, 0, 0, 0):
         sys.exit(lua.lua_tolstring(L, -1, None).decode('latin1'))
 
+run(f'NOTES = [[{NOTES}]]', 'notes path')
 run(r'''
 package.loaded.ffi = nil
 local real = assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
@@ -63,7 +65,8 @@ local function static() return { SetText = function(s, t) s.text = t end, SetCol
 function CScriptXmlInit() return { ParseFile = function() end, InitStatic = static, Init3tButton = static } end
 function GetARGB(a) return a end
 function get_texture_info() return "icon", {} end
-function printf(f, ...) logged = string.format(f, ...) end
+function getFS() return { update_path = function(_, root, name) assert(root == "$logs$" and name == "wait_anywhere.log") return NOTES end } end
+function notes() local f = io.open(NOTES) if not f then return "" end local t = f:read("*a") f:close() return t end
 ui_events = { BUTTON_CLICKED = 17, WINDOW_KEY_PRESSED = 10 }
 DIK_keys = { DIK_ESCAPE = 1, DIK_RETURN = 28, DIK_NUMPADENTER = 156, DIK_LEFT = 203, DIK_RIGHT = 205, DIK_SUBTRACT = 74, DIK_ADD = 78 }
 game_object = { friend = 0, neutral = 1, enemy = 2 }
@@ -152,7 +155,11 @@ db.storage[0].disable_input_time = 1 press() eq(menu, nil, "scripted scene") db.
 local other = {} menu = other press() eq(menu, other, "another window") menu = nil
 front = false press() eq(menu, nil, "game in the background") front = true
 actor.dead = true press() eq(menu, nil, "dead") actor.dead = false
-eq(#news, count, "silent when the key is not for us")
+eq(#news, count, "silent when the key is not for us: " .. last())
+for _, line in ipairs({ "script loaded", "started, time factor 10", "F6 opened the window", "waiting 3 h", "done", "F6 refused: st_wait_anywhere_enemies",
+  "F6 ignored: talking", "F6 ignored: scripted scene", "F6 ignored: another window is open", "F6 ignored: the game is not the active window" }) do
+  assert(notes():find(line, 1, true), "no note: " .. line)
+end
 
 -- An enemy turns up between opening and confirming.
 press() add(6, npc("monster", 5)) key(DIK_keys.DIK_RETURN) eq(input, true, "checked again on confirm") assert(last():find("enemies", 1, true), last()) objects[6] = nil
@@ -171,11 +178,13 @@ actor.dead = false
 press() key(DIK_keys.DIK_RETURN) for _ = 1, 5 do frame() end eq(factor, 6000, "waiting before the error")
 local time = game.time game.time = function() error("broken clock") end frame() game.time = time
 eq(factor, 10, "clock after an error") eq(input, true, "controls after an error") eq(indicators, true, "HUD after an error") eq(dialogs, 0, "screen after an error")
-assert(logged:find("broken clock", 1, true), logged) press() eq(menu, nil, "off after an error")
+assert(notes():find("error, turned off until the next load: [^\n]*broken clock"), notes())
+assert(last():find("Wait Anywhere: [^\n]*broken clock"), last()) press() eq(menu, nil, "off after an error")
 factor = 6000
 ''', 'checks')
 run(load, 'wait_anywhere reloaded')
 run(r'''
 frame() if factor ~= 10 then error("a save made while waiting keeps the fast clock") end
 ''', 'load check')
+NOTES.unlink(missing_ok=True)
 print('ok')

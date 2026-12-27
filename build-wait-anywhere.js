@@ -8,7 +8,7 @@ const os = require('os')
 const path = require('path')
 const { openArchive } = require('./lib/xrdb')
 
-const VERSION = '1.0.0'
+const VERSION = '1.0.1'
 const GAME = process.argv[2] || 'C:\\Games\\GOG Galaxy\\Games\\STALKER Shadow of Chornobyl - EE'
 const SOURCE = path.join(__dirname, 'wait-anywhere')
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'wait-anywhere-'))

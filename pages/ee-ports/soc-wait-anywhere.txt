@@ -11,7 +11,7 @@ SHORT DESCRIPTION
 Press F6 to rest and let 1 to 12 hours pass, anywhere it is safe, in Shadow of Chornobyl Enhanced Edition.
 
 MAIN FILE
-Wait-Anywhere-SOC-EE-1.0.0.zip (1.0.0)
+Wait-Anywhere-SOC-EE-1.0.1.zip (1.0.1)
 
 LONG DESCRIPTION (BBCode)
 Shadow of Chornobyl has no way to sleep or wait. Press [b]F6[/b] to open a small window, pick 1 to 12 hours with the - and + buttons (or the Left and Right arrows), then Wait (or Enter). The screen fades to black, the clock runs fast until the time is up, and you wake up with full stamina. Esc or Cancel closes the window.

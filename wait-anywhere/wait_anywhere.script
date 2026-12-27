@@ -17,6 +17,14 @@ local window, overlay
 local wait -- the wait in progress
 local broken
 
+-- The game's log() writes nothing in this edition, so notes go to logs\wait_anywhere.log.
+local function note(text)
+	pcall(function()
+		local file = io.open(getFS():update_path("$logs$", "wait_anywhere.log"), "a")
+		file:write(os.date("%Y-%m-%d %H:%M:%S "), text, "\n")
+		file:close()
+	end)
+end
 local function load_windows()
 	local lib = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
 	lib.cdef [[
@@ -37,7 +45,9 @@ local function pressed()
 	if not result then return false end
 	local process = ffi.new("unsigned long[1]")
 	user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), process)
-	return process[0] == kernel32.GetCurrentProcessId()
+	if process[0] == kernel32.GetCurrentProcessId() then return true end
+	note("F6 ignored: the game is not the active window")
+	return false
 end
 
 local function tell(id, extra)
@@ -45,11 +55,12 @@ local function tell(id, extra)
 	db.actor:give_game_news("%c[255,160,160,160]#st_wait_anywhere#\\n%c[default]#" .. id .. "#" .. (extra or ""), texture, rect, 0, 4000)
 end
 
--- another window, a conversation or a scripted scene has the controls
+-- why the key is not for us now: another window, a conversation or a scripted scene
 local function busy(actor)
-	if level.main_input_receiver() ~= nil or actor:is_talking() then return true end
+	if level.main_input_receiver() ~= nil then return "another window is open" end
+	if actor:is_talking() then return "talking" end
 	local st = db.storage[actor:id()]
-	return st ~= nil and (st.disable_input_time ~= nil or st.sleep_relocate_time ~= nil)
+	if st ~= nil and (st.disable_input_time ~= nil or st.sleep_relocate_time ~= nil) then return "scripted scene" end
 end
 
 local function enemy_near(actor)
@@ -109,6 +120,7 @@ local function start(count)
 		return
 	end
 	wait = { phase = "out", at = time_global(), hours = count, health = actor.health }
+	note("waiting " .. count .. " h")
 	level.disable_input()
 	level.hide_indicators()
 	shade(1)
@@ -118,6 +130,7 @@ local function finish(woken)
 	level.set_time_factor(wait.factor)
 	wait.phase, wait.at, wait.woken = "in", time_global(), woken
 	if not woken then db.actor.power = 1 end -- adds to stamina, capped at full
+	note(woken and "woken" or "done")
 end
 
 class "wait_anywhere_wnd" (CUIScriptWnd)
@@ -178,18 +191,26 @@ local function step()
 		load_windows()
 		-- a save made while waiting would keep the fast clock
 		if level.get_time_factor() == FAST then level.set_time_factor(system_ini():r_float("alife", "time_factor")) end
+		note("started, time factor " .. level.get_time_factor())
 	end
 	local key = pressed()
 	if not wait then
-		if key and actor:alive() and not busy(actor) then
+		if key and actor:alive() then
+			local why = busy(actor)
+			if why then
+				note("F6 ignored: " .. why)
+				return
+			end
 			local reason = refusal(actor)
 			if reason then
+				note("F6 refused: " .. reason)
 				tell(reason)
 				return
 			end
 			if not window then window = wait_anywhere_wnd() end
 			window:show_amount()
 			level.start_stop_menu(window, true)
+			note("F6 opened the window")
 		end
 		return
 	end
@@ -231,7 +252,11 @@ local function fail(err)
 		pcall(level.show_indicators)
 	end
 	pcall(shade, 0)
-	printf("wait_anywhere: %s", tostring(err))
+	note("error, turned off until the next load: " .. tostring(err))
+	pcall(function()
+		local texture, rect = get_texture_info("ui_iconsTotal_locations")
+		db.actor:give_game_news("Wait Anywhere: " .. tostring(err), texture, rect, 0, 15000)
+	end)
 end
 
 -- called every frame from bind_stalker.script
@@ -240,3 +265,5 @@ function update()
 	local ok, err = pcall(step)
 	if not ok then fail(err) end
 end
+
+note("script loaded")
