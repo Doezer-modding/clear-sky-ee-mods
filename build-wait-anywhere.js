@@ -1,17 +1,18 @@
-// Builds Wait Anywhere for Shadow of Chornobyl EE from your own copy of the game into dist/.
+// Builds Wait Anywhere for Shadow of Chornobyl EE from your own copy of the game into mods/ and dist/.
 // node build-wait-anywhere.js [game folder]
 // Each edit is anchored on game text that must occur exactly once, so an update fails loudly.
 const assert = require('assert')
 const { execFileSync } = require('child_process')
 const fs = require('fs')
-const os = require('os')
 const path = require('path')
 const { openArchive } = require('./lib/xrdb')
 
 const VERSION = '1.0.1'
+const MOD = 'Wait-Anywhere-SOC-EE'
 const GAME = process.argv[2] || 'C:\\Games\\GOG Galaxy\\Games\\STALKER Shadow of Chornobyl - EE'
 const SOURCE = path.join(__dirname, 'wait-anywhere')
-const out = fs.mkdtempSync(path.join(os.tmpdir(), 'wait-anywhere-'))
+const out = path.join(__dirname, 'mods', MOD)
+fs.rmSync(out, { recursive: true, force: true })
 
 function write (name, data) {
   const file = path.join(out, 'gamedata', name)
@@ -85,19 +86,15 @@ function build (archive) {
   }
 }
 
+const archive = openArchive(path.join(GAME, 'resources', 'configs.db'))
 try {
-  const archive = openArchive(path.join(GAME, 'resources', 'configs.db'))
-  try {
-    build(archive)
-  } finally {
-    archive.close()
-  }
-  const dist = path.join(__dirname, 'dist')
-  fs.mkdirSync(dist, { recursive: true })
-  const zip = path.join(dist, `Wait-Anywhere-SOC-EE-${VERSION}.zip`)
-  fs.rmSync(zip, { force: true })
-  execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-a', '-c', '-f', zip, 'gamedata'], { cwd: out })
-  console.log(zip)
+  build(archive)
 } finally {
-  fs.rmSync(out, { recursive: true, force: true })
+  archive.close()
 }
+const dist = path.join(__dirname, 'dist')
+fs.mkdirSync(dist, { recursive: true })
+const zip = path.join(dist, `${MOD}-${VERSION}.zip`)
+fs.rmSync(zip, { force: true })
+execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-a', '-c', '-f', zip, 'gamedata'], { cwd: out })
+console.log(zip)

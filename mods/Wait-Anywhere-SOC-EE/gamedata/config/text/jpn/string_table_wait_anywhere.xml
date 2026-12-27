@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<string_table>
+	<string id="st_wait_anywhere">
+		<text>待機</text>
+	</string>
+	<string id="st_wait_anywhere_prompt">
+		<text>どのくらい待ちますか？</text>
+	</string>
+	<string id="st_wait_anywhere_hours">
+		<text>時間</text>
+	</string>
+	<string id="st_wait_anywhere_button">
+		<text>待つ</text>
+	</string>
+	<string id="st_wait_anywhere_done">
+		<text>経過時間：</text>
+	</string>
+	<string id="st_wait_anywhere_enemies">
+		<text>近くに敵がいるため休めない。</text>
+	</string>
+	<string id="st_wait_anywhere_bleeding">
+		<text>出血中は休めない。</text>
+	</string>
+	<string id="st_wait_anywhere_radiation">
+		<text>被曝中は休めない。</text>
+	</string>
+	<string id="st_wait_anywhere_not_now">
+		<text>今は休めない。</text>
+	</string>
+	<string id="st_wait_anywhere_woken">
+		<text>何かに起こされた！</text>
+	</string>
+</string_table>

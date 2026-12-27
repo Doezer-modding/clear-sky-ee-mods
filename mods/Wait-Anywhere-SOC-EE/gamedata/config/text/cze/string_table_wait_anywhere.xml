@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="st_wait_anywhere">
+		<text>Иekat</text>
+	</string>
+	<string id="st_wait_anywhere_prompt">
+		<text>Jak dlouho chceљ иekat?</text>
+	</string>
+	<string id="st_wait_anywhere_hours">
+		<text>h</text>
+	</string>
+	<string id="st_wait_anywhere_button">
+		<text>Иekat</text>
+	</string>
+	<string id="st_wait_anywhere_done">
+		<text>Uplynulo:</text>
+	</string>
+	<string id="st_wait_anywhere_enemies">
+		<text>Nemщћeљ odpoинvat, kdyћ jsou poblнћ nepшбtelй.</text>
+	</string>
+	<string id="st_wait_anywhere_bleeding">
+		<text>Nemщћeљ odpoинvat, kdyћ krvбcнљ.</text>
+	</string>
+	<string id="st_wait_anywhere_radiation">
+		<text>Nemщћeљ odpoинvat, kdyћ jsi ozбшen.</text>
+	</string>
+	<string id="st_wait_anywhere_not_now">
+		<text>Teп nemщћeљ odpoинvat.</text>
+	</string>
+	<string id="st_wait_anywhere_woken">
+		<text>Nмco tм probudilo!</text>
+	</string>
+</string_table>
