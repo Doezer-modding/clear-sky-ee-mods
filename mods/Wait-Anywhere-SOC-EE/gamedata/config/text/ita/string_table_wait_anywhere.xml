@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="st_wait_anywhere">
+		<text>Attendi</text>
+	</string>
+	<string id="st_wait_anywhere_prompt">
+		<text>Quanto tempo vuoi attendere?</text>
+	</string>
+	<string id="st_wait_anywhere_hours">
+		<text>h</text>
+	</string>
+	<string id="st_wait_anywhere_button">
+		<text>Attendi</text>
+	</string>
+	<string id="st_wait_anywhere_done">
+		<text>Tempo trascorso:</text>
+	</string>
+	<string id="st_wait_anywhere_enemies">
+		<text>Non puoi riposare con dei nemici nelle vicinanze.</text>
+	</string>
+	<string id="st_wait_anywhere_bleeding">
+		<text>Non puoi riposare mentre sanguini.</text>
+	</string>
+	<string id="st_wait_anywhere_radiation">
+		<text>Non puoi riposare mentre sei irradiato.</text>
+	</string>
+	<string id="st_wait_anywhere_not_now">
+		<text>Non puoi riposare adesso.</text>
+	</string>
+	<string id="st_wait_anywhere_woken">
+		<text>Qualcosa ti ha svegliato!</text>
+	</string>
+</string_table>

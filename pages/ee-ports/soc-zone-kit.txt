@@ -1,0 +1,49 @@
+NAME
+Doezer's SoC Zone Kit
+
+GAME
+S.T.A.L.K.E.R.: Shadow of Chornobyl - Enhanced Edition
+
+CATEGORY
+Miscellaneous
+
+SHORT DESCRIPTION
+Optional tweaks for Shadow of Chornobyl EE
+
+MAIN FILE
+Zone Kit - Shadow of Chornobyl EE-0.7.2.zip (0.7.2)
+
+LONG DESCRIPTION (BBCode)
+[size=4][b]Description[/b][/size]
+A small set of optional tweaks for Shadow of Chornobyl EE, in the spirit of my [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/27]CS Zone Kit[/url] and [url=https://www.nexusmods.com/stalkercallofprypiatenhancededition/mods/39]CoP Zone Kit[/url], rebuilt from Shadow of Chornobyl's own files. Pick what you want in the installer; nothing is ticked by default.
+
+[list]
+[*][b]No Intro Videos[/b]: skips the logo videos at startup. The story intro and other movies are unchanged.
+[*][b]Weapons Stay in Inventory on Death[/b]: dead characters keep their pistol and rifle in their inventory instead of dropping them on the ground. Not 100% reliable, and other stalkers can still loot the body.
+[*][b]Smaller Player Icon[/b]: a smaller arrow for you on the PDA map.
+[*][b]Only Allies on Minimap[/b]: enemies and neutrals are no longer shown as dots on the minimap; allies and bodies still are. Makes the game harder.
+[*][b]Move Faster Through Water[/b]: water slows you down less (speed factor 0.80 to 0.92).
+[*][b]Real Weapon Names[/b]: real names for weapons, e.g. AK-74 instead of Akm 74/2. English and Russian; descriptions and dialogue are unchanged.
+[*][b]Job Rewards in Job List[/b]: when a trader or faction leader lists repeatable jobs, each job shows its money and item reward.
+[*][b]Easier Stealth[/b]: characters are slower to spot you, see less far and through less cover, and hear your footsteps less. The dark now hides you much better: vanilla Shadow of Chornobyl lets them see you at night almost as well as by day. Keep your flashlight off. Changes difficulty.
+[*][b]Strong Stealth: Darkness Hides You[/b] (pick this or Easier Stealth, not both): Splinter Cell style. In the dark, people (stalkers, bandits, soldiers, Monolith and zombified stalkers) who are not alerted can stand a few meters from you without noticing you, while daylight and flashlights still give you away. Once alerted, they can still find and shoot you in the dark, just slower than vanilla. Friendly and neutral people still notice you nearby, so quests (like freeing Nimble), greetings and wounded stalkers work in the dark. Footsteps are quieter. Mutants are unchanged. Much easier than vanilla.
+[/list]
+All options are safe to add or remove mid-game.
+
+[size=4][b]Installation[/b][/size]
+[list]
+[*]With Vortex: click "Mod Manager Download" or download manually and install, then pick your options in the installer and deploy.
+[*]Manually: use a mod manager that supports FOMOD installers, or copy the gamedata folder of each option you want from the archive's "options" folder into the game folder. Back up any files it replaces.
+[/list]
+
+[size=4][b]Uninstallation[/b][/size]
+[list]
+[*]With Vortex: remove the mod and deploy.
+[*]Manually: delete the files the mod added to gamedata and restore any files you backed up.
+[/list]
+
+[size=4][b]Compatibility[/b][/size]
+Each option replaces game files: ui_movies.xml (No Intro Videos), death_manager.script (Weapons Stay in Inventory on Death), map_spots.xml (Smaller Player Icon), map_spots_relations.xml (Only Allies on Minimap), gamemtl.xr (Move Faster Through Water), the weapon and task bar text files (Real Weapon Names), task_manager.script (Job Rewards in Job List), m_stalker.ltx (Easier Stealth and Strong Stealth) and m_stalker_zombied.ltx, xr_logic.script, xr_meet.script and xr_wounded.script (Strong Stealth). Mods that change the same file will conflict; let the one you prefer win in Vortex. Only Allies on Minimap does nothing with Light HUD, which removes the minimap.
+
+[size=4][b]Credits[/b][/size]
+Most ideas come from the Sky Reclamation Project (SRP) by Decane and its contributors, through my CS Zone Kit; this is a separate implementation for Shadow of Chornobyl EE, so report problems here. Thanks to GSC Game World. Mod made with AI assistance.

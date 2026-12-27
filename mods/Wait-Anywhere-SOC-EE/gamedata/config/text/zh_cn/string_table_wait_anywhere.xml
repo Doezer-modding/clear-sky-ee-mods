@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<string_table>
+	<string id="st_wait_anywhere">
+		<text>等待</text>
+	</string>
+	<string id="st_wait_anywhere_prompt">
+		<text>你想等待多久？</text>
+	</string>
+	<string id="st_wait_anywhere_hours">
+		<text>小时</text>
+	</string>
+	<string id="st_wait_anywhere_button">
+		<text>等待</text>
+	</string>
+	<string id="st_wait_anywhere_done">
+		<text>已过去：</text>
+	</string>
+	<string id="st_wait_anywhere_enemies">
+		<text>附近有敌人，无法休息。</text>
+	</string>
+	<string id="st_wait_anywhere_bleeding">
+		<text>流血时无法休息。</text>
+	</string>
+	<string id="st_wait_anywhere_radiation">
+		<text>受到辐射时无法休息。</text>
+	</string>
+	<string id="st_wait_anywhere_not_now">
+		<text>现在无法休息。</text>
+	</string>
+	<string id="st_wait_anywhere_woken">
+		<text>有什么东西把你吵醒了！</text>
+	</string>
+</string_table>

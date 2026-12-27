@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="st_wait_anywhere">
+		<text>Warten</text>
+	</string>
+	<string id="st_wait_anywhere_prompt">
+		<text>Wie lange mцchtest du warten?</text>
+	</string>
+	<string id="st_wait_anywhere_hours">
+		<text>Std.</text>
+	</string>
+	<string id="st_wait_anywhere_button">
+		<text>Warten</text>
+	</string>
+	<string id="st_wait_anywhere_done">
+		<text>Vergangene Zeit:</text>
+	</string>
+	<string id="st_wait_anywhere_enemies">
+		<text>Du kannst dich nicht ausruhen, solange Feinde in der Nдhe sind.</text>
+	</string>
+	<string id="st_wait_anywhere_bleeding">
+		<text>Du kannst dich nicht ausruhen, solange du blutest.</text>
+	</string>
+	<string id="st_wait_anywhere_radiation">
+		<text>Du kannst dich nicht ausruhen, solange du verstrahlt bist.</text>
+	</string>
+	<string id="st_wait_anywhere_not_now">
+		<text>Du kannst dich gerade nicht ausruhen.</text>
+	</string>
+	<string id="st_wait_anywhere_woken">
+		<text>Etwas hat dich geweckt!</text>
+	</string>
+</string_table>
