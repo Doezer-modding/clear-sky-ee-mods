@@ -9,11 +9,12 @@ name: Publish to Nexus Mods
 # SoC Zone Kit: same with SOC_VERSION and zone-kit-ee/Zone Kit - Shadow of Chornobyl EE.zip.
 # CoP-Inspired Inventory: bump VERSION in build-soc-inventory-ui.js and rebuild locally;
 #   commit the tested archive as soc-inventory-ui/CoP-Inspired-Inventory-SOC-EE.zip.
+# Runtime Weight Limits (SoC EE): bump VERSIONS["SoC"] in runtime-weight-limits/build-ee.py, test in game, commit; the runner builds the ZIP.
 #   secret    NEXUSMODS_API_KEY              organization secret
 #   variables NEXUS_FILE_ID_FASTER_CROUCHING, NEXUS_FILE_ID_NO_EXCLUSIVE_UPGRADES, NEXUS_FILE_ID_FASTER_BOLT_THROW, NEXUS_FILE_ID_FASTER_PISTOL_DRAW, NEXUS_FILE_ID_UNLOAD_ALL_WEAPONS, NEXUS_FILE_ID_ARTIFACT_LOADOUTS, NEXUS_FILE_ID_TELEPORT, NEXUS_FILE_ID_CAMP_NAMES, NEXUS_FILE_ID_LAST_SAVE_{CS,CS_CENTERED_UI,SOC,COP,COP_UNOFFICIAL},
 #             NEXUS_FILE_ID_FIX_PACK, NEXUS_FILE_ID_FORGIVING_FALLS, NEXUS_FILE_ID_COP_ZONE_KIT, NEXUS_FILE_ID_SOC_ZONE_KIT, NEXUS_FILE_ID_WAIT_ANYWHERE_SOC_EE
 #             the File ID under "Advanced" on each mod's Files tab
-#             Inventory: NEXUS_FILE_ID_COP_INSPIRED_INVENTORY_SOC_EE
+#             Inventory: NEXUS_FILE_ID_COP_INSPIRED_INVENTORY_SOC_EE, NEXUS_FILE_ID_RUNTIME_WEIGHT_LIMITS_SOC_EE
 
 on:
   workflow_dispatch:
@@ -41,6 +42,7 @@ on:
           - Doezer's SoC Zone Kit
           - Wait-Anywhere-SOC-EE
           - CoP-Inspired-Inventory-SOC-EE
+          - Runtime-Weight-Limits-SOC-EE
       changelog:
         description: Changelog for this version (optional; only used for mods with a known mod ID)
         type: string
@@ -72,6 +74,7 @@ jobs:
           [ "$MOD" = "Artifact-Loadouts" ] && echo "mod_id=33324651249699" >> "$GITHUB_OUTPUT"
           [ "$MOD" = "Wait-Anywhere-SOC-EE" ] && echo "mod_id=33316061315126" >> "$GITHUB_OUTPUT"
           [ "$MOD" = "CoP-Inspired-Inventory-SOC-EE" ] && echo "mod_id=33316061315127" >> "$GITHUB_OUTPUT"
+          [ "$MOD" = "Runtime-Weight-Limits-SOC-EE" ] && echo "mod_id=33316061315128" >> "$GITHUB_OUTPUT"
           case "$MOD" in
             "Faster-Crouching"|"No-Exclusive-Upgrades"|"Faster-Bolt-Throw"|"Faster-Pistol-Draw"|"Forgiving-Falls") var="NEXUS_FILE_ID_$(echo "$MOD" | tr 'a-z-' 'A-Z_')" ;;
             "Unload-All-Weapons") script=build-unload-all.js; var=NEXUS_FILE_ID_UNLOAD_ALL_WEAPONS ;;
@@ -89,6 +92,13 @@ jobs:
               test -n "$version" || { echo "::error::No VERSION in build-soc-inventory-ui.js"; exit 1; }
               var=NEXUS_FILE_ID_COP_INSPIRED_INVENTORY_SOC_EE
               zip="$MOD-$version.zip"; cp "soc-inventory-ui/$MOD.zip" "$zip"
+              { echo "zip=$zip"; echo "version=$version"; echo "var=$var"; } >> "$GITHUB_OUTPUT"; exit 0 ;;
+            "Runtime-Weight-Limits-SOC-EE")
+              version=$(sed -n 's/^VERSIONS = {"SoC": "\([^"]*\)".*/\1/p' runtime-weight-limits/build-ee.py)
+              test -n "$version" || { echo "::error::No SoC version in runtime-weight-limits/build-ee.py"; exit 1; }
+              var=NEXUS_FILE_ID_RUNTIME_WEIGHT_LIMITS_SOC_EE
+              python3 -I runtime-weight-limits/build-ee.py SoC
+              zip="$MOD-$version.zip"; cp "dist/Runtime-Weight-Limits-SoC-EE-$version.zip" "$zip"
               { echo "zip=$zip"; echo "version=$version"; echo "var=$var"; } >> "$GITHUB_OUTPUT"; exit 0 ;;
             "Doezer's CS Zone Kit")
               version=$(sed -n "s/^VERSION = '\\(.*\\)'.*/\\1/p" fix-pack/build_fomod.py)
