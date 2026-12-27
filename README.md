@@ -14,6 +14,7 @@
 - **Runtime Weight Limits**: A "Set limit" button under the inventory weight (or F11) sets a carry limit, with a 20 kg walking allowance. Clear Sky EE GOG 1.10.3+68-42 only. Build locally with `node build-runtime-weight-limits.js ["path to the game folder"]`; check with `python -I tests/test_runtime_weight_limits.py`. The build reads the base scripts from your game; the generated ZIP is not checked in.
 
 ## Shadow of Chornobyl EE
+- **CoP-Inspired Inventory**: an inventory-only reskin with a right-hand backpack and regrouped equipment. See the [build and install guide](pages/ee-ports/soc-inventory-ui.md).
 - **Wait Anywhere**: F6 opens a window to let 1 to 12 hours pass (fade to black, fast clock, full stamina), refused near enemies, while bleeding or irradiated. Adds one line to `bind_stalker.script`. Build locally with `node build-wait-anywhere.js ["path to the game folder"]`; check with `python -I tests/test_wait_anywhere.py`.
 
 ## Last Save Main Menu (Clear Sky, Shadow of Chornobyl, Call of Prypiat EE)

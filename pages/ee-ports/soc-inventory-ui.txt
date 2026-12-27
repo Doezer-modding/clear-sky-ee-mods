@@ -1,0 +1,15 @@
+[b]CoP-Inspired Inventory[/b]
+
+A Call of Prypiat-inspired layout for the inventory in Shadow of Chornobyl Enhanced Edition. Your backpack and money sit on the right, weapons and armour are grouped in the centre, and item details, artefacts and the existing quick slots sit on the left.
+
+Includes standard, widescreen and widescreen controller layouts. It changes the look of the inventory without changing how equipment, trading or looting work.
+
+[b]Installation[/b]
+Install the ZIP with Vortex, enable the mod and deploy. For a manual install, back up any existing copies of the files this archive replaces, then extract the archive so its gamedata folder merges with the game's gamedata folder. Use only one mod that replaces the inventory layout, unless you have a compatibility patch.
+
+[b]Uninstallation[/b]
+In Vortex, disable or remove the mod and redeploy. For a manual install, remove only the files from this archive and restore any backed-up files.
+
+[b]Acknowledgements[/b]
+Thanks to GSC Game World for S.T.A.L.K.E.R. and the original inventory designs.
+Mod and banner made with AI assistance.
