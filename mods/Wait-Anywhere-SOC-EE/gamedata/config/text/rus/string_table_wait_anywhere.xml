@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="st_wait_anywhere">
+		<text>Ожидание</text>
+	</string>
+	<string id="st_wait_anywhere_prompt">
+		<text>Сколько времени вы хотите подождать?</text>
+	</string>
+	<string id="st_wait_anywhere_hours">
+		<text>ч</text>
+	</string>
+	<string id="st_wait_anywhere_button">
+		<text>Ждать</text>
+	</string>
+	<string id="st_wait_anywhere_done">
+		<text>Прошло:</text>
+	</string>
+	<string id="st_wait_anywhere_enemies">
+		<text>Нельзя отдыхать, когда рядом враги.</text>
+	</string>
+	<string id="st_wait_anywhere_bleeding">
+		<text>Нельзя отдыхать при кровотечении.</text>
+	</string>
+	<string id="st_wait_anywhere_radiation">
+		<text>Нельзя отдыхать, когда вы облучены.</text>
+	</string>
+	<string id="st_wait_anywhere_not_now">
+		<text>Сейчас нельзя отдыхать.</text>
+	</string>
+	<string id="st_wait_anywhere_woken">
+		<text>Что-то вас разбудило!</text>
+	</string>
+</string_table>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="st_wait_anywhere">
+		<text>Czekaj</text>
+	</string>
+	<string id="st_wait_anywhere_prompt">
+		<text>Jak dіugo chcesz czekaж?</text>
+	</string>
+	<string id="st_wait_anywhere_hours">
+		<text>godz.</text>
+	</string>
+	<string id="st_wait_anywhere_button">
+		<text>Czekaj</text>
+	</string>
+	<string id="st_wait_anywhere_done">
+		<text>Minкіo:</text>
+	</string>
+	<string id="st_wait_anywhere_enemies">
+		<text>Nie moїesz odpocz№ж, gdy w pobliїu s№ wrogowie.</text>
+	</string>
+	<string id="st_wait_anywhere_bleeding">
+		<text>Nie moїesz odpocz№ж, gdy krwawisz.</text>
+	</string>
+	<string id="st_wait_anywhere_radiation">
+		<text>Nie moїesz odpocz№ж, gdy jesteњ napromieniowany.</text>
+	</string>
+	<string id="st_wait_anywhere_not_now">
+		<text>Nie moїesz teraz odpocz№ж.</text>
+	</string>
+	<string id="st_wait_anywhere_woken">
+		<text>Coњ ciк obudziіo!</text>
+	</string>
+</string_table>

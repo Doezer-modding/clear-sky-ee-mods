@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<string_table>
+	<string id="st_wait_anywhere">
+		<text>대기</text>
+	</string>
+	<string id="st_wait_anywhere_prompt">
+		<text>얼마나 기다리시겠습니까?</text>
+	</string>
+	<string id="st_wait_anywhere_hours">
+		<text>시간</text>
+	</string>
+	<string id="st_wait_anywhere_button">
+		<text>대기</text>
+	</string>
+	<string id="st_wait_anywhere_done">
+		<text>경과 시간:</text>
+	</string>
+	<string id="st_wait_anywhere_enemies">
+		<text>근처에 적이 있어 쉴 수 없다.</text>
+	</string>
+	<string id="st_wait_anywhere_bleeding">
+		<text>출혈 중에는 쉴 수 없다.</text>
+	</string>
+	<string id="st_wait_anywhere_radiation">
+		<text>피폭 중에는 쉴 수 없다.</text>
+	</string>
+	<string id="st_wait_anywhere_not_now">
+		<text>지금은 쉴 수 없다.</text>
+	</string>
+	<string id="st_wait_anywhere_woken">
+		<text>무언가에 잠이 깼다!</text>
+	</string>
+</string_table>

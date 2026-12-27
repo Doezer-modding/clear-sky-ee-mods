@@ -1,0 +1,39 @@
+NAME
+Wait Anywhere
+
+GAME
+S.T.A.L.K.E.R.: Shadow of Chornobyl - Enhanced Edition
+
+CATEGORY
+Gameplay
+
+SHORT DESCRIPTION
+Press F6 to rest and let 1 to 12 hours pass, anywhere it is safe, in Shadow of Chornobyl Enhanced Edition.
+
+MAIN FILE
+Wait-Anywhere-SOC-EE-1.0.1.zip (1.0.1)
+
+LONG DESCRIPTION (BBCode)
+Shadow of Chornobyl has no way to sleep or wait. Press [b]F6[/b] to open a small window, pick 1 to 12 hours with the - and + buttons (or the Left and Right arrows), then Wait (or Enter). The screen fades to black, the clock runs fast until the time is up, and you wake up with full stamina. Esc or Cancel closes the window.
+
+You cannot rest with a live mutant or an enemy within about 50 metres, while bleeding or irradiated, or during a scripted scene. A news message tells you why. If something hurts you while you wait, you wake up at once.
+Translated into every language of the game.
+
+[b]Install[/b]
+Vortex: install the ZIP for Shadow of Chornobyl EE, enable it, and deploy.
+Manual: extract the ZIP into the game folder.
+
+[b]Uninstall[/b]
+Vortex: disable or remove the mod and deploy again.
+Manual: remove wait_anywhere.script and bind_stalker.script from gamedata\scripts, ui_wait_anywhere.xml from gamedata\config\ui, ui_wait_anywhere_black.dds from gamedata\textures\ui, and string_table_wait_anywhere.xml from each gamedata\config\text language folder.
+Nothing is stored in your saves, so you can remove it at any time.
+
+[b]Compatibility[/b]
+Adds one line to bind_stalker.script. Other mods replacing that file, such as Field Repair Kit, need a merge: the Vortex extension's .script merge combines them.
+F6 is read directly from the keyboard and cannot be rebound.
+
+[b]Bug reports[/b]
+The mod writes what it does to logs\wait_anywhere.log in your Shadow of Chornobyl EE saved games folder. If something goes wrong, an on-screen message appears and the mod stays off until you load again: please attach that file to your report.
+
+Idea from Sleep for ClearSky by Atempad; this is a new, simpler implementation for the Enhanced Edition. Thanks to GSC Game World.
+Mod and banner made with AI assistance (Claude)

@@ -1,0 +1,16 @@
+{
+  "eng": ["windows-1252", "Wait", "How long do you want to wait?", "h", "Wait", "Time passed:", "You can't rest with enemies nearby.", "You can't rest while bleeding.", "You can't rest while irradiated.", "You can't rest right now.", "Something woke you up!"],
+  "fra": ["windows-1252", "Attendre", "Combien de temps voulez-vous attendre ?", "h", "Attendre", "Temps écoulé :", "Impossible de se reposer avec des ennemis à proximité.", "Impossible de se reposer en saignant.", "Impossible de se reposer en étant irradié.", "Impossible de se reposer pour le moment.", "Quelque chose vous a réveillé !"],
+  "ger": ["windows-1252", "Warten", "Wie lange möchtest du warten?", "Std.", "Warten", "Vergangene Zeit:", "Du kannst dich nicht ausruhen, solange Feinde in der Nähe sind.", "Du kannst dich nicht ausruhen, solange du blutest.", "Du kannst dich nicht ausruhen, solange du verstrahlt bist.", "Du kannst dich gerade nicht ausruhen.", "Etwas hat dich geweckt!"],
+  "ita": ["windows-1252", "Attendi", "Quanto tempo vuoi attendere?", "h", "Attendi", "Tempo trascorso:", "Non puoi riposare con dei nemici nelle vicinanze.", "Non puoi riposare mentre sanguini.", "Non puoi riposare mentre sei irradiato.", "Non puoi riposare adesso.", "Qualcosa ti ha svegliato!"],
+  "spa": ["windows-1252", "Esperar", "¿Cuánto tiempo quieres esperar?", "h", "Esperar", "Tiempo transcurrido:", "No puedes descansar con enemigos cerca.", "No puedes descansar mientras sangras.", "No puedes descansar mientras estás irradiado.", "No puedes descansar ahora.", "¡Algo te ha despertado!"],
+  "pol": ["windows-1250", "Czekaj", "Jak długo chcesz czekać?", "godz.", "Czekaj", "Minęło:", "Nie możesz odpocząć, gdy w pobliżu są wrogowie.", "Nie możesz odpocząć, gdy krwawisz.", "Nie możesz odpocząć, gdy jesteś napromieniowany.", "Nie możesz teraz odpocząć.", "Coś cię obudziło!"],
+  "cze": ["windows-1250", "Čekat", "Jak dlouho chceš čekat?", "h", "Čekat", "Uplynulo:", "Nemůžeš odpočívat, když jsou poblíž nepřátelé.", "Nemůžeš odpočívat, když krvácíš.", "Nemůžeš odpočívat, když jsi ozářen.", "Teď nemůžeš odpočívat.", "Něco tě probudilo!"],
+  "rus": ["windows-1251", "Ожидание", "Сколько времени вы хотите подождать?", "ч", "Ждать", "Прошло:", "Нельзя отдыхать, когда рядом враги.", "Нельзя отдыхать при кровотечении.", "Нельзя отдыхать, когда вы облучены.", "Сейчас нельзя отдыхать.", "Что-то вас разбудило!"],
+  "ukr": ["windows-1251", "Очікування", "Скільки часу ви хочете почекати?", "год", "Чекати", "Минуло:", "Не можна відпочивати, коли поруч вороги.", "Не можна відпочивати під час кровотечі.", "Не можна відпочивати, коли ви опромінені.", "Зараз не можна відпочивати.", "Щось вас розбудило!"],
+  "jpn": ["utf-8", "待機", "どのくらい待ちますか？", "時間", "待つ", "経過時間：", "近くに敵がいるため休めない。", "出血中は休めない。", "被曝中は休めない。", "今は休めない。", "何かに起こされた！"],
+  "kor": ["utf-8", "대기", "얼마나 기다리시겠습니까?", "시간", "대기", "경과 시간:", "근처에 적이 있어 쉴 수 없다.", "출혈 중에는 쉴 수 없다.", "피폭 중에는 쉴 수 없다.", "지금은 쉴 수 없다.", "무언가에 잠이 깼다!"],
+  "zh_cn": ["utf-8", "等待", "你想等待多久？", "小时", "等待", "已过去：", "附近有敌人，无法休息。", "流血时无法休息。", "受到辐射时无法休息。", "现在无法休息。", "有什么东西把你吵醒了！"],
+  "zh_tw": ["utf-8", "等待", "你想等待多久？", "小時", "等待", "已過去：", "附近有敵人，無法休息。", "流血時無法休息。", "受到輻射時無法休息。", "現在無法休息。", "有什麼東西把你吵醒了！"],
+  "zho": ["utf-8", "等待", "你想等待多久？", "小時", "等待", "已過去：", "附近有敵人，無法休息。", "流血時無法休息。", "受到輻射時無法休息。", "現在無法休息。", "有什麼東西把你吵醒了！"]
+}
