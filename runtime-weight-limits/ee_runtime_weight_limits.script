@@ -86,7 +86,7 @@ local function locate()
     return object, native, carry_at, walk_at, carry, walk
 end
 
-local function apply(carry_at, walk_at, before_carry, before_walk, carry, walk)
+local function apply(carry_at, walk_at, before_carry, before_walk, carry, walk, persist)
     assert((carry == before_carry or writable(carry_at)) and (walk == before_walk or writable(walk_at)),
         "Live weight fields are not writable")
     local tried_carry, tried_walk
@@ -99,6 +99,7 @@ local function apply(carry_at, walk_at, before_carry, before_walk, carry, walk)
             tried_walk = true
             assert(write(walk_at, walk), "Could not verify the new walk limit")
         end
+        if persist then persist() end
     end)
     if not ok then
         local carry_restored = not tried_carry or read(carry_at, F32) == before_carry or write(carry_at, before_carry)
@@ -107,12 +108,19 @@ local function apply(carry_at, walk_at, before_carry, before_walk, carry, walk)
     end
 end
 
+local function notify(message)
+    if BUILD.name == "SoC" then
+        local texture, rect = get_texture_info("ui_iconsTotal_locations", "ui_iconsTotal_locations")
+        db.actor:give_game_news("Runtime Weight Limits: " .. message, texture, rect, 0, 10000)
+    else
+        db.actor:give_game_news("Runtime Weight Limits", message, "ui_iconsTotal_grouping", 0, 10000)
+    end
+end
+
 local function report(operation, carry)
     local ok, message = pcall(operation, carry)
     if db.actor then
-        local notified, problem = pcall(function()
-            db.actor:give_game_news("Runtime Weight Limits", tostring(message), "ui_iconsTotal_grouping", 0, 10000)
-        end)
+        local notified, problem = pcall(notify, tostring(message))
         if not notified then error(tostring(message) .. "; notification failed: " .. tostring(problem), 0) end
     elseif not ok then
         error(message, 0)
@@ -124,38 +132,80 @@ local function describe(carry, walk)
     return ("Base carry: %g kg; base walk: %g kg"):format(carry, walk)
 end
 
+local function read_limits()
+    local ok, carry, walk = pcall(function()
+        local _, _, _, _, carry, walk = locate()
+        return carry, walk
+    end)
+    if not ok then return nil, carry end
+    return carry, walk
+end
+
 function current()
     return report(function()
-        local _, _, _, _, carry, walk = locate()
+        local carry, walk = read_limits()
+        assert(carry, walk)
         return describe(carry, walk)
     end)
+end
+
+local function set_limit(carry, persist)
+    assert(kg(carry) and carry >= 1 and carry <= 10000 and carry % 1 == 0,
+        "Enter a whole carry weight from 1 to 10000 kg")
+    local object, native, carry_at, walk_at, before_carry, before_walk = locate()
+    local walk = carry + 20
+    apply(carry_at, walk_at, before_carry, before_walk, carry, walk, persist)
+    -- CoP can add or remove outfit upgrade weight while the mod is active.
+    local restore_carry = original and original.carry + (before_carry - original.last_carry) or before_carry
+    local restore_walk = original and original.walk + (before_walk - original.last_walk) or before_walk
+    original = { object = object, native = native, carry_at = carry_at, walk_at = walk_at,
+        carry = restore_carry, walk = restore_walk, last_carry = carry, last_walk = walk }
+    return describe(carry, walk)
+end
+
+local function reset_limit()
+    local _, _, carry_at, walk_at, before_carry, before_walk = locate()
+    local clear = ee_weight_limits_settings.clear
+    if not original then
+        clear()
+        return describe(before_carry, before_walk)
+    end
+    local carry = tonumber(ffi.new(F32, original.carry + (before_carry - original.last_carry))[0])
+    local walk = tonumber(ffi.new(F32, original.walk + (before_walk - original.last_walk))[0])
+    assert(kg(carry) and kg(walk), "Could not verify the original limits; reload without saving")
+    apply(carry_at, walk_at, before_carry, before_walk, carry, walk, clear)
+    original = nil
+    return describe(carry, walk)
+end
+
+local function set_preference(carry)
+    return set_limit(carry, function() ee_weight_limits_settings.save(carry) end)
 end
 
 function set(carry)
-    return report(function()
-        assert(kg(carry) and carry >= 1 and carry <= 10000 and carry % 1 == 0,
-            "Enter a whole carry weight from 1 to 10000 kg")
-        local object, native, carry_at, walk_at, before_carry, before_walk = locate()
-        local walk = carry + 20
-        apply(carry_at, walk_at, before_carry, before_walk, carry, walk)
-        -- CoP can add or remove outfit upgrade weight while the mod is active.
-        local restore_carry = original and original.carry + (before_carry - original.last_carry) or before_carry
-        local restore_walk = original and original.walk + (before_walk - original.last_walk) or before_walk
-        original = { object = object, native = native, carry_at = carry_at, walk_at = walk_at,
-            carry = restore_carry, walk = restore_walk, last_carry = carry, last_walk = walk }
-        return describe(carry, walk)
-    end)
+    return report(set_preference, carry)
 end
 
 function reset()
-    return report(function()
-        local _, _, carry_at, walk_at, before_carry, before_walk = locate()
-        assert(original, "No limit change to reset for this actor")
-        local carry = tonumber(ffi.new(F32, original.carry + (before_carry - original.last_carry))[0])
-        local walk = tonumber(ffi.new(F32, original.walk + (before_walk - original.last_walk))[0])
-        assert(kg(carry) and kg(walk), "Could not verify the original limits; reload without saving")
-        apply(carry_at, walk_at, before_carry, before_walk, carry, walk)
-        original = nil
-        return describe(carry, walk)
+    return report(reset_limit)
+end
+
+limits = read_limits
+
+function configure(carry)
+    return pcall(set_preference, carry)
+end
+
+function clear()
+    return pcall(reset_limit)
+end
+
+function restore()
+    original = nil
+    local ok, reason = pcall(function()
+        local carry = ee_weight_limits_settings.load()
+        if carry then set_limit(carry) end
     end)
+    if not ok then report(function() error(reason, 0) end) end
+    return ok, reason
 end

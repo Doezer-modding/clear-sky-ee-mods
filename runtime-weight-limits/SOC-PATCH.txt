@@ -1,0 +1,29 @@
+Runtime Weight Limits @VERSION@ for Shadow of Chornobyl - Enhanced Edition
+=======================================================================
+
+Supported: 64-bit GOG build 1.10.3+68-42, Windows, keyboard and mouse.
+Requires the Shadow of Chornobyl EE Vortex extension 1.1.3 or later:
+https://www.nexusmods.com/site/mods/2797
+
+1. Close the game. Update the Vortex game extension to 1.1.3 or later,
+   then fully quit and reopen Vortex before installing this mod.
+2. Disable or remove any older Runtime Weight Limits mod. Use Mod Manager
+   Download on Nexus, or select this ZIP with Vortex's Install From File.
+   Enable and deploy. The installer applies the patch using your own game
+   files. No separate patcher or build step is needed.
+   If other mods change the actor binder, enable script
+   merging on the extension's Mod conflicts page.
+   Review any overlapping changes the merger reports before playing.
+3. In game, open the inventory and click Weight limits at the bottom
+   right, next to Exit. F11 with no menu open is a shortcut. Apply sets your carry limit
+   and a base walk limit 20 kg higher. Reset restores the original limits
+   and clears the saved preference. Cancel or Esc makes no change. Your
+   limit is applied again each time you load a save.
+
+Do not use the console's run_string command to change limits: on the
+tested setup, run_string crashed the game even without this mod.
+
+To uninstall, use Reset if you want to clear your saved preference, then
+disable or remove the mod and deploy again with the game closed.
+
+No stock scripts or executable files are included in this ZIP.

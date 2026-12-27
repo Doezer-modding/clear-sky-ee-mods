@@ -1,0 +1,37 @@
+NAME
+Runtime Weight Limits
+
+SHORT DESCRIPTION
+Set your carry limit from the inventory in Call of Prypiat EE. Keep walking with up to 20 kg extra.
+
+CATEGORY
+Miscellaneous
+
+TAGS
+Gameplay, Quality of Life
+
+VERSION
+0.2.5
+
+AI DISCLOSURE
+Mod Content: AI-Generated (port code, UI integration, and script patches).
+Media: AI-Generated (mod page description and cover art).
+AI wrote the CoP EE port and script patches, helped integrate the Clear Sky UI, and generated the cover art and page copy.
+
+LONG DESCRIPTION (BBCode)
+Open the inventory and click [b]Set limit (F11)[/b] below the weight display, or press [b]F11[/b]. Enter a whole carry limit from 1 to 10,000 kg and click [b]Apply[/b]. The base walk limit is 20 kg higher: set a carry limit of 250 kg, and the base walk limit is 270 kg. Outfit and artifact bonuses still apply as handled by the game.
+
+Your preference is reapplied when you load a save or restart the game. [b]Reset[/b] restores the limits the game would have used without the mod and clears the saved preference. [b]Cancel[/b] or [b]Esc[/b] leaves the limits unchanged.
+
+[size=4][b]Requirements and compatibility[/b][/size]
+S.T.A.L.K.E.R.: Call of Prypiat - Enhanced Edition, [b]64-bit GOG build 1.10.3+68-42[/b], Windows, and keyboard and mouse. Requires the [url=https://www.nexusmods.com/site/mods/2798]Call of Prypiat EE Vortex extension[/url] [b]1.1.3 or newer[/b]. Steam and other game builds are not supported by this release.
+
+The mod changes the inventory menu and actor binder scripts. If another mod edits either script, enable [b]script merging[/b] in the [url=https://www.nexusmods.com/site/mods/2798]Call of Prypiat EE Vortex extension[/url], or merge the changes manually. Disable other carry-limit mods and remove the older console-only version before upgrading.
+
+[size=4][b]Install and uninstall[/b][/size]
+With the updated CoP EE extension installed, choose [b]Mod Manager Download[/b] or use [b]Install From File[/b] in Vortex. Enable the mod and deploy with the game closed. The extension applies the patch to your own game files during installation. No stock scripts are included in the download, and you do not need to run a separate tool.
+
+To uninstall, use [b]Reset[/b] first if you want to clear your saved preference, then disable or remove the mod and deploy again. Load a save after uninstalling to restore the game's limits.
+
+[size=4][b]Credits[/b][/size]
+Thanks to GSC Game World for Call of Prypiat. Based on [url=https://www.nexusmods.com/stalkerclearskyenhancededition/mods/33]Runtime Weight Limits for Clear Sky EE[/url].

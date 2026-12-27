@@ -1,5 +1,9 @@
 # Shadow of Chornobyl EE: weight probe
 
+**Do not run the console test below on the tested GOG setup.** Even a trivial
+`run_string` command crashed with this probe and Runtime Weight Limits disabled.
+Use a non-console test instead.
+
 1. Close the game. In Vortex's Shadow of Chornobyl EE profile, remove the
    previous **SoC-EE-Weight-Probe** mod (keep its downloaded archive), then
    install the updated `SoC-EE-Weight-Probe.zip` from Downloads, enable it, and

@@ -1,0 +1,23 @@
+Runtime Weight Limits @VERSION@ for Call of Prypiat - Enhanced Edition
+===================================================================
+
+Supported: 64-bit GOG build 1.10.3+68-42, Windows, keyboard and mouse.
+Requires the Call of Prypiat EE Vortex extension 1.1.3 or later:
+https://www.nexusmods.com/site/mods/2798
+
+1. Close the game. Update the Vortex game extension to 1.1.3 or later.
+2. Disable or remove any older Runtime Weight Limits mod. Use Mod Manager
+   Download on Nexus, or select this ZIP with Vortex's Install From File.
+   Enable and deploy. The installer applies the patch using your own game
+   files. No separate patcher or build step is needed.
+   If other mods change the inventory menu or actor binder, enable script
+   merging on the extension's Mod conflicts page.
+   Review any overlapping changes the merger reports before playing.
+3. Open the inventory and click Set limit (F11) or press F11. Apply sets
+   your carry limit and a base walk limit 20 kg higher. Reset restores the
+   original limits and clears the saved preference. Cancel makes no change.
+
+To uninstall, use Reset if you want to clear your saved preference, then
+disable or remove the mod and deploy again with the game closed.
+
+No stock scripts or executable files are included in this ZIP.

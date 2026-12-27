@@ -61,5 +61,7 @@ One Nexus page per mod, under the Enhanced Edition. Texts are in `pages/`, banne
 the "Publish to Nexus Mods" workflow in the Actions tab; the Last Save mods need their `NEXUS_FILE_ID_LAST_SAVE_*` variables first (see the workflow header).
 Runtime Weight Limits is updated manually on [Nexus Mods](https://www.nexusmods.com/stalkerclearskyenhancededition/mods/33):
 build its ZIP locally with `node build-runtime-weight-limits.js` and upload it from the mod's Files tab. The Actions runner has no copy of the game.
+The SoC EE and CoP EE ports are uploaded the same way: build both with `python -I runtime-weight-limits\build-ee.py`; page texts are
+`pages/runtime-weight-limits-{shadow-of-chornobyl,call-of-prypiat}-ee.txt` and banners come from `art\banner-runtime-weight-limits.ps1 -Game soc|cop`.
 
 Game files and artwork belong to GSC Game World. Banners and the Last Save code were made with AI assistance.

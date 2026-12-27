@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "patches": [
+    {
+      "file": "bind_stalker.script",
+      "sha256": "c8e746df30c10d05445b78ac54a5ed2b51438e1774218e4174d54f3a0643f1d0",
+      "offset": 11739,
+      "insert": "\tweight_limits_ui.update(self.bCheckStart)\r\n"
+    }
+  ]
+}
