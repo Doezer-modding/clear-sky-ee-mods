@@ -32,5 +32,8 @@ Nothing is stored in your saves, so you can remove it at any time.
 Adds one line to bind_stalker.script. Other mods replacing that file, such as Field Repair Kit, need a merge: the Vortex extension's .script merge combines them.
 F6 is read directly from the keyboard and cannot be rebound.
 
+[b]Bug reports[/b]
+The mod writes what it does to logs\wait_anywhere.log in your Shadow of Chornobyl EE saved games folder. If something goes wrong, an on-screen message appears and the mod stays off until you load again: please attach that file to your report.
+
 Idea from Sleep for ClearSky by Atempad; this is a new, simpler implementation for the Enhanced Edition. Thanks to GSC Game World.
 Mod and banner made with AI assistance (Claude)
