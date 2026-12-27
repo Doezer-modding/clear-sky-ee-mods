@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "patches": [
+    {
+      "file": "actor_menu.script",
+      "sha256": "e40df039b05851a4aa82f3babf20d3abf6b100c7df411262c99701871c6a696f",
+      "offset": 386,
+      "insert": "\tif mode < 10 then weight_limits_ui.menu_mode(mode) end\r\n"
+    },
+    {
+      "file": "bind_stalker.script",
+      "sha256": "019b951858cbebe69a16627e17d79b5d14254c411aacf9101186616a1b809a09",
+      "offset": 10677,
+      "insert": "\tif db.actor and self.ee_weight_limits_spawn ~= self.spawn_frame then\r\n\t\tself.ee_weight_limits_spawn = self.spawn_frame\r\n\t\tee_runtime_weight_limits.restore()\r\n\tend\r\n"
+    }
+  ]
+}

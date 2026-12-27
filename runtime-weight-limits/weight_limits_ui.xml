@@ -31,12 +31,21 @@
 			<text font="graffiti22" align="c"/>
 		</cancel>
 	</form>
+	<!-- SoC inventory overlay: bottom bar, left of the stock exit button (1024x768 canvas) -->
+	<inventory_button x="688" y="734" width="150" height="29" stretch="1">
+		<texture>ui_button_ordinary_e</texture>
+		<text align="c" vert_align="c" font="letterica16" r="231" g="197" b="140"/>
+	</inventory_button>
+	<inventory_button_hover x="688" y="734" width="150" height="29" stretch="1">
+		<texture>ui_button_ordinary_h</texture>
+		<text align="c" vert_align="c" font="letterica16" r="255" g="226" b="170"/>
+	</inventory_button_hover>
 	<!-- weight_limits_ui.script sets the position and size -->
-	<button x="790" y="753" width="100" height="15" stretch="1">
+	<button x="790" y="753" width="120" height="15" stretch="1">
 		<texture>ui_inGame2_big_inventory_button_e</texture>
 		<text align="c" vert_align="c" font="letterica16" color="ui_6"/>
 	</button>
-	<button_hover x="790" y="753" width="100" height="15" stretch="1">
+	<button_hover x="790" y="753" width="120" height="15" stretch="1">
 		<texture>ui_inGame2_big_inventory_button_h</texture>
 		<text align="c" vert_align="c" font="letterica16" color="ui_black"/>
 	</button_hover>

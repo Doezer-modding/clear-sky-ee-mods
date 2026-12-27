@@ -5,8 +5,10 @@ import ctypes as C
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
-GAME = Path(sys.argv[1] if len(sys.argv) > 1 else r"C:\Games\GOG Galaxy\Games\STALKER Clear Sky - EE")
+ARGS = [arg for arg in sys.argv[1:] if arg != "--cop-ui"]
+GAME = Path(ARGS[0] if ARGS else r"C:\Games\GOG Galaxy\Games\STALKER Clear Sky - EE")
 SOURCE = Path(__file__).resolve().parents[1] / "runtime-weight-limits"
 lua = C.WinDLL(str(GAME / "lua51.dll"))
 lua.luaL_newstate.restype = C.c_void_p
@@ -47,12 +49,21 @@ def load_mod():
         + (SOURCE / "runtime_weight_limits.script").read_text("ascii"))
 
 
-def check_inventory_ui():
+def check_inventory_ui(source, cop=False):
+    run("cop_ui_test = " + ("true" if cop else "false"))
     run(r"""
 local ffi = require("ffi")
 local down = {}
+local f11_tapped = false
 local windows = {
-  GetAsyncKeyState = function(key) return down[key] and -32768 or 0 end,
+  GetAsyncKeyState = function(key)
+    local pressed = down[key] and -32768 or 0
+    if key == 0x7a and f11_tapped then
+      f11_tapped = false
+      return pressed + 1
+    end
+    return pressed
+  end,
   GetForegroundWindow = function() return nil end,
   GetWindowThreadProcessId = function(_, pid) pid[0] = background and 666 or 42 return 1 end,
   GetCurrentProcessId = function() return 42 end,
@@ -78,35 +89,37 @@ function frame()
   end
 end
 function key(code, pressed) down[code] = pressed frame() end
+function tap_f11() f11_tapped = true end
 
 level = {
   add_call = function(cond, action) calls[#calls + 1] = { cond, action } end,
-  start_stop_menu = function(wnd, open)
-    assert(open and inventory_hidden and not modal and not busy)
-    modal = wnd
-  end,
-  main_input_receiver = function() return busy and {} end,
   add_dialog_to_render = function(wnd) assert(not rendered[wnd]) rendered[wnd] = true end,
   remove_dialog_to_render = function(wnd) assert(rendered[wnd]) rendered[wnd] = nil end,
 }
+if not cop_ui_test then
+  level.main_input_receiver = function() return busy and {} end
+end
 function button_shown()
   for wnd in pairs(rendered) do return wnd end
 end
 function vector2() return { set = function(v, x, y) v.x, v.y = x, y return v end } end
 function get_hud()
-  return { HideActorMenu = function() inventory_hidden = true weight_limits_ui.menu_mode(0) end }
+  return { HideActorMenu = function()
+    if not delay_inventory_close then finish_inventory_close() end
+  end }
 end
+function finish_inventory_close() inventory_hidden = true weight_limits_ui.menu_mode(0) end
 main_menu = { in_controller_mode = function() return controller end }
 ui_events = { BUTTON_CLICKED = 1, WINDOW_KEY_PRESSED = 2 }
 DIK_keys = { DIK_ESCAPE = 1 }
 CUIScriptWnd = {
   SetWndRect = function() end,
   IsShown = function(self) return modal == self end,
-  GetHolder = function()
-    return { start_stop_menu = function(_, wnd, toggle)
-      assert(modal == wnd and toggle) modal = nil
-    end }
+  ShowDialog = function(wnd, open)
+    assert(open and inventory_hidden and not modal and not busy)
+    modal = wnd
   end,
+  HideDialog = function(wnd) assert(modal == wnd) modal = nil end,
   OnKeyboard = function() end,
   Register = function() end,
   AddCallback = function(self, name, event, action, arg)
@@ -130,13 +143,18 @@ function super() end
 function Frect() return { set = function() end } end
 function CScriptXmlInit()
   local function widget()
-    return { SetText = function(self, text) self.text = text end, GetText = function(self) return self.text end,
-      Show = function(self, on) self.visible = on end,
+    local text = {}
+    text.SetText = function(self, value) self.value = value end
+    text.GetText = function(self) return self.value end
+    return { TextControl = function() return text end, Show = function(self, on) self.visible = on end,
       SetWndPos = function(self, pos) self.pos = pos end, SetWndSize = function(self, size) self.size = size end }
   end
   return { ParseFile = function(_, file) assert(file == "weight_limits_ui.xml") end,
     InitStatic = widget, Init3tButton = widget,
-    InitEditBox = function(_, name) assert(name == "form:carry") return widget() end }
+    InitEditBox = function(_, name)
+      assert(name == "form:carry")
+      return { SetText = function(self, text) self.text = text end, GetText = function(self) return self.text end }
+    end }
 end
 local carry = 1000
 runtime_weight_limits = {
@@ -152,8 +170,13 @@ runtime_weight_limits = {
     return true
   end,
 }
+ee_runtime_weight_limits = {
+  limits = runtime_weight_limits.current,
+  configure = runtime_weight_limits.set,
+  clear = runtime_weight_limits.reset,
+}
 """)
-    run("weight_limits_ui = _G\n" + (SOURCE / "weight_limits_ui.script").read_text("ascii"))
+    run("weight_limits_ui = _G\n" + source)
     run(r"""
 local F11 = 0x7a
 controller = true
@@ -165,8 +188,12 @@ background = true
 key(F11, true) key(F11, false) assert(not modal)
 background = false
 key(1, true) key(F11, true) key(F11, false) key(1, false) assert(not modal)
-busy = true key(F11, true) frame() assert(not modal)
-busy = false frame() assert(modal)
+delay_inventory_close = true
+key(F11, true) frame() assert(not modal)
+finish_inventory_close()
+delay_inventory_close = false
+if not cop_ui_test then busy = true frame() assert(not modal) busy = false end
+frame() assert(modal)
 assert(modal.carry:GetText() == "1000")
 modal.carry:SetText("no")
 modal.callbacks.apply()
@@ -192,12 +219,22 @@ key(F11, false) menu_mode(1) key(F11, true) frame()
 assert(modal.carry:GetText() == "1000")
 modal.callbacks.cancel() key(F11, false)
 
+-- F11 taps can start and end between two inventory updates.
+tap_f11() menu_mode(1) frame() assert(not modal) -- ignore a tap before opening
+for i = 1, 2 do
+  tap_f11() frame() frame() assert(modal)
+  modal.callbacks.cancel()
+  menu_mode(1) frame() assert(not modal)
+end
+menu_mode(0)
+
 -- the button under the weight row
 local LEFT = 1
 menu_mode(1) frame()
 local wnd = button_shown()
-assert(wnd and wnd.normal.text == "Set limit")
-assert(wnd.normal.pos.x == 743 and wnd.normal.pos.y == 753 and wnd.normal.size.x == 84)
+assert(wnd and wnd.normal:TextControl():GetText() == "Set limit (F11)")
+assert(wnd.hover:TextControl():GetText() == "Set limit (F11)")
+assert(wnd.normal.pos.x == 743 and wnd.normal.pos.y == 753 and wnd.normal.size.x == 104)
 mouse = { 700 * 1920 / 1024, 760 * 1080 / 768 } -- beside it
 key(LEFT, true) key(LEFT, false) frame()
 assert(not modal and button_shown() == wnd and not wnd.hover.visible)
@@ -219,10 +256,18 @@ key(LEFT, false)
 screen = { 1024, 768 }
 mouse = { 795, 760 }
 menu_mode(1) frame()
-assert(button_shown().normal.pos.x == 790 and button_shown().normal.size.x == 100)
+assert(button_shown().normal.pos.x == 790 and button_shown().normal.size.x == 120)
 key(LEFT, true) frame()
 assert(modal and not button_shown())
 key(LEFT, false) modal.callbacks.cancel()
+
+-- A failed inventory close must time out rather than open the dialog later.
+delay_inventory_close = true
+menu_mode(1) key(F11, true)
+for i = 1, 62 do frame() end
+assert(not modal and last_log:find("Could not open weight settings", 1, true))
+finish_inventory_close() key(F11, false) assert(not modal)
+delay_inventory_close = false
 
 -- controller mode: no button
 controller = true menu_mode(1) frame() assert(not button_shown())
@@ -366,7 +411,11 @@ claimed_current = nil
         world()
         run('local ok, why = mod.restore() rejects(ok, why, "Invalid saved weight settings") live(1000, 1500)')
         run('assert(#messages == 1 and last_log:find("Invalid saved weight settings", 1, true))')
-        check_inventory_ui()
+        cop_zip = SOURCE.parent / "dist" / "Runtime-Weight-Limits-CoP-EE-0.2.5.zip"
+        if "--cop-ui" in sys.argv[1:]:
+            with ZipFile(cop_zip) as archive:
+                check_inventory_ui(archive.read("payload/weight_limits_ui.script").decode("ascii"), cop=True)
+        check_inventory_ui((SOURCE / "weight_limits_ui.script").read_text("ascii"))
 finally:
     lua.lua_close(L)
     for address in pages:

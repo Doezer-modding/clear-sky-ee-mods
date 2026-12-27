@@ -1,0 +1,294 @@
+if jit then jit.off(true, true) end
+
+local F11, PTR = 0x7a, "uint8_t *"
+-- SoC EE GOG 1.10.3+68-42: HUD pointer and the vtables of CHUDManager, CUI, CUIGameSP and CUIInventoryWnd.
+local HUD, DRAG = 0x1039eb8, 0x109ace8
+local HUD_VTABLE, HOLDER_VTABLE, GAME_UI_VTABLE, MENU_VTABLE = 0xc43470, 0xc4ca38, 0xc4caf8, 0xc44510
+local dialog, ffi, user32, kernel32, pid, held
+local process, base, native, button, rendered, mouse
+
+local function report(message)
+	printf("Weight Limits UI: %s", tostring(message))
+	local notified, why = pcall(function()
+		local texture, rect = get_texture_info("ui_iconsTotal_locations", "ui_iconsTotal_locations")
+		db.actor:give_game_news("Weight Limits: " .. tostring(message), texture, rect, 0, 10000)
+	end)
+	if not notified then printf("Weight Limits UI notification: %s", tostring(why)) end
+end
+
+local function load_windows()
+	if user32 then return end
+	ffi = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+	for _, declaration in ipairs({
+		"short GetAsyncKeyState(int);",
+		"void* GetForegroundWindow(void);",
+		"unsigned long GetWindowThreadProcessId(void*, unsigned long*);",
+		"unsigned long GetCurrentProcessId(void);",
+		"int GetCursorPos(int*);",
+		"int ScreenToClient(void*, int*);",
+		"int GetClientRect(void*, int*);",
+		"void* GetModuleHandleW(const wchar_t*);",
+		"void* GetCurrentProcess(void);",
+		"int ReadProcessMemory(void*, const void*, void*, size_t, size_t*);",
+		"void* CreateFileA(const char*, unsigned long, unsigned long, void*, unsigned long, unsigned long, void*);",
+		"int WriteFile(void*, const void*, unsigned long, unsigned long*, void*);",
+		"int CloseHandle(void*);",
+	}) do pcall(ffi.cdef, declaration) end
+	kernel32, pid = ffi.load("kernel32"), ffi.new("unsigned long[1]")
+	user32 = ffi.load("user32")
+end
+
+-- Appends to logs\soc_weight_limits_ui.txt only when the button state changes; xray.log is
+-- flushed too late to diagnose a missing button.
+local trace_path, traced
+local function trace(state)
+	if state == traced then return end
+	traced = state
+	pcall(function()
+		trace_path = trace_path or getFS():update_path("$logs$", "soc_weight_limits_ui.txt")
+		local file = kernel32.CreateFileA(trace_path, 4, 1, nil, 4, 0x80, nil)
+		if tonumber(ffi.cast("intptr_t", file)) == -1 then return end
+		local stamp = os and os.date and os.date("%H:%M:%S") or "-"
+		local line = string.format("%s %s\r\n", stamp, state)
+		kernel32.WriteFile(file, line, #line, ffi.new("unsigned long[1]"), nil)
+		kernel32.CloseHandle(file)
+	end)
+end
+
+local function focused()
+	return user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), pid) ~= 0
+		and pid[0] == kernel32.GetCurrentProcessId()
+end
+
+-- Read-only memory access; returns nil when the address is unreadable.
+local function read(address, offset, ctype)
+	if address == nil then return nil end
+	local value = ffi.new(ctype .. "[1]")
+	if kernel32.ReadProcessMemory(process, address + offset, value, ffi.sizeof(value), nil) == 0 then return nil end
+	return value[0]
+end
+
+-- The inventory button needs the exact SoC EE GOG build; F11 keeps working without it.
+local function load_native()
+	if native ~= nil then return native end
+	process = kernel32.GetCurrentProcess()
+	base = ffi.cast(PTR, kernel32.GetModuleHandleW(nil))
+	local pe = read(base, 0x3c, "uint32_t")
+	native = not not (pe and pe >= 0x40 and pe < 0x1000 and read(base, pe, "uint32_t") == 0x4550
+		and read(base, pe + 8, "uint32_t") == 0x6a4a3bd2
+		and read(base, pe + 0x50, "uint32_t") == 0x13f4000
+		and read(base, pe + 0x58, "uint32_t") == 0x123f541)
+	if not native then printf("Weight Limits UI: unsupported build; inventory button disabled, F11 still works") end
+	return native
+end
+
+local function has_vtable(address, rva)
+	return address ~= nil and read(address, 0, PTR) == base + rva
+end
+
+-- The stock inventory window when it is the top input receiver, shown, with no drag or item menu.
+-- Returns true, or false plus the failed check for the trace.
+local function inventory_on_top()
+	local hud = read(base, HUD, PTR)
+	if not has_vtable(hud, HUD_VTABLE) then return false, "hidden: no HUD" end
+	-- CHUDManager+0x20 is the CUI dialog holder; its CUIGameSP is at +0x70.
+	local holder = read(hud, 0x20, PTR)
+	if not has_vtable(holder, HOLDER_VTABLE) then return false, "hidden: no dialog holder" end
+	local ui = read(holder, 0x70, PTR)
+	if not has_vtable(ui, GAME_UI_VTABLE) then return false, "hidden: no game UI" end
+	local menu = read(ui, 0x68, PTR)
+	if not has_vtable(menu, MENU_VTABLE) then return false, "hidden: no inventory window" end
+	if read(menu, 0xc, "uint8_t") ~= 1 then return false, "hidden: inventory closed" end
+	-- The holder's input stack: vector of 16-byte entries, the top one receives input.
+	local first, last = read(holder, 0x20, PTR), read(holder, 0x28, PTR)
+	if first == nil or last == nil then return false, "hidden: no input stack" end
+	local bytes = tonumber(last - first)
+	if bytes <= 0 or bytes > 64 * 16 or bytes % 16 ~= 0 then
+		return false, "hidden: input stack size " .. tostring(bytes)
+	end
+	if read(first, bytes - 16, PTR) ~= menu then
+		return false, string.format("hidden: inventory not on top (%d entries)", bytes / 16)
+	end
+	local drag = read(base, DRAG, PTR)
+	if type(drag) ~= "cdata" or drag ~= nil then return false, "hidden: dragging" end
+	if read(menu, 0x188, "uint8_t") ~= 0 then return false, "hidden: menu+0x188 set" end
+	for _, offset in ipairs({ 0x148, 0x150 }) do
+		-- Like the stock inventory, an absent item menu counts as closed but an unreadable one does not.
+		local widget = read(menu, offset, PTR)
+		if type(widget) ~= "cdata" or (widget ~= nil and read(widget, 0xc, "uint8_t") ~= 0) then
+			return false, "hidden: item menu open"
+		end
+	end
+	return true
+end
+
+-- Mouse position on the 1024x768 UI canvas.
+local function cursor()
+	local window, point, client = user32.GetForegroundWindow(), ffi.new("int[2]"), ffi.new("int[4]")
+	if user32.GetCursorPos(point) == 0 or user32.ScreenToClient(window, point) == 0
+		or user32.GetClientRect(window, client) == 0 or client[2] == 0 or client[3] == 0 then return end
+	return point[0] * 1024 / client[2], point[1] * 768 / client[3]
+end
+
+class "runtime_weight_limits_dialog" (CUIScriptWnd)
+
+function runtime_weight_limits_dialog:__init(carry) super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("weight_limits_ui.xml")
+	local form = xml:InitStatic("form", self)
+	xml:InitStatic("form:title", form):TextControl():SetText("Weight limits")
+	xml:InitStatic("form:carry_label", form):TextControl():SetText("Carry (kg)")
+	xml:InitStatic("form:walk_hint", form):TextControl():SetText("Walk limit on Apply: carry + 20 kg")
+	self.message = xml:InitStatic("form:message", form):TextControl()
+	self.carry = xml:InitEditBox("form:carry", form)
+	self.carry:SetText(tostring(carry))
+	for _, button in ipairs({
+		{ "apply", "Apply", self.apply },
+		{ "reset", "Reset", self.reset },
+		{ "cancel", "Cancel", self.close },
+	}) do
+		local widget = xml:Init3tButton("form:" .. button[1], form)
+		widget:TextControl():SetText(button[2])
+		self:Register(widget, button[1])
+		self:AddCallback(button[1], ui_events.BUTTON_CLICKED, button[3], self)
+	end
+end
+
+function runtime_weight_limits_dialog:close()
+	if self:IsShown() then
+		if self.over_inventory then self:HideDialog() else self:GetHolder():start_stop_menu(self, true) end
+	end
+	dialog = nil
+end
+
+function runtime_weight_limits_dialog:OnKeyboard(key, action)
+	if key == DIK_keys.DIK_ESCAPE and action == ui_events.WINDOW_KEY_PRESSED then
+		self:close()
+	else
+		CUIScriptWnd.OnKeyboard(self, key, action)
+	end
+	return true
+end
+
+function runtime_weight_limits_dialog:apply()
+	local ok, reason = ee_runtime_weight_limits.configure(tonumber(self.carry:GetText()))
+	if ok then self:close() else self.message:SetText(tostring(reason)) end
+end
+
+function runtime_weight_limits_dialog:reset()
+	local ok, reason = ee_runtime_weight_limits.clear()
+	if ok then self:close() else self.message:SetText(tostring(reason)) end
+end
+
+local function menu_open()
+	local receiver = level.main_input_receiver
+	return dialog and dialog:IsShown() or (receiver and receiver() ~= nil)
+end
+
+local function open(over_inventory)
+	if dialog and dialog:IsShown() then return end
+	local carry, problem = ee_runtime_weight_limits.limits()
+	if not carry then report(problem) return end
+	local next_dialog = runtime_weight_limits_dialog(carry)
+	next_dialog.over_inventory = over_inventory
+	if over_inventory then next_dialog:ShowDialog(true) else level.start_stop_menu(next_dialog, true) end
+	dialog = next_dialog
+end
+
+-- Draw-only window over the inventory (level.add_dialog_to_render): it gets no input, so the
+-- mouse is read from Windows and the inventory underneath stays usable.
+class "runtime_weight_limits_button" (CUIScriptWnd)
+
+function runtime_weight_limits_button:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("weight_limits_ui.xml")
+	self.normal = xml:InitStatic("inventory_button", self)
+	self.hover = xml:InitStatic("inventory_button_hover", self)
+	for _, static in ipairs({ self.normal, self.hover }) do static:TextControl():SetText("Weight limits") end
+	self.hover:Show(false)
+	local pos = self.normal:GetWndPos()
+	self.rect = { pos.x, pos.y, self.normal:GetWidth(), self.normal:GetHeight() }
+end
+
+local function show_button(visible)
+	if visible == (rendered == true) then return end
+	if visible then
+		button = button or runtime_weight_limits_button()
+		level.add_dialog_to_render(button)
+		rendered = true
+	else
+		rendered = nil
+		level.remove_dialog_to_render(button)
+	end
+	mouse = {}
+end
+
+-- A click counts only if pressed and released over the button while the inventory stays on top,
+-- so drags and item-menu clicks never open the dialog.
+local function poll_button()
+	local down = user32.GetAsyncKeyState(1) < 0
+	local was = mouse.down
+	mouse.down = down
+	local x, y = cursor()
+	local rect = button.rect
+	local over = x ~= nil and x >= rect[1] and x < rect[1] + rect[3] and y >= rect[2] and y < rect[2] + rect[4]
+	button.hover:Show(over)
+	if down and was == false then
+		mouse.armed = over
+	elseif not down and was then
+		local armed = mouse.armed
+		mouse.armed = nil
+		if armed and over then
+			show_button(false)
+			open(true)
+		end
+	end
+end
+
+local function update_button()
+	if dialog and dialog:IsShown() then trace("hidden: dialog open") return show_button(false) end
+	local visible, why = false, nil
+	if not focused() then why = "hidden: game not focused"
+	elseif main_menu.in_controller_mode() then why = "hidden: controller mode"
+	elseif not load_native() then why = "hidden: unsupported build"
+	else visible, why = inventory_on_top() end
+	show_button(visible)
+	if visible then
+		trace(string.format("shown at %g,%g size %gx%g", unpack(button.rect)))
+		poll_button()
+	else
+		trace(why)
+	end
+end
+
+-- Called from actor_binder:update; spawned is true on the first update after each load.
+function update(spawned)
+	if not db.actor then return end
+	if spawned then
+		ee_runtime_weight_limits.restore()
+		-- The previous level's HUD owned the render list; start with a fresh overlay.
+		held, rendered, button, dialog = nil, nil, nil, nil
+	end
+	if held == "failed" then return end
+	local ok, problem = pcall(function()
+		load_windows()
+		local state = user32.GetAsyncKeyState(F11)
+		local down = state < 0
+		-- The low bit also catches a tap released between updates.
+		local pressed = held == false and (down or state % 2 == 1)
+		if spawned then trace("loaded; actor updates running") end
+		held = down
+		if pressed then trace("F11 pressed") end
+		if pressed and focused() and not menu_open() and not main_menu.in_controller_mode() then open() end
+		update_button()
+	end)
+	if not ok then
+		-- Stop polling until the next load instead of repeating the error every frame.
+		held = "failed"
+		pcall(show_button, false)
+		pcall(trace, "failed: " .. tostring(problem))
+		report(problem)
+	end
+end

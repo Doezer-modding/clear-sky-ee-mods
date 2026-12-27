@@ -1,0 +1,56 @@
+local FILE = "ee_runtime_weight_limits.txt"
+local ffi = package.loaded.ffi or assert(package.loadlib("lua51.dll", "luaopen_ffi"))()
+for _, declaration in ipairs({
+    "void* CreateFileA(const char*, unsigned long, unsigned long, void*, unsigned long, unsigned long, void*);",
+    "int ReadFile(void*, void*, unsigned long, unsigned long*, void*);",
+    "int WriteFile(void*, const void*, unsigned long, unsigned long*, void*);",
+    "int CloseHandle(void*);",
+    "unsigned long GetLastError(void);",
+    "int MoveFileExA(const char*, const char*, unsigned long);",
+    "int DeleteFileA(const char*);",
+}) do pcall(ffi.cdef, declaration) end
+local win = ffi.load("kernel32")
+
+local function path()
+    return getFS():update_path("$app_data_root$", FILE)
+end
+
+local function failed(file)
+    return tonumber(ffi.cast("intptr_t", file)) == -1
+end
+
+function load()
+    local file = win.CreateFileA(path(), 0x80000000, 1, nil, 3, 0x80, nil)
+    if failed(file) then
+        local code = win.GetLastError()
+        if code == 2 then return end
+        error("Could not open weight settings (Windows error " .. tonumber(code) .. ")", 0)
+    end
+    local buffer, count = ffi.new("char[16]"), ffi.new("unsigned long[1]")
+    local ok = win.ReadFile(file, buffer, 16, count, nil) ~= 0
+    local closed = win.CloseHandle(file) ~= 0
+    assert(ok and closed, "Could not read weight settings")
+    local value = count[0] < 16 and tonumber(ffi.string(buffer, count[0]):match("^(%d+)\r?\n$"))
+    assert(value and value >= 1 and value <= 10000, "Invalid saved weight settings")
+    return value
+end
+
+function save(value)
+    local target = path()
+    local tmp = target .. ".tmp"
+    local file = win.CreateFileA(tmp, 0x40000000, 0, nil, 2, 0x80, nil)
+    assert(not failed(file), "Could not open temporary weight settings")
+    local text, count = string.format("%d\n", value), ffi.new("unsigned long[1]")
+    local ok = win.WriteFile(file, text, #text, count, nil) ~= 0 and count[0] == #text
+    local closed = win.CloseHandle(file) ~= 0
+    if not ok or not closed or win.MoveFileExA(tmp, target, 9) == 0 then
+        assert(win.DeleteFileA(tmp) ~= 0, "Could not save weight settings or remove the temporary file")
+        error("Could not save weight settings", 0)
+    end
+end
+
+function clear()
+    if win.DeleteFileA(path()) == 0 then
+        assert(win.GetLastError() == 2, "Could not remove weight settings")
+    end
+end

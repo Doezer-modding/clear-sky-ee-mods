@@ -2,7 +2,7 @@ if jit then jit.off(true, true) end
 
 local F11, LEFT, RIGHT = 0x7a, 0x01, 0x02
 -- x, y, width, height on the 1024x768 canvas, under the weight row of actor_menu_16.xml and actor_menu.xml
-local WIDE, NORMAL = { 743, 753, 84, 15 }, { 790, 753, 100, 15 }
+local WIDE, NORMAL = { 743, 753, 104, 15 }, { 790, 753, 120, 15 }
 local mode, generation = 0, 0
 local dialog, user32, kernel32, pid, ffi
 local button, rect = nil, WIDE
@@ -60,8 +60,8 @@ function runtime_weight_limits_button:__init() super()
 	xml:ParseFile("weight_limits_ui.xml")
 	self.normal = xml:InitStatic("button", self)
 	self.hover = xml:InitStatic("button_hover", self)
-	self.normal:SetText("Set limit")
-	self.hover:SetText("Set limit")
+	self.normal:TextControl():SetText("Set limit (F11)")
+	self.hover:TextControl():SetText("Set limit (F11)")
 	self.hover:Show(false)
 	self.shown = false
 	self:place()
@@ -114,10 +114,10 @@ function runtime_weight_limits_dialog:__init(carry) super()
 	local xml = CScriptXmlInit()
 	xml:ParseFile("weight_limits_ui.xml")
 	local form = xml:InitStatic("form", self)
-	xml:InitStatic("form:title", form):SetText("Weight limits")
-	xml:InitStatic("form:carry_label", form):SetText("Carry (kg)")
-	xml:InitStatic("form:walk_hint", form):SetText("Walk limit on Apply: carry + 20 kg")
-	self.message = xml:InitStatic("form:message", form)
+	xml:InitStatic("form:title", form):TextControl():SetText("Weight limits")
+	xml:InitStatic("form:carry_label", form):TextControl():SetText("Carry (kg)")
+	xml:InitStatic("form:walk_hint", form):TextControl():SetText("Walk limit on Apply: carry + 20 kg")
+	self.message = xml:InitStatic("form:message", form):TextControl()
 	self.carry = xml:InitEditBox("form:carry", form)
 	self.carry:SetText(tostring(carry))
 	for _, button in ipairs({
@@ -126,14 +126,14 @@ function runtime_weight_limits_dialog:__init(carry) super()
 		{ "cancel", "Cancel", self.close },
 	}) do
 		local widget = xml:Init3tButton("form:" .. button[1], form)
-		widget:SetText(button[2])
+		widget:TextControl():SetText(button[2])
 		self:Register(widget, button[1])
 		self:AddCallback(button[1], ui_events.BUTTON_CLICKED, button[3], self)
 	end
 end
 
 function runtime_weight_limits_dialog:close()
-	if self:IsShown() then self:GetHolder():start_stop_menu(self, true) end
+	if self:IsShown() then self:HideDialog() end
 	dialog = nil
 end
 
@@ -161,16 +161,18 @@ local function open()
 	if not carry then report(problem) return end
 	local next_dialog = runtime_weight_limits_dialog(carry)
 	local deadline = time_global() + 1000
+	-- CoP EE has no input-receiver query; wait for the actor-menu close callback.
+	local input_receiver = level.main_input_receiver
 	get_hud():HideActorMenu()
 	local function ready()
-		return mode == 0 and not level.main_input_receiver()
+		return mode == 0 and not (input_receiver and input_receiver())
 	end
 	level.add_call(function()
 		return ready() or mode > 1 or time_global() >= deadline
 	end, function()
 		guarded(function()
 			if ready() then
-				level.start_stop_menu(next_dialog, true)
+				next_dialog:ShowDialog(true)
 				dialog = next_dialog
 			elseif mode <= 1 then
 				report("Could not open weight settings while another menu is active")
@@ -201,8 +203,10 @@ function menu_mode(value)
 					shown = true
 					show_button()
 				end
-				local down, left = user32.GetAsyncKeyState(F11) < 0, user32.GetAsyncKeyState(LEFT) < 0
-				local key = down and not held and focused()
+				local f11 = user32.GetAsyncKeyState(F11)
+				local down, left = f11 < 0, user32.GetAsyncKeyState(LEFT) < 0
+				-- The low bit can also catch a tap released between polls.
+				local key = not held and (down or f11 % 2 == 1) and focused()
 					and not left and user32.GetAsyncKeyState(RIGHT) >= 0
 				launch = button_clicked(left and not clicked) or key
 				held, clicked = down, left
