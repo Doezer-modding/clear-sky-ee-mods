@@ -24,6 +24,8 @@ One box with the original game's bugs and rare crashes:
 - An NPC no longer goes offline while you talk, trade or upgrade.
 - A squad commander can always take a job, so a full camp no longer crashes the game.
 - The Garbage basement mugging no longer deletes an object that could corrupt later saves.
+- Artefacts come back after the respawn delay counted in game time (4 real hours at the default speed), so sleeping or waiting counts. Each anomaly zone saves only its own artefacts (from SRP), a per-frame debug loop is removed, and the save format is unchanged.
+- English armor descriptions state how many artefacts each suit holds and can be upgraded to.
 - Wolf and Wild Napr dying while far away is now noticed, so their tasks cancel properly.
   This may only take effect in a new game (not checked).
 - Mutants behave aggressively in scripted encounters, squads leave the Flea Market to capture,
@@ -38,7 +40,6 @@ crashes on load, untick Core fixes and tell me. A new game is safest.
 OTHER FIXES
 - Agroprom base attack fix: the stalker base trader (Thrush) and mechanic (Aydar) and the Duty barman (Kolobok) keep their hands up once enemies take the base.
 - Garbage crow shooting record fix: Flayer's record no longer rises by itself.
-- Artefact respawn fix (from SRP): anomaly zones respawn artefacts after the delay in game time, so sleeping or waiting counts; each zone saves only its own artefacts. Save format unchanged. Not tested in game.
 
 WHAT DIFFERS FROM SRP
 - Only allies on map: shows friendly squads only, neutrals are hidden too (PDA map).

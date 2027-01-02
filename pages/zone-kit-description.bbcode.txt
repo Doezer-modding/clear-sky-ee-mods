@@ -11,6 +11,10 @@ You choose what you want in the installer. Every box is listed below, by install
 [*]Accepted faction capture tasks are no longer forgotten, and fail if the squad leader dies
 [*]The mechanic upgrade task is cancelled after loading a save if the mechanic dies or turns hostile
 [*]The Compass task no longer appears and completes at the same moment
+[*]Anomaly zones bring artefacts back after the delay in game time (4 real hours at the default game speed), so sleeping or waiting counts; vanilla counts real time and ignores it (from SRP)
+[*]Each zone saves only its own artefacts, so the respawn timer and count survive save and load; the save format is unchanged
+[*]A debug loop that ran through every artefact each frame is removed
+[*]English armor descriptions say how many artefacts each suit holds and can be upgraded to, read from the game files
 [*]A task is no longer credited when you attack the faction that gave it
 [*]Wolf and Wild Napr no longer die offline
 [*]Mutant aggression, market squads and patrol voices fixed
@@ -40,14 +44,6 @@ You choose what you want in the installer. Every box is listed below, by install
 [b]Garbage crow shooting record fix[/b]
 [list]
 [*]In the crow shooting game run by Flayer at the Garbage bandit base, the record no longer rises by itself, so it can be beaten
-[/list]
-
-[b]Artefact respawn fix[/b]
-[list]
-[*]Anomaly zones bring artefacts back after the delay in game time, so sleeping or waiting counts (vanilla counts real time and ignores it)
-[*]Each zone saves only its own artefacts, so the respawn timer and artefact count survive save and load (from SRP)
-[*]The save format is unchanged
-[*]Risk: changes when artefacts come back; start a new game to be safe
 [/list]
 
 [b]Quest titles fix[/b]
