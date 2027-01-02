@@ -38,6 +38,7 @@ crashes on load, untick Core fixes and tell me. A new game is safest.
 OTHER FIXES
 - Agroprom base attack fix: the stalker base trader (Thrush) and mechanic (Aydar) and the Duty barman (Kolobok) keep their hands up once enemies take the base.
 - Garbage crow shooting record fix: Flayer's record no longer rises by itself.
+- Artefact respawn fix (from SRP): anomaly zones respawn artefacts after the delay in game time, so sleeping or waiting counts; each zone saves only its own artefacts. Save format unchanged. Not tested in game.
 
 WHAT DIFFERS FROM SRP
 - Only allies on map: shows friendly squads only, neutrals are hidden too (PDA map).

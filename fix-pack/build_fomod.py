@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape, quoteattr
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, '..', '..', '..', 'extensions', 'csee_vortex_extension', 'stalker-clear-sky-ee', 'lib')
 CONFIGS = r'C:\Games\GOG Galaxy\Games\STALKER Clear Sky - EE\resources\configs.db'
-VERSION = '1.2.1'
+VERSION = '1.3.0'
 OUT = os.path.join(HERE, 'Clear Sky EE Fix Pack.zip')  # committed: the publish workflow uploads it
 
 
@@ -74,6 +74,7 @@ STEPS = [
         opt('Agroprom base attack fix', 'At the Agroprom stalker base (trader Thrush, mechanic Aydar) and the Duty base (barman Kolobok), they now keep their hands up once enemies take the base, instead of going back to normal. Changes NPC behaviour files: untested mid-save; start a new game to be safe.', 'Base attack fix.zip', default=True),
         opt('Box loot fix', 'PKM ammo can drop from boxes; science boxes stop giving army medkits. Safe: only affects boxes you have not opened yet.', 'Box loot fix.zip', default=True),
         opt('Garbage crow shooting record fix', 'In the crow shooting game run by Flayer at the Garbage bandit base, the record no longer rises by itself, so it can be beaten. Safe: can be added or removed mid-game.', 'crow record fix.zip', default=True),
+        opt('Artefact respawn fix', 'Anomaly zones respawn artefacts after the delay in game time, so sleeping or waiting counts, and their save data no longer mixes zones (from SRP). The save format is unchanged. Changes when artefacts come back; untested mid-save, and a save made with it still loads without it.', 'Artefact respawn fix.zip', default=True),
         opt('Quest titles fix', 'Fetch quests keep their own names. Includes the crash fix for the same file. Safe: only changes displayed titles.', 'quest titles fix.zip', default=True, priority=1),
         opt('Red Forest autosave', 'Saves once as before_red_forest when you first arrive. Safe: adds one extra save file.', 'Red Forest autosave.zip', 'redforest', default=True),
         opt('Drag mutant corpses (experimental)', 'Flesh, boar, snork and tushkano. Experimental: the models may not support it and may glitch. Safe to remove mid-game.', 'drag mutant corpses.zip', 'drag')])]),

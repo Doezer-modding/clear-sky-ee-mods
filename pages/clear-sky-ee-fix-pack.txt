@@ -40,6 +40,12 @@ Garbage crow shooting record fix
 - In the crow shooting game run by Flayer at the Garbage bandit base, the record no longer rises by itself, so it can be beaten
 - Risk: safe
 
+Artefact respawn fix
+- Anomaly zones bring artefacts back after the delay in game time, so sleeping or waiting counts (vanilla counts real time and ignores it)
+- Each zone saves only its own artefacts, so the respawn timer and artefact count survive save and load (from SRP)
+- The save format is unchanged
+- Risk: changes when artefacts come back; start a new game to be safe
+
 Quest titles fix
 - Fetch quests keep their own names
 - Risk: safe; display only
