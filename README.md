@@ -40,7 +40,7 @@ Uninstall: in Vortex, disable or remove the mod, then deploy. Manually, delete `
 
 ## Doezer's CS Zone Kit
 
-Bug fixes, crash fixes and optional tweaks for Clear Sky EE, picked in a FOMOD installer. Inspired by the Sky Reclamation Project (SRP) by Decane, used with permission. Details: `fix-pack/README.txt`; Nexus page text: `pages/clear-sky-ee-fix-pack.txt`.
+Bug fixes, crash fixes and optional tweaks for Clear Sky EE, picked in a FOMOD installer. Core fixes include artefact respawn, task/storyline, dialogue, robbery, stash and rare-crash fixes. Inspired by the Sky Reclamation Project (SRP) by Decane, used with permission. Details: `fix-pack/README.txt`; Nexus page text: `pages/clear-sky-ee-fix-pack.txt`.
 
 Build: `python fix-pack/build_fomod.py` assembles `dist/Clear Sky EE Fix Pack.zip` (and a `.fomod` copy) from the zips in `fix-pack/pieces/`. It needs the [Clear Sky Vortex extension](https://github.com/Doezer-modding/CSEE-Vortex-Extension) checked out under `../../extensions/csee_vortex_extension` and your own copy of the game.
 

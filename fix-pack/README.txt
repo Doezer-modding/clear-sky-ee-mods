@@ -24,6 +24,15 @@ One box with the original game's bugs and rare crashes:
 - An NPC no longer goes offline while you talk, trade or upgrade.
 - A squad commander can always take a job, so a full camp no longer crashes the game.
 - The Garbage basement mugging no longer deletes an object that could corrupt later saves.
+- Artefacts come back after the respawn delay counted in game time (4 real hours at the default speed), so sleeping or waiting counts. Each anomaly zone saves only its own artefacts (from SRP), a per-frame debug loop is removed, and the save format is unchanged.
+- English armor descriptions state how many artefacts each suit holds and can be upgraded to.
+- Cordon, Agroprom, Limansk and Army Warehouses task transitions no longer strand the
+  storyline, fail a valid rescue, or repeat an overdue task; lever positions survive reloads.
+- Random faction tasks select their faction-specific rewards, and the Cordon bus-stop
+  squad no longer starts its scripted fight early.
+- Wounded-NPC rewards use the correct speaker, robbery NPCs are usable again after a
+  hold-up, Yar accepts the bloodsucker PDA while it is in inventory, and player-filled
+  stash boxes do not increase the stashes-found counter.
 - Wolf and Wild Napr dying while far away is now noticed, so their tasks cancel properly.
   This may only take effect in a new game (not checked).
 - Mutants behave aggressively in scripted encounters, squads leave the Flea Market to capture,

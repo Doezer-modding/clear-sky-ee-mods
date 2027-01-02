@@ -16,6 +16,13 @@ Core fixes
 - Accepted faction capture tasks are no longer forgotten, and fail if the squad leader dies
 - The mechanic upgrade task is cancelled after loading a save if the mechanic dies or turns hostile
 - The Compass task no longer appears and completes at the same moment
+- Anomaly zones bring artefacts back after the delay in game time (4 real hours at the default game speed), so sleeping or waiting counts; vanilla counts real time and ignores it (from SRP)
+- Each zone saves only its own artefacts, so the respawn timer and count survive save and load; the save format is unchanged
+- A debug loop that ran through every artefact each frame is removed
+- English armor descriptions say how many artefacts each suit holds and can be upgraded to, read from the game files
+- Cordon, Agroprom, Limansk and Army Warehouses storyline/task transitions no longer strand progress, fail valid tasks or repeat an overdue task; switched levers keep their position after loading
+- Random faction tasks select their faction-specific rewards, and the Cordon bus-stop squad does not start its scripted fight early
+- Wounded NPCs receive items and relation changes correctly, robbery NPCs become usable again after a hold-up, Yar accepts the bloodsucker PDA from inventory, and player-filled stash boxes no longer count as discovered stashes
 - A task is no longer credited when you attack the faction that gave it
 - Wolf and Wild Napr no longer die offline
 - Mutant aggression, market squads and patrol voices fixed
